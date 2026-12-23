@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuration - bealerted documentation</title>
+  <meta name="description" content="Reference of the bealerted configuration file: data sources, authentication, TLS and secrets.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="configuration.html" aria-current="page">Configuration</a></li>
+          <li><a href="rules.html">Rules</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Configuration</h1>
+      <p>The configuration is a YAML file, given with <code>--config</code>. It lists the servers to query. Unknown settings are errors, so that a typo is never ignored.</p>
+      <pre tabindex="0" aria-label="Configuration with two data sources"><code>datasources:
+  - name: metrics
+    type: victoriametrics
+    url: https://metrics.example.com:8428
+    basic_auth:
+      username: bealerted
+      password_file: /etc/bealerted/metrics-password
+  - name: logs
+    type: victorialogs
+    url: http://localhost:9428</code></pre>
+
+      <h2 id="datasources">Data sources</h2>
+      <p>At least one data source is required. Its type sets the query language of the rules that use it:</p>
+      <div class="table" tabindex="0" role="region" aria-label="Types of data sources">
+        <table>
+          <thead><tr><th scope="col">Type</th><th scope="col">Server</th><th scope="col">Query language</th></tr></thead>
+          <tbody>
+            <tr><td><code>victoriametrics</code></td><td>VictoriaMetrics</td><td><a href="https://docs.victoriametrics.com/victoriametrics/metricsql/">MetricsQL</a></td></tr>
+            <tr><td><code>victorialogs</code></td><td>VictoriaLogs</td><td><a href="https://docs.victoriametrics.com/victorialogs/logsql/">LogsQL</a></td></tr>
+            <tr><td><code>prometheus</code></td><td>Prometheus</td><td><a href="https://prometheus.io/docs/prometheus/latest/querying/basics/">PromQL</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Each data source has these settings:</p>
+        <dl class="fields">
+          <dt><code>name</code> <span>required</span></dt>
+          <dd>Unique name. Rule groups use it to choose their data source.</dd>
+          <dt><code>type</code> <span>required</span></dt>
+          <dd><code>victoriametrics</code>, <code>victorialogs</code> or <code>prometheus</code>.</dd>
+          <dt><code>url</code> <span>required</span></dt>
+          <dd>Address of the server, starting with <code>http://</code> or <code>https://</code>. It can have a path prefix, but not credentials.</dd>
+          <dt><code>timeout</code> <span>default: 30s</span></dt>
+          <dd>Maximum duration of a query.</dd>
+          <dt><code>headers</code></dt>
+          <dd>List of HTTP headers added to every query, such as <code>"AccountID: 1"</code>.</dd>
+          <dt><code>basic_auth</code></dt>
+          <dd>Basic authentication, see below.</dd>
+          <dt><code>bearer_token</code></dt>
+          <dd>Token for bearer authentication.</dd>
+          <dt><code>bearer_token_file</code></dt>
+          <dd>File that holds the token. Cannot be used with <code>bearer_token</code>.</dd>
+          <dt><code>tls</code></dt>
+          <dd>TLS settings, see below. They require an <code>https</code> address.</dd>
+        </dl>
+      <p>Redirections are not followed: use the final address of the server.</p>
+
+      <h3 id="basic-auth"><code>basic_auth</code></h3>
+        <dl class="fields">
+          <dt><code>username</code> <span>required</span></dt>
+          <dd>User name.</dd>
+          <dt><code>password</code></dt>
+          <dd>Password.</dd>
+          <dt><code>password_file</code></dt>
+          <dd>File that holds the password. Cannot be used with <code>password</code>.</dd>
+        </dl>
+      <p>A data source uses either basic or bearer authentication, not both.</p>
+
+      <h3 id="tls"><code>tls</code></h3>
+        <dl class="fields">
+          <dt><code>ca_file</code></dt>
+          <dd>Certificate authority of the server. The certificates of the system are used by default.</dd>
+          <dt><code>cert_file</code></dt>
+          <dd>Client certificate. Requires <code>key_file</code>.</dd>
+          <dt><code>key_file</code></dt>
+          <dd>Key of the client certificate.</dd>
+          <dt><code>server_name</code></dt>
+          <dd>Name expected in the certificate, if it differs from the address.</dd>
+          <dt><code>insecure_skip_verify</code> <span>default: false</span></dt>
+          <dd>Do not verify the certificate. Only for tests.</dd>
+        </dl>
+
+      <h2 id="secrets">Passwords and tokens</h2>
+      <p>Avoid writing secrets in the configuration. There are two other ways:</p>
+      <ul>
+        <li><strong>A file</strong>, with <code>password_file</code> or <code>bearer_token_file</code>. It is read again for each query, so you can renew the secret without a restart.</li>
+        <li><strong>An environment variable</strong>: <code>%{NAME}</code> is replaced with the value of <code>NAME</code>. A variable that does not exist is left as is.</li>
+      </ul>
+      <pre tabindex="0" aria-label="Token from an environment variable"><code>    bearer_token: "%{METRICS_TOKEN}"</code></pre>
+      <p>Environment variables also work in rule files.</p>
+      <p class="next">Next: <a href="rules.html">Rules</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

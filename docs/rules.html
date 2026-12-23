@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rules - bealerted documentation</title>
+  <meta name="description" content="How to write alerting rules for bealerted, and how they differ from Prometheus and vmalert.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html" aria-current="page">Rules</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Rules</h1>
+      <p>bealerted reads the rule files of Prometheus and vmalert. A file has groups, and a group has rules:</p>
+      <pre tabindex="0" aria-label="Example rule file"><code>groups:
+  - name: api
+    interval: 1m
+    rules:
+      - alert: HighLatency
+        expr: latency_seconds &gt; 0.5
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: The API is slow</code></pre>
+      <p>Durations are written as <code>30s</code>, <code>5m</code>, <code>1h30m</code> or <code>1.5h</code>. A number without a unit is in seconds.</p>
+      <p class="status">In the current version, these settings are checked but not applied: rules are not evaluated yet.</p>
+
+      <h2 id="datasource">Choose a data source</h2>
+      <p>With <code>datasource</code>, a group names the <a href="configuration.html#datasources">data source</a> that it queries:</p>
+      <pre tabindex="0" aria-label="Rule on logs"><code>groups:
+  - name: errors
+    datasource: logs
+    interval: 1m
+    rules:
+      - alert: TooManyErrors
+        expr: 'error | stats by (host) count() errors | filter errors:&gt;10'</code></pre>
+      <p>Without it, bealerted uses the only data source that matches:</p>
+      <ul>
+        <li>groups with <code>type: vlogs</code> use the <code>victorialogs</code> one;</li>
+        <li>other groups use the <code>victoriametrics</code> or <code>prometheus</code> one;</li>
+        <li>if the configuration has a single data source, groups without a type use it, whatever it is.</li>
+      </ul>
+      <p>If several data sources match, <code>datasource</code> is required. vmalert and Prometheus do not know this setting and refuse files that use it.</p>
+
+      <h2 id="logs">Rules on logs</h2>
+      <p>A LogsQL expression must end with a value for each series, so it needs a <a href="https://docs.victoriametrics.com/victorialogs/logsql/#stats-pipe"><code>stats</code> pipe</a>, which must not group by <code>_time</code>. Without a time filter such as <code>_time:5m</code>, the query covers the last evaluation interval.</p>
+
+      <h2 id="groups">Group settings</h2>
+        <dl class="fields">
+          <dt><code>name</code> <span>required</span></dt>
+          <dd>Name of the group, unique in the file.</dd>
+          <dt><code>rules</code></dt>
+          <dd>List of rules.</dd>
+          <dt><code>datasource</code></dt>
+          <dd>Name of the data source.</dd>
+          <dt><code>type</code></dt>
+          <dd><code>prometheus</code> for metrics or <code>vlogs</code> for logs, as in vmalert.</dd>
+          <dt><code>interval</code></dt>
+          <dd>Time between two evaluations.</dd>
+          <dt><code>labels</code></dt>
+          <dd>Labels added to every rule. Those of the rule have priority.</dd>
+          <dt><code>limit</code></dt>
+          <dd>Maximum number of alerts for each rule. No limit by default, or with <code>0</code>.</dd>
+          <dt><code>concurrency</code> <span>default: 1</span></dt>
+          <dd>Number of rules evaluated at the same time.</dd>
+          <dt><code>eval_offset</code></dt>
+          <dd>Evaluate at this offset within the interval. With <code>interval: 1h</code> and <code>eval_offset: 10m</code>, the group is evaluated at ten past each hour.</dd>
+          <dt><code>eval_delay</code></dt>
+          <dd>Query the data as it was this long ago, for data that arrives late. Prometheus calls it <code>query_offset</code>, which also works.</dd>
+          <dt><code>eval_alignment</code></dt>
+          <dd>Round the time of the query down to a multiple of the interval.</dd>
+          <dt><code>params</code></dt>
+          <dd>URL parameters added to every query, as lists: <code>nocache: ["1"]</code>.</dd>
+          <dt><code>headers</code></dt>
+          <dd>HTTP headers added to every query. They replace those of the data source with the same name.</dd>
+          <dt><code>notifier_headers</code></dt>
+          <dd>HTTP headers for notifications. Accepted but not used yet.</dd>
+          <dt><code>debug</code> <span>default: false</span></dt>
+          <dd>Log every evaluation.</dd>
+        </dl>
+
+      <h2 id="rules">Rule settings</h2>
+        <dl class="fields">
+          <dt><code>alert</code></dt>
+          <dd>Name of the alert, for an alerting rule.</dd>
+          <dt><code>record</code></dt>
+          <dd>Name of the metric, for a recording rule. A rule has either <code>alert</code> or <code>record</code>.</dd>
+          <dt><code>expr</code> <span>required</span></dt>
+          <dd>Expression, in the language of the data source. Each series of the result is an alert.</dd>
+          <dt><code>for</code> <span>default: 0s</span></dt>
+          <dd>How long the expression must match before the alert fires.</dd>
+          <dt><code>keep_firing_for</code> <span>default: 0s</span></dt>
+          <dd>How long the alert keeps firing once the expression does not match anymore.</dd>
+          <dt><code>labels</code></dt>
+          <dd>Labels added to the alert.</dd>
+          <dt><code>annotations</code></dt>
+          <dd>Texts that describe the alert.</dd>
+          <dt><code>debug</code></dt>
+          <dd>Replaces the setting of the group.</dd>
+          <dt><code>update_entries_limit</code></dt>
+          <dd>From vmalert. Accepted but not used yet.</dd>
+          <dt><code>metadata</code></dt>
+          <dd>From Prometheus: <code>help</code>, <code>type</code> and <code>unit</code> of a recorded metric. Accepted but not used yet.</dd>
+        </dl>
+
+      <h2 id="differences">Differences from Prometheus and vmalert</h2>
+      <p>These files are valid for one of the tools, but bealerted refuses them because a part would be ignored:</p>
+      <ul>
+        <li>a recording rule with <code>for</code>, <code>keep_firing_for</code> or <code>annotations</code>, which vmalert accepts;</li>
+        <li>two identical rules in a group, which Prometheus accepts.</li>
+      </ul>
+      <p>Not supported yet:</p>
+      <ul>
+        <li>groups with <code>type: graphite</code>;</li>
+        <li>templates in labels and annotations, such as <code>{{ $value }}</code>: they are neither checked nor replaced.</li>
+      </ul>
+      <p class="next">Next: <a href="command-line.html">Command line</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

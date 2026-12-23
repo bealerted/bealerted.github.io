@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get started - bealerted documentation</title>
+  <meta name="description" content="Build bealerted, write a configuration and check your first rule file.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <ul>
+          <li><a href="./" aria-current="page">Get started</a></li>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rules</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Get started</h1>
+      <p class="status"><strong>Early development.</strong> bealerted can check your configuration and rule files. It does not evaluate rules or send alerts yet.</p>
+
+      <h2 id="build">Build bealerted</h2>
+      <p>There is no release yet, so you need to build it from source. This requires Go 1.26.10 or later, <code>make</code> and <code>git</code>.</p>
+      <pre tabindex="0" aria-label="Build commands"><code>git clone https://github.com/bealerted/bealerted.git
+cd bealerted
+make build
+./bin/bealerted version</code></pre>
+
+      <h2 id="configure">Describe your servers</h2>
+      <p>Create <code>bealerted.yml</code> with the server that holds your metrics or logs:</p>
+      <pre tabindex="0" aria-label="Example configuration"><code>datasources:
+  - name: metrics
+    type: victoriametrics
+    url: http://localhost:8428</code></pre>
+      <p>For Prometheus, use <code>type: prometheus</code>. For VictoriaLogs, use <code>type: victorialogs</code>. The <a href="configuration.html">configuration</a> page lists every setting.</p>
+
+      <h2 id="rule">Write a rule</h2>
+      <p>If you already have rule files for Prometheus or vmalert, use them. Otherwise, create <code>rules.yml</code>:</p>
+      <pre tabindex="0" aria-label="Example rule file"><code>groups:
+  - name: api
+    interval: 1m
+    rules:
+      - alert: HighLatency
+        expr: latency_seconds &gt; 0.5
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: The API is slow</code></pre>
+
+      <h2 id="check">Check both files</h2>
+      <pre tabindex="0" aria-label="Check command and its output"><code>$ ./bin/bealerted check --config bealerted.yml rules.yml
+bealerted.yml: valid, data sources: 1
+rules.yml: valid, groups: 1, rules: 1</code></pre>
+      <p>If something is wrong, each problem is listed with its line and column:</p>
+      <pre tabindex="0" aria-label="Example of an error"><code>rules.yml:6:15: group "api": rule "HighLatency": invalid expr: ...</code></pre>
+      <p class="next">Next: <a href="configuration.html">Configuration</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
