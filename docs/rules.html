@@ -26,6 +26,7 @@
           <li><a href="./">Get started</a></li>
           <li><a href="configuration.html">Configuration</a></li>
           <li><a href="rules.html" aria-current="page">Rules</a></li>
+          <li><a href="templates.html">Templates</a></li>
           <li><a href="evaluation.html">Evaluation</a></li>
           <li><a href="command-line.html">Command line</a></li>
       </ul>
@@ -114,9 +115,9 @@
           <dt><code>keep_firing_for</code> <span>default: 0s</span></dt>
           <dd>How long the alert keeps firing once the expression does not match anymore.</dd>
           <dt><code>labels</code></dt>
-          <dd>Labels added to the alert.</dd>
+          <dd>Labels added to the alert. They can have <a href="templates.html">templates</a>.</dd>
           <dt><code>annotations</code></dt>
-          <dd>Texts that describe the alert.</dd>
+          <dd>Texts that describe the alert. They can have <a href="templates.html">templates</a>.</dd>
           <dt><code>debug</code></dt>
           <dd>Replaces the setting of the group.</dd>
           <dt><code>update_entries_limit</code></dt>
@@ -135,9 +136,9 @@
       <ul>
         <li>groups with <code>type: graphite</code>;</li>
         <li>recording rules: <code>run</code> ignores them, with a warning;</li>
-        <li>templates in labels and annotations, such as <code>{{ $value }}</code>: they are neither checked nor replaced.</li>
+        <li>template files, see <a href="templates.html#unsupported">Templates</a>.</li>
       </ul>
-      <p class="next">Next: <a href="evaluation.html">Evaluation</a></p>
+      <p class="next">Next: <a href="templates.html">Templates</a></p>
     </main>
   </div>
 

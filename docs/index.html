@@ -26,6 +26,7 @@
           <li><a href="./" aria-current="page">Get started</a></li>
           <li><a href="configuration.html">Configuration</a></li>
           <li><a href="rules.html">Rules</a></li>
+          <li><a href="templates.html">Templates</a></li>
           <li><a href="evaluation.html">Evaluation</a></li>
           <li><a href="command-line.html">Command line</a></li>
       </ul>
@@ -36,7 +37,7 @@
       <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules, but does not send notifications yet. Do not rely on it for monitoring.</p>
 
       <h2 id="build">Build bealerted</h2>
-      <p>There is no release yet, so you need to build it from source. This requires Go 1.26.10 or later, <code>make</code> and <code>git</code>.</p>
+      <p>There is no release yet, so you need to build it from source. This requires Go 1.26.12 or later, <code>make</code> and <code>git</code>.</p>
       <pre tabindex="0" aria-label="Build commands"><code>git clone https://github.com/bealerted/bealerted.git
 cd bealerted
 make build
@@ -62,7 +63,7 @@ make build
         labels:
           severity: page
         annotations:
-          summary: The API is slow</code></pre>
+          summary: '{{ $labels.host }} answers in {{ $value | humanizeDuration }}'</code></pre>
 
       <h2 id="check">Check both files</h2>
       <pre tabindex="0" aria-label="Check command and its output"><code>$ ./bin/bealerted check --config bealerted.yml rules.yml
