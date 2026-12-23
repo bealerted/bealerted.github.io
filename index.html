@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bealerted: open source alerting for Prometheus and VictoriaMetrics</title>
+  <meta name="description" content="Open source alerting for Prometheus and VictoriaMetrics, an alternative to vmalert and Alertmanager. In early development.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="bealerted">
+  <meta property="og:description" content="Open source alerting for Prometheus and VictoriaMetrics. In early development.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="./">bealerted</a>
+    <nav aria-label="Main">
+      <a href="#roadmap">Roadmap</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap">
+      <h1>Alerting for Prometheus and VictoriaMetrics, fully open source</h1>
+      <p class="lead">bealerted aims to replace both vmalert and Alertmanager: evaluate your rules, then route, group and send the alerts.</p>
+      <p class="status"><strong>Early development.</strong> bealerted does not evaluate rules or send alerts yet. Do not rely on it for monitoring.</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/bealerted/bealerted">View the source</a>
+        <a href="https://github.com/bealerted/bealerted/issues">Suggest a feature</a>
+      </p>
+    </section>
+
+    <section class="wrap" aria-labelledby="life-title">
+      <h2 id="life-title">The life of an alert</h2>
+      <p>This is the behavior bealerted will reproduce, using the rule format you already know.</p>
+      <div class="life">
+        <pre tabindex="0" aria-label="Example alerting rule"><code>groups:
+  - name: api
+    rules:
+      - alert: HighLatency
+        expr: latency_seconds &gt; 0.5
+        for: 5m
+        labels:
+          severity: page</code></pre>
+        <figure>
+          <div class="plot">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Latency rises above the threshold. The alert is pending for five minutes, then firing, and is resolved when latency falls back below the threshold.">
+              <rect class="pending" x="30" y="0" width="20" height="100"/>
+              <rect class="firing" x="50" y="0" width="30" height="100"/>
+              <line class="threshold" x1="0" y1="40" x2="100" y2="40"/>
+              <path class="series" d="M0,78 L6,74 L12,76 L18,66 L24,58 L30,40 L36,26 L44,20 L52,24 L60,14 L68,18 L74,28 L80,40 L86,60 L93,70 L100,72"/>
+            </svg>
+            <span class="limit" aria-hidden="true">0.5 s</span>
+          </div>
+          <div class="states" aria-hidden="true">
+            <span class="s-inactive">inactive</span>
+            <span class="s-pending">pending</span>
+            <span class="s-firing">firing</span>
+            <span class="s-resolved">resolved</span>
+          </div>
+          <figcaption>The alert fires only after the condition has held for 5 minutes.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap" id="roadmap" aria-labelledby="road-title">
+      <h2 id="road-title">Roadmap</h2>
+      <p>None of these steps is finished. The order may change.</p>
+      <ol class="road">
+        <li>
+          <h3>Replace vmalert</h3>
+          <p>Load existing rule files, query Prometheus or VictoriaMetrics, evaluate the rules and send alerts to your current Alertmanager.</p>
+        </li>
+        <li>
+          <h3>Replace Alertmanager</h3>
+          <p>Routing, grouping, deduplication, silences, inhibition and notifications, starting from your existing configuration.</p>
+        </li>
+        <li>
+          <h3>Run in production</h3>
+          <p>High availability, packages and a migration guide.</p>
+        </li>
+        <li>
+          <h3>Go further</h3>
+          <p>Features that neither tool offers. The list is open: <a href="https://github.com/bealerted/bealerted/issues">tell us what you are missing</a>.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="wrap" aria-labelledby="open-title">
+      <h2 id="open-title">Open source, not open core</h2>
+      <p>There is no paid edition, and no feature is held back for one. bealerted is licensed under the <a href="https://github.com/bealerted/bealerted/blob/main/LICENSE">AGPL-3.0-or-later</a>, and contributors keep their copyright.</p>
+      <p>Contributions are welcome, including those made with AI tools. Start with the <a href="https://github.com/bealerted/bealerted/blob/main/CONTRIBUTING.md">contributing guide</a>.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+    <p><a href="https://github.com/bealerted/bealerted/blob/main/SECURITY.md">Report a vulnerability</a></p>
+  </footer>
+</body>
+</html>
