@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Templates - bealerted documentation</title>
+  <meta name="description" content="Variables and functions of the templates in labels and annotations.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rules</a></li>
+          <li><a href="templates.html" aria-current="page">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Templates</h1>
+      <p>Labels and annotations can hold values of the alert. bealerted has the variables and functions of both Prometheus and vmalert, in the syntax of <a href="https://pkg.go.dev/text/template">Go templates</a>.</p>
+      <pre tabindex="0" aria-label="Rule with templates"><code>- alert: HighLatency
+  expr: latency_seconds &gt; 0.5
+  labels:
+    severity: '{{ if gt $value 2.0 }}page{{ else }}warning{{ end }}'
+  annotations:
+    summary: '{{ $labels.host }} answers in {{ $value | humanizeDuration }}'</code></pre>
+      <p><code>bealerted check</code> reports syntax errors and unknown variables or functions.</p>
+
+      <h2 id="variables">Variables</h2>
+        <dl class="fields">
+          <dt><code>$labels</code></dt>
+          <dd>Labels of the series: <code>{{ $labels.host }}</code>. A label that does not exist is empty. In annotations, it also has the labels of the rule.</dd>
+          <dt><code>$value</code></dt>
+          <dd>Value of the expression.</dd>
+          <dt><code>$expr</code></dt>
+          <dd>Expression of the rule.</dd>
+          <dt><code>$externalLabels</code>, <code>$externalURL</code></dt>
+          <dd><a href="configuration.html#global"><code>external_labels</code> and <code>external_url</code></a> of the configuration.</dd>
+        </dl>
+      <p>Only in annotations:</p>
+        <dl class="fields">
+          <dt><code>$activeAt</code></dt>
+          <dd>When the expression started to match.</dd>
+          <dt><code>$for</code></dt>
+          <dd>The <code>for</code> of the rule.</dd>
+          <dt><code>$type</code></dt>
+          <dd>Type of the group: <code>prometheus</code> or <code>vlogs</code>.</dd>
+          <dt><code>$isPartial</code></dt>
+          <dd>Whether the server said that its answer is partial.</dd>
+        </dl>
+      <p>An alert is identified by its labels. A label that changes at each evaluation, such as <code>{{ $value }}</code>, creates a new alert each time: put it in an annotation.</p>
+
+      <h2 id="functions">Functions</h2>
+      <h3 id="queries">Queries</h3>
+      <p><code>query</code> evaluates an expression on the data source of the rule, at the same time as the rule:</p>
+      <pre tabindex="0" aria-label="Annotation with a query"><code>total: '{{ query "count(up)" | first | value }} servers'</code></pre>
+        <dl class="fields">
+          <dt><code>query</code></dt>
+          <dd>Result of an expression, as a list of series.</dd>
+          <dt><code>first</code></dt>
+          <dd>First series. An empty list is an error.</dd>
+          <dt><code>value</code></dt>
+          <dd>Value of a series.</dd>
+          <dt><code>label</code></dt>
+          <dd>Label of a series: <code>label "host"</code>.</dd>
+          <dt><code>strvalue</code></dt>
+          <dd>Label <code>__value__</code> of a series, or its name.</dd>
+          <dt><code>sortByLabel</code></dt>
+          <dd>Series sorted by a label: <code>sortByLabel "host"</code>.</dd>
+        </dl>
+
+      <h3 id="numbers">Numbers</h3>
+        <dl class="fields">
+          <dt><code>humanize</code></dt>
+          <dd><code>1234567</code> becomes <code>1.235M</code>.</dd>
+          <dt><code>humanize1024</code></dt>
+          <dd><code>1048576</code> becomes <code>1Mi</code>.</dd>
+          <dt><code>humanizePercentage</code></dt>
+          <dd><code>0.1234</code> becomes <code>12.34%</code>.</dd>
+        </dl>
+
+      <h3 id="times">Times and durations</h3>
+      <p>Times are in seconds since 1970, and shown in UTC.</p>
+        <dl class="fields">
+          <dt><code>now</code></dt>
+          <dd>Time of the evaluation.</dd>
+          <dt><code>humanizeDuration</code></dt>
+          <dd><code>93784</code> seconds become <code>1d 2h 3m 4s</code>.</dd>
+          <dt><code>humanizeTimestamp</code></dt>
+          <dd>Readable date and time.</dd>
+          <dt><code>formatTime</code></dt>
+          <dd>Time in a <a href="https://pkg.go.dev/time#pkg-constants">Go layout</a>: <code>now | formatTime "15:04"</code>.</dd>
+          <dt><code>toTime</code>, <code>toDuration</code></dt>
+          <dd>Go values, for calculations: <code>(now | toTime).Sub $activeAt</code>.</dd>
+          <dt><code>parseDuration</code>, <code>parseDurationTime</code></dt>
+          <dd><code>"1h30m"</code> as a number of seconds, or as a Go duration.</dd>
+        </dl>
+
+      <h3 id="text">Text</h3>
+        <dl class="fields">
+          <dt><code>title</code>, <code>toUpper</code>, <code>toLower</code></dt>
+          <dd>Change the case.</dd>
+          <dt><code>match</code></dt>
+          <dd>Whether a text matches a regular expression: <code>match "^db" $labels.host</code>.</dd>
+          <dt><code>reReplaceAll</code></dt>
+          <dd>Replace with a regular expression: <code>reReplaceAll "(.*):.*" "$1" $labels.host</code>.</dd>
+          <dt><code>stripPort</code>, <code>stripDomain</code></dt>
+          <dd><code>db1.example.com:9100</code> without its port, or without its domain.</dd>
+          <dt><code>jsonEscape</code>, <code>quotesEscape</code></dt>
+          <dd>Text for JSON, with or without the quotes around it.</dd>
+          <dt><code>htmlEscape</code>, <code>crlfEscape</code></dt>
+          <dd>Text for HTML, or with line breaks written as <code>\n</code>.</dd>
+          <dt><code>pathEscape</code>, <code>queryEscape</code>, <code>urlQueryEscape</code></dt>
+          <dd>Text for the path or the parameters of a URL.</dd>
+          <dt><code>safeHtml</code></dt>
+          <dd>Returns the text as is.</dd>
+        </dl>
+
+      <h3 id="links">Links and others</h3>
+        <dl class="fields">
+          <dt><code>externalURL</code>, <code>pathPrefix</code></dt>
+          <dd>The <code>external_url</code> of the configuration, or its path.</dd>
+          <dt><code>graphLink</code>, <code>tableLink</code></dt>
+          <dd>Path of an expression in the interface of Prometheus.</dd>
+          <dt><code>args</code></dt>
+          <dd>Pass several values to a nested template, as <code>.arg0</code>, <code>.arg1</code>...</dd>
+        </dl>
+
+      <h2 id="errors">When a template fails</h2>
+      <p>The alert still fires. The label or annotation holds <code>&lt;error expanding template: ...&gt;</code>, and the error is logged.</p>
+      <p>There is one exception: if a <code>query</code> fails in a label, the alerts of the rule stay as they are until the next evaluation. Changing the label would resolve the alert and create another one.</p>
+      <p>The same query is sent only once for each evaluation of a rule, and the queries of its templates have one interval to end.</p>
+
+      <h2 id="unsupported">Not supported yet</h2>
+      <p>Template files, <code>-rule.templates</code> in vmalert, are not supported: a template can only call those defined in the same text. The variables <code>$alertID</code> and <code>$groupID</code> of vmalert do not exist. Both are reported by <code>check</code>.</p>
+      <p class="next">Next: <a href="evaluation.html">Evaluation</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
