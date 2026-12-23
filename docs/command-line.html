@@ -29,6 +29,7 @@
           <li><a href="templates.html">Templates</a></li>
           <li><a href="evaluation.html">Evaluation</a></li>
           <li><a href="command-line.html" aria-current="page">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
     </nav>
 
@@ -42,8 +43,18 @@
       <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
 
       <h2 id="run"><code>run</code></h2>
-      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run --config &lt;file&gt; &lt;rule file&gt;...</code></pre>
+      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run --config &lt;file&gt; [--listen &lt;address&gt;] &lt;rule file&gt;...</code></pre>
       <p>Evaluates the rules, and sends the alerts and the recorded series, until it receives <code>SIGINT</code> or <code>SIGTERM</code>. Logs go to the standard error. See <a href="evaluation.html">Evaluation</a>.</p>
+      <p><code>--listen</code> is the address of the <a href="api.html">HTTP API and metrics</a>, <code>localhost:8880</code> by default. Use <code>--listen :8880</code> to accept connections from other machines, or <code>--listen ''</code> to disable it.</p>
+
+      <h3 id="reload">Reload</h3>
+      <p>bealerted reads the configuration and the rule files again when it receives <code>SIGHUP</code>, or a <a href="api.html#reload">request</a>. Patterns between quotes also find new files. It does not detect changes by itself.</p>
+      <ul>
+        <li>If a file is invalid, the error is logged and nothing changes.</li>
+        <li>Alerts keep their state, even if the expression of the rule changes. A rule is recognized by its name and the name of its group.</li>
+        <li>The firing alerts of a removed rule are resolved at once.</li>
+        <li>Alerts and series that wait for an unavailable server are kept.</li>
+      </ul>
 
       <h2 id="version"><code>version</code></h2>
       <p>Shows the version. Please include it when you <a href="https://github.com/bealerted/bealerted/issues">report a bug</a>.</p>
@@ -59,6 +70,7 @@
           </tbody>
         </table>
       </div>
+      <p class="next">Next: <a href="api.html">HTTP API and metrics</a></p>
     </main>
   </div>
 

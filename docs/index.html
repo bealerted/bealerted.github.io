@@ -29,6 +29,7 @@
           <li><a href="templates.html">Templates</a></li>
           <li><a href="evaluation.html">Evaluation</a></li>
           <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
     </nav>
 
@@ -75,6 +76,7 @@ rules.yml: valid, groups: 1, rules: 1</code></pre>
       <h2 id="run">Evaluate the rule</h2>
       <pre tabindex="0" aria-label="Run command"><code>./bin/bealerted run --config bealerted.yml rules.yml</code></pre>
       <p>bealerted evaluates the rule every minute and logs when the alert becomes pending, firing or resolved. Press Ctrl+C to stop it.</p>
+      <p>While it runs, <a href="http://localhost:8880/api/v1/alerts">localhost:8880/api/v1/alerts</a> lists the active alerts. After a change of the files, <a href="command-line.html#reload">reload</a> them.</p>
 
       <h2 id="send">Send the alerts</h2>
       <p>To receive notifications, add your Alertmanager to <code>bealerted.yml</code>:</p>
