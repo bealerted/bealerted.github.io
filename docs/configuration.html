@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Configuration - bealerted documentation</title>
-  <meta name="description" content="Reference of the bealerted configuration file: data sources, authentication, TLS and secrets.">
+  <meta name="description" content="Reference of the bealerted configuration file: data sources, Alertmanagers, authentication, TLS and secrets.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
@@ -34,7 +34,7 @@
 
     <main id="main">
       <h1>Configuration</h1>
-      <p>The configuration is a YAML file, given with <code>--config</code>. It lists the servers to query. Unknown settings are errors, so that a typo is never ignored.</p>
+      <p>The configuration is a YAML file, given with <code>--config</code>. It lists the servers to query, and those that receive the alerts. Unknown settings are errors, so that a typo is never ignored.</p>
       <pre tabindex="0" aria-label="Configuration with two data sources"><code>datasources:
   - name: metrics
     type: victoriametrics
@@ -51,11 +51,15 @@
           <dt><code>evaluation_interval</code> <span>default: 1m</span></dt>
           <dd>Interval of the rule groups that do not set their own.</dd>
           <dt><code>external_url</code></dt>
-          <dd>Public address of bealerted, for <a href="templates.html">templates</a>.</dd>
+          <dd>Public address of bealerted, for <a href="templates.html">templates</a>. It is also the source link of the alerts in Alertmanager.</dd>
           <dt><code>external_labels</code></dt>
-          <dd>Labels that describe this instance, such as <code>region: eu</code>. Only used in templates for now.</dd>
+          <dd>Labels that describe this instance, such as <code>region: eu</code>. They are added to the alerts sent, unless an alert has a label with the same name.</dd>
           <dt><code>datasources</code> <span>required</span></dt>
           <dd>List of data sources, at least one.</dd>
+          <dt><code>alertmanagers</code></dt>
+          <dd>List of <a href="#alertmanagers">Alertmanagers</a>. Without it, alerts are only logged.</dd>
+          <dt><code>resend_delay</code> <span>default: 1m</span></dt>
+          <dd>How often an alert that does not change is sent again, at least <code>1s</code>.</dd>
         </dl>
 
       <h2 id="datasources">Data sources</h2>
@@ -102,7 +106,7 @@
           <dt><code>password_file</code></dt>
           <dd>File that holds the password. Cannot be used with <code>password</code>.</dd>
         </dl>
-      <p>A data source uses either basic or bearer authentication, not both.</p>
+      <p>A server uses either basic or bearer authentication, not both.</p>
 
       <h3 id="tls"><code>tls</code></h3>
         <dl class="fields">
@@ -117,6 +121,15 @@
           <dt><code>insecure_skip_verify</code> <span>default: false</span></dt>
           <dd>Do not verify the certificate. Only for tests.</dd>
         </dl>
+
+      <h2 id="alertmanagers">Alertmanagers</h2>
+      <pre tabindex="0" aria-label="Two Alertmanagers"><code>alertmanagers:
+  - name: main-1
+    url: http://alertmanager-1:9093
+  - name: main-2
+    url: http://alertmanager-2:9093</code></pre>
+      <p>Each alert is sent to every Alertmanager. For a cluster, list all its members and not a load balancer, as with Prometheus.</p>
+      <p>The settings are those of a <a href="#datasources">data source</a>, except <code>type</code>: <code>name</code> and <code>url</code> are required, and <code>timeout</code> is <code>10s</code> by default. The path <code>/api/v2/alerts</code> is added to the address.</p>
 
       <h2 id="secrets">Passwords and tokens</h2>
       <p>Avoid writing secrets in the configuration. There are two other ways:</p>

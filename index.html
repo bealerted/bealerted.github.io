@@ -28,7 +28,7 @@
     <section class="hero wrap">
       <h1>Alerting for Prometheus and VictoriaMetrics, fully open source</h1>
       <p class="lead">bealerted aims to replace both vmalert and Alertmanager: evaluate your rules, then route, group and send the alerts.</p>
-      <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules, but does not send notifications yet. Do not rely on it for monitoring.</p>
+      <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules and sends the alerts to an Alertmanager, but forgets their state when it restarts. Do not rely on it for monitoring yet.</p>
       <p class="actions">
         <a class="button" href="docs/">Get started</a>
         <a href="https://github.com/bealerted/bealerted">View the source</a>
@@ -75,6 +75,7 @@
         <li><a href="docs/rules.html">Rule files</a> written for Prometheus or vmalert, checked with the position of each problem.</li>
         <li><a href="docs/configuration.html#datasources">Data sources</a>: VictoriaMetrics, VictoriaLogs and Prometheus, each in its own query language.</li>
         <li><a href="docs/evaluation.html">Evaluation</a> of alerting rules. An unavailable server never resolves an alert.</li>
+        <li><a href="docs/evaluation.html#sending">Alerts sent</a> to your current Alertmanager, and kept until it receives them.</li>
         <li><a href="docs/templates.html">Templates</a> in labels and annotations, with the functions of Prometheus and vmalert.</li>
       </ul>
     </section>
@@ -85,7 +86,7 @@
       <ol class="road">
         <li>
           <h3>Replace vmalert</h3>
-          <p>Rule files, data sources, evaluation and templates are available. Next: alerts sent to your current Alertmanager, then recording rules.</p>
+          <p>Rule files, data sources, evaluation, templates and alerts sent to your current Alertmanager are available. Next: recording rules, and alerts kept across restarts.</p>
         </li>
         <li>
           <h3>Replace Alertmanager</h3>
