@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP API and metrics - bealerted documentation</title>
+  <meta name="description" content="Rules, alerts, health, reload and metrics of bealerted over HTTP.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rules</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html" aria-current="page">HTTP API and metrics</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>HTTP API and metrics</h1>
+      <p><code>bealerted run</code> listens on <code>localhost:8880</code>, unless <a href="command-line.html#run"><code>--listen</code></a> gives another address.</p>
+      <p>There is no authentication or TLS: anyone who can reach this address can read the rules and alerts, and reload the configuration. To open it to other machines, put a reverse proxy in front of it. The configuration itself is never shown.</p>
+
+      <h2 id="rules">Rules and alerts</h2>
+      <p>The answers have the format of the <a href="https://prometheus.io/docs/prometheus/latest/querying/api/#rules">Prometheus API</a>, so that tools written for it can read them.</p>
+      <div class="table" tabindex="0" role="region" aria-label="Rules and alerts">
+        <table>
+          <thead><tr><th scope="col">Request</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /api/v1/rules</code></td><td>Groups and rules, with their state, last error and active alerts</td></tr>
+            <tr><td><code>GET /api/v1/alerts</code></td><td>Pending and firing alerts</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Each group also has a <code>datasource</code>. These parameters filter the rules. Those ending with <code>[]</code> can be repeated:</p>
+      <div class="table" tabindex="0" role="region" aria-label="Parameters of the rules">
+        <table>
+          <thead><tr><th scope="col">Parameter</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>type</code></td><td><code>alert</code> or <code>record</code></td></tr>
+            <tr><td><code>rule_name[]</code></td><td>Name of the rule</td></tr>
+            <tr><td><code>rule_group[]</code></td><td>Name of the group</td></tr>
+            <tr><td><code>file[]</code></td><td>Path of the file, as in the answer</td></tr>
+            <tr><td><code>exclude_alerts</code></td><td><code>true</code> to leave out the alerts</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code>match[]</code>, <code>group_limit</code> and <code>group_next_token</code> are not supported and give an error.</p>
+      <pre tabindex="0" aria-label="Example of a filter"><code>curl 'http://localhost:8880/api/v1/rules?type=alert&amp;exclude_alerts=true'</code></pre>
+
+      <h2 id="reload">Reload</h2>
+      <pre tabindex="0" aria-label="Reload command"><code>curl -X POST http://localhost:8880/-/reload</code></pre>
+      <p>The answer is <code>200</code> once the new rules are used, or <code>500</code> with the error if nothing changed. See <a href="command-line.html#reload">what a reload keeps</a>.</p>
+
+      <h2 id="health">Health</h2>
+      <p><code>GET /-/healthy</code>, <code>/-/ready</code> and <code>/health</code> answer <code>200</code> while bealerted runs. They do not check the other servers: use the metrics for that.</p>
+
+      <h2 id="metrics">Metrics</h2>
+      <p><code>GET /metrics</code> has the metrics of bealerted in the Prometheus format, with those of the Go runtime and of the process.</p>
+      <div class="table" tabindex="0" role="region" aria-label="Metrics">
+        <table>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>bealerted_build_info</code></td><td>Version, in a label</td></tr>
+            <tr><td><code>bealerted_config_last_reload_successful</code></td><td><code>0</code> if the last reload failed</td></tr>
+            <tr><td><code>bealerted_config_last_reload_success_timestamp_seconds</code></td><td>When the current configuration was loaded</td></tr>
+            <tr><td><code>bealerted_group_interval_seconds</code></td><td>Interval of the group</td></tr>
+            <tr><td><code>bealerted_group_evaluations_total</code></td><td>Evaluations of the group</td></tr>
+            <tr><td><code>bealerted_group_evaluations_missed_total</code></td><td>Evaluations skipped because the group is too slow</td></tr>
+            <tr><td><code>bealerted_group_last_duration_seconds</code></td><td>Duration of the last evaluation</td></tr>
+            <tr><td><code>bealerted_group_last_evaluation_timestamp_seconds</code></td><td>Start of the last evaluation, <code>0</code> before the first one</td></tr>
+            <tr><td><code>bealerted_rule_evaluations_total</code></td><td>Evaluations of the rule, failures included</td></tr>
+            <tr><td><code>bealerted_rule_evaluation_failures_total</code></td><td>Evaluations of the rule that failed</td></tr>
+            <tr><td><code>bealerted_rule_last_evaluation_samples</code></td><td>Series given by the last evaluation</td></tr>
+            <tr><td><code>bealerted_alerts</code></td><td>Active alerts, by <code>state</code>: <code>pending</code> or <code>firing</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Rules of a group that have the same name are added up. The next metrics exist for each Alertmanager with the prefix <code>bealerted_notifications</code>, where they count alerts, and for each remote write server with <code>bealerted_remote_write</code>, where they count samples:</p>
+      <div class="table" tabindex="0" role="region" aria-label="Metrics of the deliveries">
+        <table>
+          <thead><tr><th scope="col">Suffix</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>_sent_total</code></td><td>Accepted by the server</td></tr>
+            <tr><td><code>_refused_total</code></td><td>Refused by the server, and not tried again</td></tr>
+            <tr><td><code>_dropped_total</code></td><td>Lost after waiting too long, or because too many were waiting</td></tr>
+            <tr><td><code>_failed_requests_total</code></td><td>Requests that failed and are tried again</td></tr>
+            <tr><td><code>_pending</code></td><td>Waiting to be sent</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="monitor">Monitor bealerted</h3>
+      <p>Have another server watch bealerted, as it cannot report its own failure. For example:</p>
+      <pre tabindex="0" aria-label="Rules to monitor bealerted"><code>groups:
+  - name: bealerted
+    rules:
+      - alert: BealertedDown
+        expr: up{job="bealerted"} == 0
+        for: 5m
+      - alert: BealertedReloadFailed
+        expr: bealerted_config_last_reload_successful == 0
+      - alert: BealertedRuleFails
+        expr: increase(bealerted_rule_evaluation_failures_total[5m]) &gt; 0
+        for: 10m
+      - alert: BealertedCannotSend
+        expr: increase(bealerted_notifications_failed_requests_total[5m]) &gt; 0
+        for: 10m</code></pre>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
