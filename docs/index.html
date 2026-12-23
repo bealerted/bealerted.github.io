@@ -34,7 +34,7 @@
 
     <main id="main">
       <h1>Get started</h1>
-      <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules, but does not send notifications yet. Do not rely on it for monitoring.</p>
+      <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules and sends the alerts to an Alertmanager, but forgets their state when it restarts. Do not rely on it for monitoring yet.</p>
 
       <h2 id="build">Build bealerted</h2>
       <p>There is no release yet, so you need to build it from source. This requires Go 1.26.12 or later, <code>make</code> and <code>git</code>.</p>
@@ -67,7 +67,7 @@ make build
 
       <h2 id="check">Check both files</h2>
       <pre tabindex="0" aria-label="Check command and its output"><code>$ ./bin/bealerted check --config bealerted.yml rules.yml
-bealerted.yml: valid, data sources: 1
+bealerted.yml: valid, data sources: 1, Alertmanagers: 0
 rules.yml: valid, groups: 1, rules: 1</code></pre>
       <p>If something is wrong, each problem is listed with its line and column:</p>
       <pre tabindex="0" aria-label="Example of an error"><code>rules.yml:6:15: group "api": rule "HighLatency": invalid expr: ...</code></pre>
@@ -75,6 +75,12 @@ rules.yml: valid, groups: 1, rules: 1</code></pre>
       <h2 id="run">Evaluate the rule</h2>
       <pre tabindex="0" aria-label="Run command"><code>./bin/bealerted run --config bealerted.yml rules.yml</code></pre>
       <p>bealerted evaluates the rule every minute and logs when the alert becomes pending, firing or resolved. Press Ctrl+C to stop it.</p>
+
+      <h2 id="send">Send the alerts</h2>
+      <p>To receive notifications, add your Alertmanager to <code>bealerted.yml</code>:</p>
+      <pre tabindex="0" aria-label="Alertmanager in the configuration"><code>alertmanagers:
+  - name: main
+    url: http://localhost:9093</code></pre>
       <p class="next">Next: <a href="configuration.html">Configuration</a></p>
     </main>
   </div>
