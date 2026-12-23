@@ -28,7 +28,7 @@
     <section class="hero wrap">
       <h1>Alerting for Prometheus and VictoriaMetrics, fully open source</h1>
       <p class="lead">bealerted aims to replace both vmalert and Alertmanager: evaluate your rules, then route, group and send the alerts.</p>
-      <p class="status"><strong>Early development.</strong> bealerted can check your rule files, but does not evaluate them or send alerts yet. Do not rely on it for monitoring.</p>
+      <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules, but does not send notifications yet. Do not rely on it for monitoring.</p>
       <p class="actions">
         <a class="button" href="docs/">Get started</a>
         <a href="https://github.com/bealerted/bealerted">View the source</a>
@@ -38,7 +38,7 @@
 
     <section class="wrap" aria-labelledby="life-title">
       <h2 id="life-title">The life of an alert</h2>
-      <p>This is the behavior bealerted will reproduce, using the rule format you already know.</p>
+      <p>bealerted follows the behavior of Prometheus and vmalert, and uses the rule format you already know.</p>
       <div class="life">
         <pre tabindex="0" aria-label="Example alerting rule"><code>groups:
   - name: api

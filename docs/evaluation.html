@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluation - bealerted documentation</title>
+  <meta name="description" content="How bealerted evaluates alerting rules, and what happens when a query fails.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rules</a></li>
+          <li><a href="evaluation.html" aria-current="page">Evaluation</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Evaluation</h1>
+      <p><code>bealerted run</code> evaluates the alerting rules and logs the changes of their alerts:</p>
+      <pre tabindex="0" aria-label="Run command and its logs, shortened"><code>$ ./bin/bealerted run --config bealerted.yml rules.yml
+level=INFO msg=started groups=1
+level=INFO msg="alert pending" group=api rule=HighLatency labels="map[...]" value=0.8
+level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value=0.9</code></pre>
+      <p>Notifications, templates and recording rules are not supported yet. Alerts are kept in memory: they start again from zero after a restart.</p>
+
+      <h2 id="states">States of an alert</h2>
+        <dl class="fields">
+          <dt><code>pending</code></dt>
+          <dd>The expression matches, but for less time than <code>for</code>. If it stops matching, the alert disappears.</dd>
+          <dt><code>firing</code></dt>
+          <dd>The expression has matched for the duration of <code>for</code>. Without <code>for</code>, the alert fires at the first evaluation.</dd>
+          <dt><code>resolved</code></dt>
+          <dd>The expression does not match anymore, and <code>keep_firing_for</code> has passed.</dd>
+        </dl>
+
+      <h2 id="failures">When a query fails</h2>
+      <p>An unavailable server does not mean that the problem is solved. If a query fails, alerts stay as they are and the error is logged. If the server says that its answer is partial, new alerts can start, but the missing ones are not resolved.</p>
+      <p>When a rule gives more alerts than the <code>limit</code> of its group, alerts also stay as they are. Prometheus and vmalert drop all of them instead.</p>
+
+      <h2 id="labels">Labels of an alert</h2>
+      <p>An alert has the labels of its series, without the name of the metric, then those of the group and of the rule. As in vmalert:</p>
+      <ul>
+        <li><code>alertname</code> and <code>alertgroup</code> hold the names of the rule and of the group;</li>
+        <li>if the rule replaces a label of the series, the original value is kept with the prefix <code>exported_</code>;</li>
+        <li>an empty label in the rule removes the label of the series.</li>
+      </ul>
+      <p>For a query on logs, <code>stats_result</code> holds the name of the result of the <code>stats</code> pipe.</p>
+
+      <h2 id="time">Time of the queries</h2>
+      <p>Groups start at different times, to avoid sending every query at once. When a group takes longer than its interval, the evaluations that it missed are skipped, with a warning.</p>
+      <p>The defaults depend on the type of the data source, as in the original tools:</p>
+      <div class="table" tabindex="0" role="region" aria-label="Default evaluation settings">
+        <table>
+          <thead><tr><th scope="col">Type</th><th scope="col"><code>eval_delay</code></th><th scope="col"><code>eval_alignment</code></th></tr></thead>
+          <tbody>
+            <tr><td><code>victoriametrics</code>, <code>victorialogs</code></td><td>30s</td><td>true</td></tr>
+            <tr><td><code>prometheus</code></td><td>0s</td><td>false</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>With <code>eval_offset</code>, the query uses the exact time of the evaluation.</p>
+      <p class="next">Next: <a href="command-line.html">Command line</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

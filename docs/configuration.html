@@ -26,6 +26,7 @@
           <li><a href="./">Get started</a></li>
           <li><a href="configuration.html" aria-current="page">Configuration</a></li>
           <li><a href="rules.html">Rules</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
           <li><a href="command-line.html">Command line</a></li>
       </ul>
     </nav>
@@ -43,6 +44,14 @@
   - name: logs
     type: victorialogs
     url: http://localhost:9428</code></pre>
+
+      <h2 id="global">Global settings</h2>
+        <dl class="fields">
+          <dt><code>evaluation_interval</code> <span>default: 1m</span></dt>
+          <dd>Interval of the rule groups that do not set their own.</dd>
+          <dt><code>datasources</code> <span>required</span></dt>
+          <dd>List of data sources, at least one.</dd>
+        </dl>
 
       <h2 id="datasources">Data sources</h2>
       <p>At least one data source is required. Its type sets the query language of the rules that use it:</p>

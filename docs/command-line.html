@@ -26,6 +26,7 @@
           <li><a href="./">Get started</a></li>
           <li><a href="configuration.html">Configuration</a></li>
           <li><a href="rules.html">Rules</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
           <li><a href="command-line.html" aria-current="page">Command line</a></li>
       </ul>
     </nav>
@@ -39,6 +40,10 @@
       <p>With <code>--config</code>, each expression is checked in the language of its data source. Without it, metrics are checked as MetricsQL, which accepts nearly all of PromQL.</p>
       <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
 
+      <h2 id="run"><code>run</code></h2>
+      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run --config &lt;file&gt; &lt;rule file&gt;...</code></pre>
+      <p>Evaluates the alerting rules until it receives <code>SIGINT</code> or <code>SIGTERM</code>. Logs go to the standard error. See <a href="evaluation.html">Evaluation</a>.</p>
+
       <h2 id="version"><code>version</code></h2>
       <p>Shows the version. Please include it when you <a href="https://github.com/bealerted/bealerted/issues">report a bug</a>.</p>
 
@@ -47,7 +52,7 @@
         <table>
           <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
           <tbody>
-            <tr><td><code>0</code></td><td>Success</td></tr>
+            <tr><td><code>0</code></td><td>Success, or normal stop of <code>run</code></td></tr>
             <tr><td><code>1</code></td><td>Invalid file or other failure</td></tr>
             <tr><td><code>2</code></td><td>Wrong command line</td></tr>
           </tbody>
