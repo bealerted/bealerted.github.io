@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Get started - bealerted documentation</title>
-  <meta name="description" content="Build bealerted, write a configuration and check your first rule file.">
+  <meta name="description" content="Build bealerted, write a configuration, then check and evaluate your first rule.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
@@ -26,13 +26,14 @@
           <li><a href="./" aria-current="page">Get started</a></li>
           <li><a href="configuration.html">Configuration</a></li>
           <li><a href="rules.html">Rules</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
           <li><a href="command-line.html">Command line</a></li>
       </ul>
     </nav>
 
     <main id="main">
       <h1>Get started</h1>
-      <p class="status"><strong>Early development.</strong> bealerted can check your configuration and rule files. It does not evaluate rules or send alerts yet.</p>
+      <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules, but does not send notifications yet. Do not rely on it for monitoring.</p>
 
       <h2 id="build">Build bealerted</h2>
       <p>There is no release yet, so you need to build it from source. This requires Go 1.26.10 or later, <code>make</code> and <code>git</code>.</p>
@@ -69,6 +70,10 @@ bealerted.yml: valid, data sources: 1
 rules.yml: valid, groups: 1, rules: 1</code></pre>
       <p>If something is wrong, each problem is listed with its line and column:</p>
       <pre tabindex="0" aria-label="Example of an error"><code>rules.yml:6:15: group "api": rule "HighLatency": invalid expr: ...</code></pre>
+
+      <h2 id="run">Evaluate the rule</h2>
+      <pre tabindex="0" aria-label="Run command"><code>./bin/bealerted run --config bealerted.yml rules.yml</code></pre>
+      <p>bealerted evaluates the rule every minute and logs when the alert becomes pending, firing or resolved. Press Ctrl+C to stop it.</p>
       <p class="next">Next: <a href="configuration.html">Configuration</a></p>
     </main>
   </div>

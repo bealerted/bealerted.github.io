@@ -26,6 +26,7 @@
           <li><a href="./">Get started</a></li>
           <li><a href="configuration.html">Configuration</a></li>
           <li><a href="rules.html" aria-current="page">Rules</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
           <li><a href="command-line.html">Command line</a></li>
       </ul>
     </nav>
@@ -45,7 +46,6 @@
         annotations:
           summary: The API is slow</code></pre>
       <p>Durations are written as <code>30s</code>, <code>5m</code>, <code>1h30m</code> or <code>1.5h</code>. A number without a unit is in seconds.</p>
-      <p class="status">In the current version, these settings are checked but not applied: rules are not evaluated yet.</p>
 
       <h2 id="datasource">Choose a data source</h2>
       <p>With <code>datasource</code>, a group names the <a href="configuration.html#datasources">data source</a> that it queries:</p>
@@ -106,7 +106,7 @@
           <dt><code>alert</code></dt>
           <dd>Name of the alert, for an alerting rule.</dd>
           <dt><code>record</code></dt>
-          <dd>Name of the metric, for a recording rule. A rule has either <code>alert</code> or <code>record</code>.</dd>
+          <dd>Name of the metric, for a recording rule. A rule has either <code>alert</code> or <code>record</code>. Checked but not evaluated yet.</dd>
           <dt><code>expr</code> <span>required</span></dt>
           <dd>Expression, in the language of the data source. Each series of the result is an alert.</dd>
           <dt><code>for</code> <span>default: 0s</span></dt>
@@ -134,9 +134,10 @@
       <p>Not supported yet:</p>
       <ul>
         <li>groups with <code>type: graphite</code>;</li>
+        <li>recording rules: <code>run</code> ignores them, with a warning;</li>
         <li>templates in labels and annotations, such as <code>{{ $value }}</code>: they are neither checked nor replaced.</li>
       </ul>
-      <p class="next">Next: <a href="command-line.html">Command line</a></p>
+      <p class="next">Next: <a href="evaluation.html">Evaluation</a></p>
     </main>
   </div>
 
