@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Configuration - bealerted documentation</title>
-  <meta name="description" content="Reference of the bealerted configuration file: data sources, Alertmanagers, authentication, TLS and secrets.">
+  <meta name="description" content="Reference of the bealerted configuration file: data sources, Alertmanagers, remote write, authentication, TLS and secrets.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
@@ -34,7 +34,7 @@
 
     <main id="main">
       <h1>Configuration</h1>
-      <p>The configuration is a YAML file, given with <code>--config</code>. It lists the servers to query, and those that receive the alerts. Unknown settings are errors, so that a typo is never ignored.</p>
+      <p>The configuration is a YAML file, given with <code>--config</code>. It lists the servers to query, and those that receive the alerts and the recorded series. Unknown settings are errors, so that a typo is never ignored.</p>
       <pre tabindex="0" aria-label="Configuration with two data sources"><code>datasources:
   - name: metrics
     type: victoriametrics
@@ -53,11 +53,15 @@
           <dt><code>external_url</code></dt>
           <dd>Public address of bealerted, for <a href="templates.html">templates</a>. It is also the source link of the alerts in Alertmanager.</dd>
           <dt><code>external_labels</code></dt>
-          <dd>Labels that describe this instance, such as <code>region: eu</code>. They are added to the alerts sent, unless an alert has a label with the same name.</dd>
+          <dd>Labels that describe this instance, such as <code>region: eu</code>. They are added to the alerts and series sent, unless they have a label with the same name.</dd>
           <dt><code>datasources</code> <span>required</span></dt>
           <dd>List of data sources, at least one.</dd>
           <dt><code>alertmanagers</code></dt>
           <dd>List of <a href="#alertmanagers">Alertmanagers</a>. Without it, alerts are only logged.</dd>
+          <dt><code>remote_write</code></dt>
+          <dd>List of <a href="#remote-write">servers</a> that receive the recorded series and the state of the alerts. Required for recording rules.</dd>
+          <dt><code>restore_from</code></dt>
+          <dd>Name of the data source where the state of the alerts is read after a restart. Only required if several data sources hold metrics.</dd>
           <dt><code>resend_delay</code> <span>default: 1m</span></dt>
           <dd>How often an alert that does not change is sent again, at least <code>1s</code>.</dd>
         </dl>
@@ -130,6 +134,14 @@
     url: http://alertmanager-2:9093</code></pre>
       <p>Each alert is sent to every Alertmanager. For a cluster, list all its members and not a load balancer, as with Prometheus.</p>
       <p>The settings are those of a <a href="#datasources">data source</a>, except <code>type</code>: <code>name</code> and <code>url</code> are required, and <code>timeout</code> is <code>10s</code> by default. The path <code>/api/v2/alerts</code> is added to the address.</p>
+
+      <h2 id="remote-write">Remote write</h2>
+      <pre tabindex="0" aria-label="Remote write"><code>remote_write:
+  - name: metrics
+    url: http://localhost:8428/api/v1/write</code></pre>
+      <p>Series are sent to every server of the list, with the <a href="https://prometheus.io/docs/specs/prw/remote_write_spec/">remote write protocol</a> of Prometheus, version 1. VictoriaMetrics accepts it by default. Prometheus needs the option <code>--web.enable-remote-write-receiver</code>.</p>
+      <p>The settings are those of a <a href="#datasources">data source</a>, except <code>type</code>. As in Prometheus, <code>url</code> is the full address, path included.</p>
+      <p>While a server is down, up to 200,000 samples wait in memory. Beyond that, the oldest are lost and an error is logged.</p>
 
       <h2 id="secrets">Passwords and tokens</h2>
       <p>Avoid writing secrets in the configuration. There are two other ways:</p>

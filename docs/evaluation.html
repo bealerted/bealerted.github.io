@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Evaluation - bealerted documentation</title>
-  <meta name="description" content="How bealerted evaluates alerting rules, and what happens when a query fails.">
+  <meta name="description" content="How bealerted evaluates rules, and what happens after a failure or a restart.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
@@ -39,7 +39,6 @@
 level=INFO msg=started groups=1
 level=INFO msg="alert pending" group=api rule=HighLatency labels="map[...]" value=0.8
 level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value=0.9</code></pre>
-      <p>Recording rules are ignored for now, with a warning. Alerts are kept in memory: they start again from zero after a restart.</p>
 
       <h2 id="states">States of an alert</h2>
         <dl class="fields">
@@ -59,6 +58,21 @@ level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value
       <h2 id="failures">When a query fails</h2>
       <p>An unavailable server does not mean that the problem is solved. If a query fails, alerts stay as they are and the error is logged. bealerted keeps sending the firing ones, so that Alertmanager does not resolve them. If the server says that its answer is partial, new alerts can start, but the missing ones are not resolved.</p>
       <p>When a rule gives more alerts than the <code>limit</code> of its group, alerts also stay as they are. Prometheus and vmalert drop all of them instead.</p>
+
+      <h2 id="recording">Recording rules</h2>
+      <p>The result of a recording rule is sent to the servers of <a href="configuration.html#remote-write"><code>remote_write</code></a>, with the time of the query. A series that disappears is marked as ended, unless the answer is partial. If a query fails, nothing is written.</p>
+      <p>The rules of a group are evaluated in their order, but a rule cannot read at once what the previous one has just written: it gets the value of an earlier evaluation.</p>
+
+      <h2 id="restart">After a restart</h2>
+      <p>With <code>remote_write</code>, bealerted writes the state of the alerts in the same series as Prometheus and vmalert:</p>
+        <dl class="fields">
+          <dt><code>ALERTS</code></dt>
+          <dd><code>1</code> for each alert, with its state in the label <code>alertstate</code>.</dd>
+          <dt><code>ALERTS_FOR_STATE</code></dt>
+          <dd>When the alert became active, in seconds since 1970. <code>0</code> once it has ended.</dd>
+        </dl>
+      <p>The first evaluation reads the last hour of <code>ALERTS_FOR_STATE</code> for the rules with <code>for</code>. If the expression still matches, the alert keeps its start: it fires at once if <code>for</code> has passed, without waiting again. As in vmalert, the time when bealerted was stopped counts.</p>
+      <p>Without <code>remote_write</code>, alerts start again from zero. In both cases, an alert that was only kept by <code>keep_firing_for</code> is forgotten.</p>
 
       <h2 id="labels">Labels of an alert</h2>
       <p>An alert has the labels of its series, without the name of the metric, then those of the group and of the rule. As in vmalert:</p>

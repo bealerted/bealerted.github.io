@@ -83,7 +83,7 @@
           <dt><code>labels</code></dt>
           <dd>Labels added to every rule. Those of the rule have priority.</dd>
           <dt><code>limit</code></dt>
-          <dd>Maximum number of alerts for each rule. No limit by default, or with <code>0</code>.</dd>
+          <dd>Maximum number of alerts or recorded series for each rule. No limit by default, or with <code>0</code>.</dd>
           <dt><code>concurrency</code> <span>default: 1</span></dt>
           <dd>Number of rules evaluated at the same time.</dd>
           <dt><code>eval_offset</code></dt>
@@ -107,7 +107,7 @@
           <dt><code>alert</code></dt>
           <dd>Name of the alert, for an alerting rule.</dd>
           <dt><code>record</code></dt>
-          <dd>Name of the metric, for a recording rule. A rule has either <code>alert</code> or <code>record</code>. Checked but not evaluated yet.</dd>
+          <dd>Name of the metric, for a recording rule. A rule has either <code>alert</code> or <code>record</code>. It requires <a href="configuration.html#remote-write"><code>remote_write</code></a>.</dd>
           <dt><code>expr</code> <span>required</span></dt>
           <dd>Expression, in the language of the data source. Each series of the result is an alert.</dd>
           <dt><code>for</code> <span>default: 0s</span></dt>
@@ -135,7 +135,6 @@
       <p>Not supported yet:</p>
       <ul>
         <li>groups with <code>type: graphite</code>;</li>
-        <li>recording rules: <code>run</code> ignores them, with a warning;</li>
         <li>template files, see <a href="templates.html#unsupported">Templates</a>.</li>
       </ul>
       <p class="next">Next: <a href="templates.html">Templates</a></p>
