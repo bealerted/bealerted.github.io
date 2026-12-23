@@ -38,7 +38,7 @@
 level=INFO msg=started groups=1
 level=INFO msg="alert pending" group=api rule=HighLatency labels="map[...]" value=0.8
 level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value=0.9</code></pre>
-      <p>Notifications, templates and recording rules are not supported yet. Alerts are kept in memory: they start again from zero after a restart.</p>
+      <p>Notifications and templates are not supported yet, and recording rules are ignored with a warning. Alerts are kept in memory: they start again from zero after a restart.</p>
 
       <h2 id="states">States of an alert</h2>
         <dl class="fields">

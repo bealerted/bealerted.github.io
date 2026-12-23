@@ -1,7 +1,7 @@
 # bealerted.github.io
 
 Website of [bealerted](https://github.com/bealerted/bealerted), open source
-alerting for Prometheus and VictoriaMetrics.
+alerting for Prometheus, VictoriaMetrics and VictoriaLogs.
 
 The documentation is in `docs/`. It describes the `main` branch of bealerted: update
 both together. The navigation is repeated in each page.

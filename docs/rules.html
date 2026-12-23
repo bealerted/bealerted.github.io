@@ -106,7 +106,7 @@
           <dt><code>alert</code></dt>
           <dd>Name of the alert, for an alerting rule.</dd>
           <dt><code>record</code></dt>
-          <dd>Name of the metric, for a recording rule. A rule has either <code>alert</code> or <code>record</code>.</dd>
+          <dd>Name of the metric, for a recording rule. A rule has either <code>alert</code> or <code>record</code>. Checked but not evaluated yet.</dd>
           <dt><code>expr</code> <span>required</span></dt>
           <dd>Expression, in the language of the data source. Each series of the result is an alert.</dd>
           <dt><code>for</code> <span>default: 0s</span></dt>
@@ -134,6 +134,7 @@
       <p>Not supported yet:</p>
       <ul>
         <li>groups with <code>type: graphite</code>;</li>
+        <li>recording rules: <code>run</code> ignores them, with a warning;</li>
         <li>templates in labels and annotations, such as <code>{{ $value }}</code>: they are neither checked nor replaced.</li>
       </ul>
       <p class="next">Next: <a href="evaluation.html">Evaluation</a></p>
