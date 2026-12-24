@@ -39,7 +39,7 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html" aria-current="page">Notification channels</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
@@ -55,7 +55,7 @@
 
     <main id="main">
       <h1>Notification channels</h1>
-      <p>These 29 channels tell people, or programs, that something is wrong. They are in the receivers of the <a href="alertmanager.html">Alertmanager configuration</a>, given with <code>--alertmanager-config</code>. A receiver can have several channels, and several of the same type:</p>
+      <p>These 29 channels tell people, or programs, that something is wrong. They are in the <a href="alertmanager.html#new">receivers</a> of the configuration. A receiver can have several channels, and several of the same type:</p>
       <pre tabindex="0" aria-label="Receiver with two channels"><code>route:
   receiver: ops
 receivers:
@@ -167,7 +167,7 @@ receivers:
       <p><code>bealerted check</code> finds a template that is invalid or does not exist, before any alert needs it.</p>
       <h2 id="test">Test a channel</h2>
       <p>To know whether the settings of a receiver work, send it a test:</p>
-      <pre tabindex="0" aria-label="Test a receiver"><code>bealerted test-receiver --alertmanager-config alertmanager.yml ops</code></pre>
+      <pre tabindex="0" aria-label="Test a receiver"><code>bealerted test-receiver --config bealerted.yml ops</code></pre>
       <pre tabindex="0" aria-label="Result of the test"><code>webhook[0]: failed: dial tcp 192.0.2.1:443: connect: connection refused
 ntfy[0]: sent, with the end of the alert</code></pre>
       <p>Each channel gets the alert <code>BealertedTest</code>, then its end if the channel sends <a href="#resolved">resolved alerts</a>. An on-call service opens an incident, which the end closes, and may call someone. If the channel does not send resolved alerts, close the incident yourself.</p>

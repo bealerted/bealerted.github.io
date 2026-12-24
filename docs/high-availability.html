@@ -39,7 +39,7 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
         <li><a href="high-availability.html" aria-current="page">High availability</a></li>
       </ul>
@@ -57,11 +57,15 @@
       <h1>High availability</h1>
       <p>Several bealerted can work together: if one stops, the others still notify people. They share the silences and what was notified, so that you normally receive each notification once. It works like a cluster of Alertmanager, but over HTTP, on the port of the <a href="api.html">API</a>.</p>
       <h2 id="start">Start a cluster</h2>
-      <p>Give the address of every instance with <code>--cluster-peer</code>. An instance recognizes its own address, so all of them can have the same options:</p>
-      <pre tabindex="0" aria-label="Options of each instance"><code>bealerted run --alertmanager-config alertmanager.yml --listen :8880 \
-  --cluster-peer http://alerts-1.example.com:8880 \
-  --cluster-peer http://alerts-2.example.com:8880 \
-  --cluster-token-file /etc/bealerted/cluster-token</code></pre>
+      <p>Give the address of every instance in <code>peers</code>. An instance recognizes its own address, so all of them can have the same configuration:</p>
+      <pre tabindex="0" aria-label="Configuration of each instance"><code>web:
+  listen: :8880
+cluster:
+  peers:
+    - http://alerts-1.example.com:8880
+    - http://alerts-2.example.com:8880
+  token_file: cluster-token</code></pre>
+      <p>The <a href="command-line.html#run">options of the command line</a> can do the same.</p>
       <p>Three things are needed for the instances to agree:</p>
       <ul>
         <li>The same configuration and rule files, at the same paths, with the same <code>external_labels</code>. Otherwise their groups of alerts differ, and people are notified twice.</li>
@@ -87,23 +91,23 @@
         <li>You can create, change or end a silence on any instance. The others apply it at once.</li>
         <li>An instance that starts reads the state of the others before it notifies. It waits 15 seconds at most for those that do not answer.</li>
       </ul>
-      <p><code>--cluster-peer-timeout</code> changes these 15 seconds. All the instances need the same value.</p>
+      <p><code>peer_timeout</code> changes these 15 seconds. All the instances need the same value.</p>
       <p>If the instances cannot talk to each other, each one notifies: a message twice is better than none. This can also happen when an instance stops or starts, or when a channel takes more than 15 seconds to accept a message.</p>
       <h2 id="security">Security</h2>
       <ul>
         <li>An instance only reads the others: nobody can send it silences or notifications as if they came from the cluster.</li>
-        <li>With <code>--cluster-token-file</code>, an instance only gives its state to those that have the same token. Create it with <code>openssl rand -hex 32</code>. It is read when bealerted starts. It is required if the API has <a href="security.html">passwords</a>.</li>
+        <li>With <code>token_file</code>, an instance only gives its state to those that have the same token. Create it with <code>openssl rand -hex 32</code>. It is read when bealerted starts. It is required if the API has <a href="security.html">passwords</a>.</li>
         <li>Without a token, anyone who can reach the API can read this state: the silences, and the names of the groups and receivers. As for the <a href="installation.html#exposure">rest of the API</a>, limit who can connect.</li>
-        <li>The token is sent in clear over <code>http</code>. On a network that you do not trust, <a href="security.html">use HTTPS</a> and <code>https</code> addresses. If your authority is private, give it with <code>--cluster-ca-file</code>. If the instances ask for client certificates, add <code>--cluster-cert-file</code> and <code>--cluster-key-file</code>.</li>
+        <li>The token is sent in clear over <code>http</code>. On a network that you do not trust, <a href="security.html">use HTTPS</a> and <code>https</code> addresses. If your authority is private, give it with <code>ca_file</code> in <a href="configuration.html#cluster"><code>tls</code></a>. If the instances ask for client certificates, add <code>cert_file</code> and <code>key_file</code>.</li>
       </ul>
       <h2 id="rules">Only for the rules</h2>
       <p>If you keep your Alertmanager, no cluster is needed: run two bealerted with the same files, and list all your Alertmanagers in both. Alertmanager ignores the alerts that it already has.</p>
       <p>In both cases, the instances write the same series with <a href="configuration.html#remote-write"><code>remote_write</code></a>. With VictoriaMetrics, turn on its <a href="https://docs.victoriametrics.com/victoriametrics/#deduplication">deduplication</a>.</p>
       <h2 id="limits">Limits</h2>
       <ul>
-        <li><code>--cluster-peer</code> cannot be used with <code>--log-notifications</code>: the other instances would believe that the notifications are sent.</li>
+        <li>A cluster cannot be used with <code>log_notifications</code>: the other instances would believe that the notifications are sent.</li>
         <li>An Alertmanager cannot be in the cluster. To replace a cluster of Alertmanager, follow the <a href="migration.html#alertmanager">migration guide</a> with one bealerted, then start the others.</li>
-        <li>The list of instances is fixed. To add one, change the options of all of them and restart them one after the other.</li>
+        <li>The list of instances is fixed. To add one, change the configuration of all of them and restart them one after the other.</li>
       </ul>
       <p class="next">Next: <a href="web-interface.html">Web interface</a></p>
     </main>

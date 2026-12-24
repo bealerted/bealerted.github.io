@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alertmanager configuration - BeAlerted documentation</title>
-  <meta name="description" content="Replace Alertmanager with the same configuration file: supported settings, alerts received, notifications.">
+  <title>Routes and silences - BeAlerted documentation</title>
+  <meta name="description" content="Routes, receivers, silences and inhibition in place of Alertmanager, with the same format or the same file.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
@@ -39,7 +39,7 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html" aria-current="page">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html" aria-current="page">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
@@ -54,16 +54,12 @@
     </nav>
 
     <main id="main">
-      <h1>Alertmanager configuration</h1>
+      <h1>Routes and silences</h1>
       <p class="status"><strong>bealerted is young.</strong> It applies your whole configuration and <a href="#restart">keeps its state after a restart</a>. <a href="#try">Try it next to your Alertmanager</a> first.</p>
-      <p>With the configuration file of an Alertmanager, bealerted does its work: it receives the alerts, groups them, mutes those of your silences, and notifies people. If you do not have such a file, <a href="#new">write one</a>. Otherwise, check yours:</p>
-      <pre tabindex="0" aria-label="Check command and its output"><code>$ bealerted check --alertmanager-config alertmanager.yml
-alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></pre>
-      <p>Every problem is listed with its position, without showing passwords or webhook addresses:</p>
-      <pre tabindex="0" aria-label="Example of an error"><code>alertmanager.yml:42:9: receiver "ops": slack_configs[0]: title uses the template "my.title", which is not defined</code></pre>
+      <p>bealerted does the work of an Alertmanager: it receives the alerts, groups them, mutes those of your silences, and notifies people. Its <a href="configuration.html#notifications">configuration</a> has the same format. If you have the file of an Alertmanager, you can <a href="#file">use it as it is</a>.</p>
 
-      <h2 id="new">Write a configuration</h2>
-      <p>A route chooses the receiver of each alert, and a receiver has <a href="channels.html">channels</a>. This file sends the alerts with <code>severity: page</code> to a phone, and the others by email:</p>
+      <h2 id="new">Write routes and receivers</h2>
+      <p>A route chooses the receiver of each alert, and a receiver has <a href="channels.html">channels</a>. In <code>bealerted.yml</code>, this sends the alerts with <code>severity: page</code> to a phone, and the others by email:</p>
       <pre tabindex="0" aria-label="Example of a configuration"><code>route:
   receiver: team
   group_by: [alertname]
@@ -80,9 +76,23 @@ receivers:
     ntfy_configs:
       - topic: my-secret-topic
         priority: high</code></pre>
-      <p>To notify the alerts of your own rules, give this file with those of the rules. The setting <code>alertmanagers</code> is not needed:</p>
-      <pre tabindex="0" aria-label="Command with rules"><code>bealerted run --config bealerted.yml \
-  --alertmanager-config alertmanager.yml rules.yml</code></pre>
+      <p>The alerts of your own rules follow these routes too. The setting <code>alertmanagers</code> is not needed. Check the file, then start bealerted:</p>
+      <pre tabindex="0" aria-label="Check, then run"><code>bealerted check --config bealerted.yml
+bealerted run --config bealerted.yml</code></pre>
+      <p>Every problem is listed with its position, without showing passwords or webhook addresses:</p>
+      <pre tabindex="0" aria-label="Example of an error"><code>bealerted.yml:42:9: receiver "ops": slack_configs[0]: title uses the template "my.title", which is not defined</code></pre>
+
+      <h2 id="file">Use the file of an Alertmanager</h2>
+      <p>The option <code>--alertmanager-config</code> takes your existing file. It is optional, for compatibility: you can also copy its content to <code>bealerted.yml</code>. It works alone, or with <code>--config</code>:</p>
+      <pre tabindex="0" aria-label="Use the file of an Alertmanager"><code>bealerted check --alertmanager-config alertmanager.yml
+bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</code></pre>
+      <p>With both, <code>bealerted.yml</code> has priority:</p>
+      <ul>
+        <li>Its <code>route</code> replaces the whole route of the other file, and its <code>inhibit_rules</code> all the inhibition rules. An empty list, <code>inhibit_rules: []</code>, removes them.</li>
+        <li>Its receivers, time intervals and templates replace those with the same name. The others are added.</li>
+        <li><code>global</code> only applies to the receivers of its own file, so that a password never goes to the server of another one. Only <code>resolve_timeout</code> is for everything.</li>
+      </ul>
+      <p><code>check</code> lists what is replaced, and <code>run</code> logs it. This needs bealerted 0.6.0 or later.</p>
 
       <h2 id="supported">What is supported</h2>
       <ul>
@@ -94,7 +104,7 @@ receivers:
 
       <h2 id="receive">Receive alerts</h2>
       <p>bealerted receives alerts like Alertmanager does, from Prometheus, vmalert or any other client:</p>
-      <pre tabindex="0" aria-label="Command that receives alerts"><code>bealerted run --alertmanager-config alertmanager.yml --listen :8880</code></pre>
+      <pre tabindex="0" aria-label="Command that receives alerts"><code>bealerted run --config bealerted.yml --listen :8880</code></pre>
       <p>Then add bealerted to Prometheus. For vmalert, add <code>-notifier.url=http://bealerted:8880</code>.</p>
       <pre tabindex="0" aria-label="Configuration of Prometheus"><code>alerting:
   alertmanagers:
@@ -107,7 +117,7 @@ receivers:
       </ul>
 
       <h3 id="try">Try it next to your Alertmanager</h3>
-      <p>If both send, people receive everything twice. With <code>--log-notifications</code>, bealerted logs each notification when it is due instead of sending it, and you can compare the lines with what your Alertmanager sends:</p>
+      <p>If both send, people receive everything twice. With the option <code>--log-notifications</code>, bealerted logs each notification when it is due instead of sending it, and you can compare the lines with what your Alertmanager sends:</p>
       <pre tabindex="0" aria-label="Example of a notification in the logs"><code>level=INFO msg="notification not sent, only logged" receiver=ops channel=slack[0] group="{}:{team=\"db\"}" reason="first notification" firing=2 resolved=0</code></pre>
 
       <h2 id="grouping">Routes and groups</h2>
@@ -132,7 +142,7 @@ receivers:
       </ul>
 
       <h2 id="restart">After a restart</h2>
-      <p>Silences, alerts, what was notified, the <a href="web-interface.html#notifiers">results of the notifications</a> and the <a href="web-interface.html#history">history</a> are stored in the directory <code>data</code>, or the one of <a href="command-line.html#run"><code>--storage-path</code></a>. A restart repeats no notification, and the end of an alert is notified even if it came just before the stop.</p>
+      <p>Silences, alerts, what was notified, the <a href="web-interface.html#notifiers">results of the notifications</a> and the <a href="web-interface.html#history">history</a> are stored in the directory <code>data</code>, or the one of <a href="configuration.html#storage"><code>storage</code></a>. A restart repeats no notification, and the end of an alert is notified even if it came just before the stop.</p>
       <ul>
         <li>A silence is stored at once, what was notified within 5 seconds, and the alerts every minute. A normal stop stores everything. After a crash, the last notifications may be repeated.</li>
         <li>An alert that expired while bealerted was stopped may still fire, as its source could not say so. It is resolved only if there is no news of it for 5 minutes, or longer if its source rarely sends it, up to an hour.</li>

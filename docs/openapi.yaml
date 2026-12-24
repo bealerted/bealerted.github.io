@@ -35,11 +35,11 @@ tags:
   - name: Rules
     description: Rules of bealerted and their alerts, as in the API of Prometheus
   - name: Alerts
-    description: Alerts of the rules and of other servers, as in the API of Alertmanager. Needs `--alertmanager-config`
+    description: Alerts of the rules and of other servers, as in the API of Alertmanager. Needs a `route` in the configuration
   - name: Silences
-    description: Mute alerts for some time. Needs `--alertmanager-config`
+    description: Mute alerts for some time. Needs a `route` in the configuration
   - name: Notifications
-    description: Receivers and state of the notifications. Needs `--alertmanager-config`
+    description: Receivers and state of the notifications. Needs a `route` in the configuration
   - name: Management
     description: Reload, health and metrics
 
@@ -306,7 +306,7 @@ paths:
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404':
-          description: No silence has this `id`, or bealerted runs without `--alertmanager-config`
+          description: No silence has this `id`, or the configuration has no `route`
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -471,7 +471,7 @@ components:
     password:
       type: http
       scheme: basic
-      description: Only if `--web-config-file` has users
+      description: Only if `web` has users in the configuration
   parameters:
     filter:
       name: filter
@@ -523,13 +523,13 @@ components:
           schema: {type: string}
           example: a valid user name and password are required
     NoAlertmanager:
-      description: bealerted runs without `--alertmanager-config`
+      description: The configuration has no `route`
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
-          example: bealerted is started without --alertmanager-config
+          example: "this bealerted only evaluates rules: to receive alerts, its configuration needs route and receivers, or --alertmanager-config a file that has them"
     NoSilence:
-      description: No silence has this identifier, or bealerted runs without `--alertmanager-config`
+      description: No silence has this identifier, or the configuration has no `route`
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}

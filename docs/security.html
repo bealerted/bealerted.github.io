@@ -39,7 +39,7 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
@@ -56,23 +56,24 @@
     <main id="main">
       <h1>Passwords and HTTPS</h1>
       <p>Anyone who can use the <a href="api.html">API</a> or <a href="web-interface.html">ba-ui</a> can silence your alerts. By default, only the machine of bealerted can. Before you open them to a team, ask for a password and use HTTPS. This needs bealerted 0.3.0 or later.</p>
-      <p>The file is the one that Prometheus, Alertmanager and their exporters call <code>--web.config.file</code>. If you already have one, use it as it is.</p>
+      <p>The settings are those of the <code>--web.config.file</code> of Prometheus, Alertmanager and their exporters. If you already have such a file, use it as it is, with <code>config_file</code> in <a href="configuration.html#web"><code>web</code></a> or the option <code>--web-config-file</code>.</p>
 
       <h2 id="start">Set it up</h2>
       <ol>
         <li>Compute the hash of each password with <code>htpasswd</code>, from the package <code>apache2-utils</code> or <code>httpd-tools</code>. It asks for the password, then shows the user name, a colon and the hash:
           <pre tabindex="0" aria-label="Hash a password"><code>htpasswd -nBC 10 alice</code></pre></li>
-        <li>Write <code>/etc/bealerted/web.yml</code>, with your certificate and the hashes:
-          <pre tabindex="0" aria-label="Web configuration"><code>tls_server_config:
-  cert_file: server.crt
-  key_file: server.key
-basic_auth_users:
-  alice: HASH_OF_ALICE
-  prometheus: HASH_OF_PROMETHEUS</code></pre></li>
+        <li>Add your certificate and the hashes to <code>bealerted.yml</code>, and accept connections from other machines:
+          <pre tabindex="0" aria-label="Section web of the configuration"><code>web:
+  listen: :8880
+  tls_server_config:
+    cert_file: server.crt
+    key_file: server.key
+  basic_auth_users:
+    alice: HASH_OF_ALICE
+    prometheus: HASH_OF_PROMETHEUS</code></pre></li>
         <li>Check it:
-          <pre tabindex="0" aria-label="Check the web configuration"><code>bealerted check --web-config-file /etc/bealerted/web.yml</code></pre></li>
-        <li>Add it to the options of <code>bealerted run</code>, and accept connections from other machines:
-          <pre tabindex="0" aria-label="Use the web configuration"><code>--listen :8880 --web-config-file /etc/bealerted/web.yml</code></pre></li>
+          <pre tabindex="0" aria-label="Check the web configuration"><code>bealerted check --config bealerted.yml</code></pre></li>
+        <li>Restart bealerted.</li>
       </ol>
       <p>Relative paths start from the directory of the file. With the Debian and RPM packages, the group <code>bealerted</code> must be able to read the file, the certificate and its key.</p>
       <p>Every user can do everything: there is no read-only access.</p>

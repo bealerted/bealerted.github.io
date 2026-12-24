@@ -39,7 +39,7 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
@@ -58,7 +58,7 @@
       <p><code>bealerted run</code> listens on <code>localhost:8880</code>, unless <a href="command-line.html#run"><code>--listen</code></a> gives another address.</p>
       <p>The <a href="api-reference.html">API reference</a> has each request in detail, with its parameters, its answers and a command to copy.</p>
       <p>The <a href="web-interface.html">web interface</a> is at the same address, in <code>/ba-ui/</code>, where <code>/</code> leads.</p>
-      <p>Without <a href="security.html">passwords</a>, anyone who can reach this address can read the rules and alerts, send alerts and create silences if there is an Alertmanager configuration, and reload the configuration. Set them before you open it to other machines. The configuration itself is never shown.</p>
+      <p>Without <a href="security.html">passwords</a>, anyone who can reach this address can read the rules and alerts, send alerts and create silences if there is a <code>route</code>, and reload the configuration. Set them before you open it to other machines. The configuration itself is never shown.</p>
 
       <h2 id="rules">Rules and alerts</h2>
       <p>The answers have the format of the <a href="https://prometheus.io/docs/prometheus/latest/querying/api/#rules">Prometheus API</a>, so that tools written for it can read them.</p>
@@ -88,7 +88,7 @@
       <pre tabindex="0" aria-label="Example of a filter"><code>curl 'http://localhost:8880/api/v1/rules?type=alert&amp;exclude_alerts=true'</code></pre>
 
       <h2 id="alertmanager">Alertmanager API</h2>
-      <p>With <a href="alertmanager.html#receive"><code>--alertmanager-config</code></a>, bealerted has the <a href="https://github.com/prometheus/alertmanager/blob/main/api/v2/openapi.yaml">API of Alertmanager</a>, version 2. Without it, these requests answer <code>404</code>.</p>
+      <p>With a <a href="alertmanager.html#new"><code>route</code></a>, bealerted has the <a href="https://github.com/prometheus/alertmanager/blob/main/api/v2/openapi.yaml">API of Alertmanager</a>, version 2. Without it, these requests answer <code>404</code>.</p>
       <div class="table" tabindex="0" role="region" aria-label="Alertmanager API">
         <table>
           <thead><tr><th scope="col">Request</th><th scope="col">Meaning</th></tr></thead>
@@ -145,7 +145,7 @@
           </tbody>
         </table>
       </div>
-      <p>Rules of a group that have the same name are added up. With <code>--alertmanager-config</code>, there are also:</p>
+      <p>Rules of a group that have the same name are added up. With a <code>route</code>, there are also:</p>
       <div class="table" tabindex="0" role="region" aria-label="Metrics of the received alerts">
         <table>
           <thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
