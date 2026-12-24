@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notification channels - bealerted documentation</title>
+  <meta name="description" content="Settings of the ten notification channels: Discord, email, Google Chat, Gotify, Microsoft Teams, ntfy, Rocket.Chat, Slack, Telegram and webhook.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <p>Start</p>
+      <ul>
+        <li><a href="./">Get started</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="migration.html">Migration</a></li>
+      </ul>
+      <p>Rules</p>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="rules.html">Rule files</a></li>
+        <li><a href="templates.html">Templates</a></li>
+        <li><a href="evaluation.html">Evaluation</a></li>
+      </ul>
+      <p>Notifications</p>
+      <ul>
+        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="channels.html" aria-current="page">Notification channels</a></li>
+      </ul>
+      <p>Reference</p>
+      <ul>
+        <li><a href="command-line.html">Command line</a></li>
+        <li><a href="api.html">HTTP API and metrics</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Notification channels</h1>
+      <p>Ten channels tell people, or programs, that something is wrong. They are in the receivers of the <a href="alertmanager.html">Alertmanager configuration</a>, given with <code>--alertmanager-config</code>. A receiver can have several channels, and several of the same type:</p>
+      <pre tabindex="0" aria-label="Receiver with two channels"><code>route:
+  receiver: ops
+receivers:
+  - name: ops
+    ntfy_configs:
+      - topic: my-secret-topic
+    email_configs:
+      - to: ops@example.com
+        from: alerts@example.com
+        smarthost: smtp.example.com:587</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Notification channels">
+        <table>
+          <thead><tr><th scope="col">Channel</th><th scope="col">Setting</th><th scope="col">Resolved alerts</th><th scope="col">Exists in Alertmanager</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#discord">Discord</a></td><td><code>discord_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#email">Email</a></td><td><code>email_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
+            <tr><td><a href="#googlechat">Google Chat</a></td><td><code>googlechat_configs</code></td><td>Yes</td><td>No</td></tr>
+            <tr><td><a href="#gotify">Gotify</a></td><td><code>gotify_configs</code></td><td>Yes</td><td>No</td></tr>
+            <tr><td><a href="#msteams">Microsoft Teams</a></td><td><code>msteamsv2_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#ntfy">ntfy</a></td><td><code>ntfy_configs</code></td><td>Yes</td><td>No</td></tr>
+            <tr><td><a href="#rocketchat">Rocket.Chat</a></td><td><code>rocketchat_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
+            <tr><td><a href="#slack">Slack</a></td><td><code>slack_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
+            <tr><td><a href="#telegram">Telegram</a></td><td><code>telegram_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#webhook">Webhook</a></td><td><code>webhook_configs</code></td><td>Yes</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Alertmanager refuses a file that uses one of the three channels it does not have. Any other channel, such as PagerDuty or Opsgenie, is an error in bealerted: <a href="https://github.com/bealerted/bealerted/issues">tell us</a> which one you need.</p>
+      <h2 id="common">Common settings</h2>
+      <p>In the tables of this page, a star marks the settings that are <a href="#texts">templates</a>.</p>
+      <h3 id="resolved">Resolved alerts</h3>
+      <p>With <code>send_resolved: true</code>, a channel also notifies the end of the alerts. As in Alertmanager, email, Rocket.Chat and Slack do not do it by default.</p>
+      <h3 id="secrets">Passwords and tokens</h3>
+      <p>Tokens, passwords and webhook addresses are secrets. Each can be in a file, with the setting that ends with <code>_file</code>. The file is read for each notification, so you can renew the secret without a reload. Use its full path. In the configuration, <code>%{NAME}</code> is also replaced with an <a href="configuration.html#secrets">environment variable</a>.</p>
+      <h3 id="global">Settings for all the receivers</h3>
+      <p>In <code>global</code>, you can set a server or a token once for all the receivers that do not have their own. The tables give the name of these settings in the column of the default values.</p>
+      <h3 id="http">HTTP settings</h3>
+      <p>All the channels except email accept <code>http_config</code>, for example to use a proxy:</p>
+      <pre tabindex="0" aria-label="HTTP settings of a channel"><code>receivers:
+  - name: ops
+    discord_configs:
+      - webhook_url_file: /etc/bealerted/discord
+        http_config:
+          proxy_url: http://proxy.example.com:3128</code></pre>
+        <dl class="fields">
+          <dt><code>proxy_url</code>, <code>no_proxy</code>, <code>proxy_from_environment</code>, <code>proxy_connect_header</code></dt>
+          <dd>Proxy, and the addresses that do not use it.</dd>
+          <dt><code>tls_config</code></dt>
+          <dd>Certificates: <code>ca_file</code>, <code>cert_file</code>, <code>key_file</code>, <code>server_name</code>, <code>min_version</code>, <code>max_version</code> and <code>insecure_skip_verify</code>.</dd>
+          <dt><code>basic_auth</code>, <code>authorization</code>, <code>oauth2</code></dt>
+          <dd>Authentication, one of them at most. Mostly for <a href="#webhook">webhooks</a>.</dd>
+          <dt><code>http_headers</code></dt>
+          <dd>Headers to add to the requests.</dd>
+          <dt><code>follow_redirects</code>, <code>enable_http2</code> <span>default: true</span></dt>
+          <dd>Behavior of the client.</dd>
+        </dl>
+      <p><code>http_config</code> in <code>global</code> is for all the channels. A channel that has its own does not use any setting of the global one, except the proxy for Microsoft Teams. The documentation of Alertmanager has <a href="https://prometheus.io/docs/alerting/latest/configuration/#http_config">more details</a>.</p>
+      <h2 id="texts">Write your own messages</h2>
+      <p>Each channel has a default text, with the status, the labels and the annotations of the alerts. Replace it with a template, in the syntax of Go:</p>
+      <pre tabindex="0" aria-label="Message with a template"><code>receivers:
+  - name: ops
+    ntfy_configs:
+      - topic: my-secret-topic
+        title: '{{ .Status | toUpper }}: {{ .CommonLabels.alertname }}'
+        message: '{{ range .Alerts }}{{ .Annotations.summary }}{{ "\n" }}{{ end }}'</code></pre>
+      <p>A notification is about a group of alerts, so its variables are not those of the <a href="templates.html">rules</a>:</p>
+        <dl class="fields">
+          <dt><code>.Status</code></dt>
+          <dd><code>firing</code>, or <code>resolved</code> if all the alerts are.</dd>
+          <dt><code>.Alerts</code>, <code>.Alerts.Firing</code>, <code>.Alerts.Resolved</code></dt>
+          <dd>Alerts of the group. Each has <code>.Status</code>, <code>.Labels</code>, <code>.Annotations</code>, <code>.StartsAt</code>, <code>.EndsAt</code> and <code>.GeneratorURL</code>, the link to its source.</dd>
+          <dt><code>.GroupLabels</code></dt>
+          <dd>Labels of <code>group_by</code>.</dd>
+          <dt><code>.CommonLabels</code>, <code>.CommonAnnotations</code></dt>
+          <dd>Those that all the alerts have, with the same value.</dd>
+          <dt><code>.Receiver</code>, <code>.ExternalURL</code></dt>
+          <dd>Name of the receiver, and address of bealerted.</dd>
+        </dl>
+      <p>The functions are those of Alertmanager, such as <code>toUpper</code>, <code>join</code>, <code>match</code>, <code>reReplaceAll</code>, <code>date</code>, <code>tz</code> and <code>humanizeDuration</code>: see their <a href="https://prometheus.io/docs/alerting/latest/notifications/#functions">list</a>.</p>
+      <p>To use a text in several receivers, define it in a file:</p>
+      <pre tabindex="0" aria-label="Template file"><code>{{ define "my.message" }}{{ range .Alerts }}{{ .Annotations.summary }}
+{{ end }}{{ end }}</code></pre>
+      <pre tabindex="0" aria-label="Use of a template file"><code>templates:
+  - /etc/bealerted/templates/*.tmpl
+receivers:
+  - name: ops
+    ntfy_configs:
+      - topic: my-secret-topic
+        message: '{{ template "my.message" . }}'</code></pre>
+      <p><code>bealerted check</code> finds a template that is invalid or does not exist, before any alert needs it.</p>
+      <h2 id="test">Test a channel</h2>
+      <p>Send an alert to bealerted while it runs with your configuration:</p>
+      <pre tabindex="0" aria-label="Send a test alert"><code>curl http://localhost:8880/api/v2/alerts -H 'Content-Type: application/json' \
+  -d '[{"labels": {"alertname": "Test"}, "annotations": {"summary": "This is a test"}}]'</code></pre>
+      <p>The notification leaves after <code>group_wait</code>, 30 seconds by default. The alert ends by itself after <code>resolve_timeout</code>, 5 minutes by default. If nothing arrives, the logs of bealerted tell why. Add the labels that your routes need to choose the receiver.</p>
+      <h2 id="discord">Discord</h2>
+      <p>In Discord, open the settings of the channel, then Integrations, and create a webhook. Its address is the only thing to give.</p>
+      <pre tabindex="0" aria-label="Example for Discord"><code>receivers:
+  - name: ops
+    discord_configs:
+      - webhook_url_file: /etc/bealerted/discord</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Discord">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>webhook_url</code> or <code>webhook_url_file</code></td><td>required</td><td>Address of the webhook</td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the message</td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the message</td></tr>
+            <tr><td><code>content</code>*</td><td></td><td>Text above the message, for example to mention someone: <code>&lt;@&amp;123456&gt;</code></td></tr>
+            <tr><td><code>username</code></td><td>Name of the webhook</td><td>Name of the sender</td></tr>
+            <tr><td><code>avatar_url</code></td><td>Image of the webhook</td><td>Image of the sender</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Discord limits the size of the texts. bealerted cuts <code>title</code> at 256 characters, <code>message</code> at 4,096 and <code>content</code> at 2,000.</p>
+      <h2 id="email">Email</h2>
+      <p>You need an SMTP server that accepts your messages, and usually an account on it. The settings of the server are often in <code>global</code>, for all the receivers.</p>
+      <pre tabindex="0" aria-label="Example for Email"><code>global:
+  smtp_smarthost: smtp.example.com:587
+  smtp_from: bealerted &lt;alerts@example.com&gt;
+  smtp_auth_username: alerts@example.com
+  smtp_auth_password_file: /etc/bealerted/smtp-password
+receivers:
+  - name: ops
+    email_configs:
+      - to: ops@example.com, oncall@example.com
+        send_resolved: true</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Email">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>to</code>*</td><td>required</td><td>Recipients, separated by commas</td></tr>
+            <tr><td><code>from</code>*</td><td><code>smtp_from</code>, or required</td><td>Sender</td></tr>
+            <tr><td><code>smarthost</code></td><td><code>smtp_smarthost</code>, or required</td><td>SMTP server, as <code>host:port</code></td></tr>
+            <tr><td><code>auth_username</code></td><td><code>smtp_auth_username</code></td><td>User name. Without it, there is no authentication</td></tr>
+            <tr><td><code>auth_password</code> or <code>auth_password_file</code></td><td><code>smtp_auth_password</code>, <code>smtp_auth_password_file</code></td><td>Password, for the methods PLAIN and LOGIN</td></tr>
+            <tr><td><code>auth_secret</code> or <code>auth_secret_file</code></td><td><code>smtp_auth_secret</code>, <code>smtp_auth_secret_file</code></td><td>Secret, for the method CRAM-MD5</td></tr>
+            <tr><td><code>auth_identity</code></td><td><code>smtp_auth_identity</code></td><td>Identity, for the method PLAIN. Rarely needed</td></tr>
+            <tr><td><code>require_tls</code></td><td><code>smtp_require_tls</code>, or <code>true</code></td><td>Refuse to send if the server does not support STARTTLS</td></tr>
+            <tr><td><code>force_implicit_tls</code></td><td><code>smtp_force_implicit_tls</code>, or <code>true</code> for the port 465</td><td>Use TLS from the start of the connection</td></tr>
+            <tr><td><code>tls_config</code></td><td><code>smtp_tls_config</code></td><td>Certificates, with the settings of <code>tls_config</code> in the <a href="#http">HTTP settings</a></td></tr>
+            <tr><td><code>hello</code></td><td><code>smtp_hello</code>, or <code>localhost</code></td><td>Name given to the server</td></tr>
+            <tr><td><code>headers</code></td><td>Subject, sender and recipients</td><td>Headers to add or replace, such as <code>Subject</code> or <code>Reply-To</code>. Their values are templates</td></tr>
+            <tr><td><code>html</code>*</td><td>Table of the alerts</td><td>Content in HTML</td></tr>
+            <tr><td><code>text</code>*</td><td></td><td>Content in plain text</td></tr>
+            <tr><td><code>threading</code></td><td></td><td>Group the messages of the same alerts: <code>enabled: true</code>, and <code>thread_by_date</code>, either <code>daily</code> for a thread per day or <code>none</code></td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>false</code></td><td>Also notify the end of the alerts</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>smtp_</code> are settings of <code>global</code>.</li>
+        <li>If the server refuses one of the recipients, nobody receives the message.</li>
+      </ul>
+      <h2 id="googlechat">Google Chat</h2>
+      <p>In Google Chat, open the menu of the space, then Apps &amp; integrations, and <a href="https://developers.google.com/workspace/chat/quickstart/webhooks">add a webhook</a>. This requires a Google Workspace account.</p>
+      <pre tabindex="0" aria-label="Example for Google Chat"><code>receivers:
+  - name: ops
+    googlechat_configs:
+      - webhook_url_file: /etc/bealerted/google-chat
+        thread_key: '{{ .GroupLabels.SortedPairs.Values | join "-" }}'</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Google Chat">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>webhook_url</code> or <code>webhook_url_file</code></td><td>required</td><td>Address of the webhook</td></tr>
+            <tr><td><code>text</code>*</td><td>Status, labels and list of the alerts</td><td>Message, in the <a href="https://developers.google.com/workspace/chat/format-messages">format of Google Chat</a></td></tr>
+            <tr><td><code>thread_key</code>*</td><td></td><td>Messages with the same key are in the same thread. In the example, each group of alerts has its own</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code>text</code> is cut at 4,096 characters.</p>
+      <h2 id="gotify">Gotify</h2>
+      <p>In the web interface of your <a href="https://gotify.net/docs/">Gotify</a> server, open Apps and create an application. Use its token, not the one of a client.</p>
+      <pre tabindex="0" aria-label="Example for Gotify"><code>receivers:
+  - name: ops
+    gotify_configs:
+      - url: https://gotify.example.com
+        token_file: /etc/bealerted/gotify-token
+        priority: '{{ if eq .Status "firing" }}8{{ else }}2{{ end }}'</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Gotify">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>url</code></td><td><code>gotify_url</code>, or required</td><td>Address of the server</td></tr>
+            <tr><td><code>token</code> or <code>token_file</code></td><td><code>gotify_token</code>, <code>gotify_token_file</code>, or required</td><td>Token of the application</td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the notification</td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the notification</td></tr>
+            <tr><td><code>priority</code>*</td><td><code>5</code></td><td>Positive number. The application of Gotify uses it to choose how to draw your attention</td></tr>
+            <tr><td><code>click_url</code>*</td><td></td><td>Page opened by a click on the notification</td></tr>
+            <tr><td><code>markdown</code></td><td><code>false</code></td><td><code>true</code> if <code>message</code> is in Markdown</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The defaults that start with <code>gotify_</code> are settings of <code>global</code>.</p>
+      <h2 id="msteams">Microsoft Teams</h2>
+      <p>In Teams, open the menu of the channel, then Workflows, and choose the model that <a href="https://support.microsoft.com/en-us/workflows/send-messages-in-teams-using-incoming-webhooks">sends the alerts of a webhook to a channel</a>. Teams gives the address at the end.</p>
+      <pre tabindex="0" aria-label="Example for Microsoft Teams"><code>receivers:
+  - name: ops
+    msteamsv2_configs:
+      - webhook_url_file: /etc/bealerted/teams</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Microsoft Teams">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>webhook_url</code> or <code>webhook_url_file</code></td><td>required</td><td>Address of the workflow</td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the message</td></tr>
+            <tr><td><code>text</code>*</td><td>List of the alerts</td><td>Text of the message, in Markdown</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><code>text</code> is cut at 20,000 bytes, as Teams refuses longer messages.</li>
+        <li><code>msteams_configs</code> is for the connectors of Office 365, which Microsoft <a href="https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/">stopped in May 2026</a>. It has the same settings, and <code>summary</code>*, a short text for the notification. If your file still uses it, create a workflow and change to <code>msteamsv2_configs</code>.</li>
+      </ul>
+      <h2 id="ntfy">ntfy</h2>
+      <p>Install the <a href="https://docs.ntfy.sh/">ntfy</a> application and subscribe to a topic. The public server <code>ntfy.sh</code> needs no account, but anyone who knows the name of a topic can read it: choose a name that is hard to guess, or use your own server.</p>
+      <pre tabindex="0" aria-label="Example for ntfy"><code>receivers:
+  - name: ops
+    ntfy_configs:
+      - url: https://ntfy.example.com
+        topic: alerts
+        token_file: /etc/bealerted/ntfy-token
+        priority: '{{ if eq .Status "firing" }}high{{ else }}low{{ end }}'</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of ntfy">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>topic</code>*</td><td>required</td><td>Topic that receives the messages</td></tr>
+            <tr><td><code>url</code></td><td><code>ntfy_url</code>, or <code>https://ntfy.sh</code></td><td>Address of the server</td></tr>
+            <tr><td><code>token</code> or <code>token_file</code></td><td><code>ntfy_token</code>, <code>ntfy_token_file</code></td><td>Access token, if the topic is protected. Those of <code>global</code> are only sent to the server of <code>ntfy_url</code></td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the notification</td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the notification</td></tr>
+            <tr><td><code>priority</code>*</td><td><code>default</code></td><td><code>1</code> to <code>5</code>, or <code>min</code>, <code>low</code>, <code>default</code>, <code>high</code>, <code>max</code></td></tr>
+            <tr><td><code>tags</code>*</td><td><code>rotating_light</code>, or <code>white_check_mark</code> once resolved</td><td>Tags separated by commas. Some are shown as <a href="https://docs.ntfy.sh/emojis/">emojis</a></td></tr>
+            <tr><td><code>click_url</code>*</td><td></td><td>Page opened by a click on the notification</td></tr>
+            <tr><td><code>icon_url</code>*</td><td></td><td>Image of the notification</td></tr>
+            <tr><td><code>markdown</code></td><td><code>false</code></td><td><code>true</code> if <code>message</code> is in Markdown</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>ntfy_</code> are settings of <code>global</code>.</li>
+        <li><code>message</code> is cut at 4,096 bytes, as ntfy turns longer ones into a file.</li>
+        <li>For a server with a user name and a password, use <code>basic_auth</code> in the <a href="#http">HTTP settings</a> instead of a token.</li>
+      </ul>
+      <h2 id="rocketchat">Rocket.Chat</h2>
+      <p>In Rocket.Chat, open your account, then Personal Access Tokens, and <a href="https://docs.rocket.chat/docs/manage-personal-access-tokens">create a token</a>. You get the token and the identifier of the user. This user must be able to write in the channel.</p>
+      <pre tabindex="0" aria-label="Example for Rocket.Chat"><code>receivers:
+  - name: ops
+    rocketchat_configs:
+      - api_url: https://chat.example.com
+        token_id_file: /etc/bealerted/rocketchat-user
+        token_file: /etc/bealerted/rocketchat-token
+        channel: '#alerts'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ "\n" }}{{ end }}'
+        send_resolved: true</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Rocket.Chat">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>api_url</code></td><td><code>rocketchat_api_url</code>, or <code>https://open.rocket.chat/</code></td><td>Address of the server</td></tr>
+            <tr><td><code>token_id</code> or <code>token_id_file</code></td><td><code>rocketchat_token_id</code>, <code>rocketchat_token_id_file</code>, or required</td><td>Identifier of the user</td></tr>
+            <tr><td><code>token</code> or <code>token_file</code></td><td><code>rocketchat_token</code>, <code>rocketchat_token_file</code>, or required</td><td>Token of the user</td></tr>
+            <tr><td><code>channel</code>*</td><td></td><td>Channel <code>#name</code> or user <code>@name</code>. Rocket.Chat needs it</td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the message</td></tr>
+            <tr><td><code>title_link</code>*</td><td>Address of bealerted</td><td>Page opened by a click on the title</td></tr>
+            <tr><td><code>text</code>*</td><td></td><td>Text of the message</td></tr>
+            <tr><td><code>message_text</code>*</td><td></td><td>Text above the message</td></tr>
+            <tr><td><code>color</code>*</td><td><code>red</code>, or <code>green</code> once resolved</td><td>Color of the message</td></tr>
+            <tr><td><code>emoji</code>*, <code>icon_url</code>*</td><td></td><td>Emoji or image of the sender</td></tr>
+            <tr><td><code>image_url</code>*, <code>thumb_url</code>*</td><td></td><td>Image or thumbnail in the message</td></tr>
+            <tr><td><code>fields</code></td><td></td><td>Small table: list of <code>title</code>*, <code>value</code>* and <code>short</code>, to put two of them side by side</td></tr>
+            <tr><td><code>short_fields</code></td><td><code>false</code></td><td>Value of <code>short</code> for the <code>fields</code> that do not set it</td></tr>
+            <tr><td><code>actions</code></td><td></td><td>Buttons: list of <code>text</code>*, <code>url</code>* or <code>msg</code>*, <code>type</code>, <code>imageurl</code>, <code>iswebview</code>, <code>webviewheightratio</code>, <code>msginchatwindow</code> and <code>msgprocessingtype</code></td></tr>
+            <tr><td><code>link_names</code></td><td><code>false</code></td><td>Accepted but not sent, as in Alertmanager</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>false</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>rocketchat_</code> are settings of <code>global</code>.</li>
+        <li>By default, a message only has a title: use <code>text</code> to describe the alerts, as in the example.</li>
+        <li><code>title</code> is cut at 1,024 characters.</li>
+      </ul>
+      <h2 id="slack">Slack</h2>
+      <p>Create a <a href="https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/">Slack app</a>, activate its incoming webhooks and add one to your channel.</p>
+      <pre tabindex="0" aria-label="Example for Slack"><code>receivers:
+  - name: ops
+    slack_configs:
+      - api_url_file: /etc/bealerted/slack
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ "\n" }}{{ end }}'
+        send_resolved: true</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Slack">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>api_url</code> or <code>api_url_file</code></td><td><code>slack_api_url</code>, <code>slack_api_url_file</code></td><td>Address of the webhook. Either it or a token is required</td></tr>
+            <tr><td><code>app_token</code> or <code>app_token_file</code></td><td><code>slack_app_token</code>, <code>slack_app_token_file</code></td><td>Token of the app, instead of a webhook</td></tr>
+            <tr><td><code>app_url</code></td><td><code>slack_app_url</code>, or the API of Slack</td><td>Address used with a token</td></tr>
+            <tr><td><code>channel</code>*</td><td></td><td>Channel <code>#name</code>, needed with a token</td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the message</td></tr>
+            <tr><td><code>title_link</code>*</td><td>Address of bealerted</td><td>Page opened by a click on the title</td></tr>
+            <tr><td><code>text</code>*</td><td></td><td>Text of the message</td></tr>
+            <tr><td><code>pretext</code>*, <code>message_text</code>*</td><td></td><td>Texts above the message: the first one belongs to it, the second one is the text of Slack itself, better for mentions</td></tr>
+            <tr><td><code>fallback</code>*</td><td>Title and its link</td><td>Text for the clients that cannot show the message</td></tr>
+            <tr><td><code>footer</code>*</td><td></td><td>Text below the message</td></tr>
+            <tr><td><code>color</code>*</td><td><code>danger</code>, or <code>good</code> once resolved</td><td>Color of the message</td></tr>
+            <tr><td><code>username</code>*</td><td><code>Alertmanager</code></td><td>Name of the sender</td></tr>
+            <tr><td><code>icon_emoji</code>*, <code>icon_url</code>*</td><td></td><td>Emoji or image of the sender</td></tr>
+            <tr><td><code>image_url</code>*, <code>thumb_url</code>*</td><td></td><td>Image or thumbnail in the message</td></tr>
+            <tr><td><code>fields</code></td><td></td><td>Small table: list of <code>title</code>* and <code>value</code>*, both required, and <code>short</code>, to put two of them side by side</td></tr>
+            <tr><td><code>short_fields</code></td><td><code>false</code></td><td>Value of <code>short</code> for the <code>fields</code> that do not set it</td></tr>
+            <tr><td><code>actions</code></td><td></td><td>Buttons: list of <code>type</code>* and <code>text</code>*, both required, <code>style</code>*, and either <code>url</code>* or <code>name</code>* with <code>value</code>* and <code>confirm</code>. <code>confirm</code> has <code>text</code>*, <code>title</code>*, <code>ok_text</code>* and <code>dismiss_text</code>*</td></tr>
+            <tr><td><code>callback_id</code>*</td><td></td><td>Identifier of the message for the buttons</td></tr>
+            <tr><td><code>link_names</code></td><td><code>false</code></td><td>Turn <code>@name</code> and <code>#name</code> into links</td></tr>
+            <tr><td><code>mrkdwn_in</code></td><td><code>fallback</code>, <code>pretext</code>, <code>text</code></td><td>Texts written in the format of Slack</td></tr>
+            <tr><td><code>update_message</code></td><td><code>false</code></td><td>Change the first message of a group instead of sending new ones. Requires a token</td></tr>
+            <tr><td><code>post_updates_to_thread</code></td><td><code>false</code></td><td>Send the changes of a group in the thread of its first message. Requires a token</td></tr>
+            <tr><td><code>timeout</code></td><td><code>30s</code></td><td>Maximum duration of an attempt</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>false</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>slack_</code> are settings of <code>global</code>.</li>
+        <li>By default, a message only has a title: use <code>text</code> to describe the alerts, as in the example.</li>
+        <li>With the webhook of an app, Slack chooses the channel, the name and the image by itself.</li>
+        <li><code>title</code> is cut at 1,024 characters.</li>
+      </ul>
+      <h3 id="slack-token">With the token of an app</h3>
+      <p>A token is needed to choose the channel in each receiver, or to update the messages. Give the app the permission <code>chat:write</code>, and <code>chat:write.customize</code> to change its name or image. Install it, copy its bot token, and invite the bot to the channel.</p>
+      <pre tabindex="0" aria-label="Slack with a token"><code>global:
+  slack_app_token_file: /etc/bealerted/slack-token
+receivers:
+  - name: ops
+    slack_configs:
+      - channel: '#alerts'
+        update_message: true
+        send_resolved: true</code></pre>
+      <h2 id="telegram">Telegram</h2>
+      <p>Write to <a href="https://core.telegram.org/bots/features#botfather">@BotFather</a> to create a bot: it gives you a token. Send a message to the bot, or add it to a group, then open <code>https://api.telegram.org/bot&lt;token&gt;/getUpdates</code> to read the identifier of the chat. The one of a group is negative.</p>
+      <pre tabindex="0" aria-label="Example for Telegram"><code>receivers:
+  - name: ops
+    telegram_configs:
+      - bot_token_file: /etc/bealerted/telegram-token
+        chat_id: -1001234567890</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Telegram">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>bot_token</code> or <code>bot_token_file</code></td><td><code>telegram_bot_token</code>, <code>telegram_bot_token_file</code>, or required</td><td>Token of the bot</td></tr>
+            <tr><td><code>chat_id</code> or <code>chat_id_file</code></td><td>required</td><td>Identifier of the chat, a number</td></tr>
+            <tr><td><code>message_thread_id</code></td><td></td><td>Identifier of a topic of the group</td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the message</td></tr>
+            <tr><td><code>parse_mode</code></td><td><code>HTML</code></td><td>Format of <code>message</code>: <code>HTML</code>, <code>MarkdownV2</code>, <code>Markdown</code>, or empty for plain text</td></tr>
+            <tr><td><code>disable_notifications</code></td><td><code>false</code></td><td>Send without a sound</td></tr>
+            <tr><td><code>api_url</code></td><td><code>telegram_api_url</code>, or <code>https://api.telegram.org</code></td><td>Address of the server</td></tr>
+            <tr><td><code>timeout</code></td><td><code>30s</code></td><td>Maximum duration of an attempt</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>telegram_</code> are settings of <code>global</code>.</li>
+        <li>A message has 4,096 characters at most. A longer one is replaced with its subject in HTML, and cut in the other formats.</li>
+        <li>In HTML, the values of the alerts are escaped. In Markdown, they are not: a label with a <code>_</code> can make Telegram refuse the message.</li>
+      </ul>
+      <h2 id="webhook">Webhook</h2>
+      <p>Use it for your own programs, or for any tool that accepts the webhooks of Alertmanager. The server receives a <code>POST</code> request with JSON, and must answer with a status 2xx.</p>
+      <pre tabindex="0" aria-label="Example for Webhook"><code>receivers:
+  - name: ops
+    webhook_configs:
+      - url: https://tools.example.com/alerts
+        http_config:
+          authorization:
+            credentials_file: /etc/bealerted/tools-token</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Webhook">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>url</code>* or <code>url_file</code></td><td>required</td><td>Address of the server. In a file, it can be a template too</td></tr>
+            <tr><td><code>payload</code></td><td>JSON of Alertmanager</td><td>Content to send instead: any YAML value, sent as JSON. Its texts are templates, and a result such as <code>true</code> or <code>5</code> is not sent as a text</td></tr>
+            <tr><td><code>max_alerts</code></td><td><code>0</code>, no limit</td><td>Maximum number of alerts in a message. <code>truncatedAlerts</code> counts the others</td></tr>
+            <tr><td><code>timeout</code></td><td><code>30s</code></td><td>Maximum duration of an attempt</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>By default, the content is the same as with Alertmanager:</p>
+      <pre tabindex="0" aria-label="Content of a webhook"><code>{
+  "version": "4",
+  "groupKey": "{}:{alertname=\"HighLatency\"}",
+  "truncatedAlerts": 0,
+  "receiver": "ops",
+  "status": "firing",
+  "notification_reason": "first notification",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {"alertname": "HighLatency", "host": "web1"},
+      "annotations": {"summary": "web1 answers in 1.2s"},
+      "startsAt": "2026-12-24T08:35:31+01:00",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "http://bealerted:8880/",
+      "fingerprint": "e46aaa9fcf75dd34"
+    }
+  ],
+  "groupLabels": {"alertname": "HighLatency"},
+  "commonLabels": {"alertname": "HighLatency", "host": "web1"},
+  "commonAnnotations": {"summary": "web1 answers in 1.2s"},
+  "routeLabels": {},
+  "externalURL": "http://bealerted:8880"
+}</code></pre>
+      <p>To call an API that wants something else, write its content in <code>payload</code>:</p>
+      <pre tabindex="0" aria-label="Webhook with its own content"><code>receivers:
+  - name: ops
+    webhook_configs:
+      - url: https://tools.example.com/tickets
+        payload:
+          subject: '{{ .CommonLabels.alertname }}'
+          urgent: '{{ eq .Status "firing" }}'
+          tags: [monitoring, '{{ .CommonLabels.severity }}']</code></pre>
+      <h2 id="sending">Sending and failures</h2>
+      <ul>
+        <li>If a server does not answer, is overloaded or has an internal error, bealerted tries again after 0.5 seconds, then waits longer, up to one minute. It respects the delay asked by the server.</li>
+        <li>If a server refuses a message, for example because of a wrong token, bealerted does not insist.</li>
+        <li>In both cases, a notification that is not sent before the next <code>group_interval</code> is due again at that time, with the current alerts.</li>
+        <li>A slow channel does not delay the others.</li>
+        <li>Errors are logged, without passwords or webhook addresses, and counted in the <a href="api.html#metrics">metrics</a>.</li>
+        <li>Slack messages are updated until the group is resolved, even after a restart.</li>
+      </ul>
+      <p>The links of the messages use <code>external_url</code> of the <a href="configuration.html#global">configuration</a>, or <a href="command-line.html#run"><code>--external-url</code></a>. As bealerted has no web interface yet, they lead to no page.</p>
+      <p class="next">Next: <a href="command-line.html">Command line</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
