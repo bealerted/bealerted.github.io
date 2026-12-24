@@ -59,7 +59,8 @@
         <li>see when a new alert would have fired, before you use it;</li>
         <li>fill the period when bealerted was stopped.</li>
       </ul>
-      <pre tabindex="0" aria-label="Replay a week"><code>bealerted replay --config bealerted.yml --from 2026-01-01T00:00:00Z --to 2026-01-08T00:00:00Z new-rules.yml</code></pre>
+      <pre tabindex="0" aria-label="Replay a week"><code>bealerted replay --config bealerted.yml \
+  --from 2026-01-01T00:00:00Z --to 2026-01-08T00:00:00Z new-rules.yml</code></pre>
       <p>It writes what <code>run</code> would have written, to the <a href="configuration.html#remote-write"><code>remote_write</code></a> servers of the configuration: the series of the recording rules, and the states of the alerts in <code>ALERTS</code> and <code>ALERTS_FOR_STATE</code>. It never sends an alert.</p>
 
       <h2 id="before">Before you start</h2>
