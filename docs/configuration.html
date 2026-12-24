@@ -91,7 +91,32 @@
           <dd>Name of the data source where the state of the alerts is read after a restart. Only required if several data sources hold metrics.</dd>
           <dt><code>resend_delay</code> <span>default: 1m</span></dt>
           <dd>How often an alert that does not change is sent again, at least <code>1s</code>.</dd>
+          <dt><code>features</code></dt>
+          <dd>What to <a href="#features">disable</a>. By default, nothing is.</dd>
         </dl>
+
+      <h2 id="features">Disable features</h2>
+      <p>The parts of bealerted that the alerts do not need are all enabled by default. Set those that you do not want to <code>false</code>:</p>
+      <pre tabindex="0" aria-label="Features to disable"><code>features:
+  home_page: false
+  receiver_tests: false</code></pre>
+      <dl class="fields">
+        <dt><code>web_interface</code></dt>
+        <dd>The whole <a href="web-interface.html">web interface</a>. The links of the notifications no longer open a page.</dd>
+        <dt><code>home_page</code></dt>
+        <dd>The <a href="web-interface.html#home">home page</a> of the web interface, which then opens on the alerts.</dd>
+        <dt><code>history</code></dt>
+        <dd>The <a href="web-interface.html#history">history of the alerts</a>, as <code>--history-retention 0</code>. The files already written remain. This one needs a restart.</dd>
+        <dt><code>receiver_tests</code></dt>
+        <dd>The <a href="channels.html#test">test of a receiver</a> from the web interface. The command <code>test-receiver</code> remains.</dd>
+        <dt><code>datasource_checks</code></dt>
+        <dd>The <a href="evaluation.html#health">checks of the data sources</a>, every 30 seconds. Without them, <code>bealerted_datasource_up</code> does not exist.</dd>
+        <dt><code>metrics</code></dt>
+        <dd>The <a href="api.html">metrics</a> of bealerted, on <code>/metrics</code>.</dd>
+        <dt><code>http_reload</code></dt>
+        <dd>The reload with <code>POST /-/reload</code>, and its button. The signal <code>SIGHUP</code> <a href="command-line.html#reload">remains</a>.</dd>
+      </dl>
+      <p>A <a href="command-line.html#reload">reload</a> applies the changes, except for the history. If you only use <code>--alertmanager-config</code>, add <code>--config</code> with a file that only has <code>features</code>: it needs no data source and no rules.</p>
 
       <h2 id="datasources">Data sources</h2>
       <p>At least one data source is required. Its type sets the query language of the rules that use it:</p>
