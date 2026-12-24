@@ -36,7 +36,7 @@
 
     <main id="main">
       <h1>Alertmanager configuration</h1>
-      <p class="status"><strong>A restart loses the silences.</strong> bealerted applies your whole configuration, but it keeps silences, received alerts and what was notified in memory only. Until this changes, <a href="#try">try it next to your Alertmanager</a>.</p>
+      <p class="status"><strong>bealerted is young.</strong> It applies your whole configuration and <a href="#restart">keeps its state after a restart</a>, but it has no release yet and cannot run as a cluster. <a href="#try">Try it next to your Alertmanager</a> first.</p>
       <p>bealerted can replace Alertmanager with the same configuration file. First, check yours:</p>
       <pre tabindex="0" aria-label="Check command and its output"><code>$ bealerted check --alertmanager-config alertmanager.yml
 alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></pre>
@@ -115,7 +115,7 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
         <li>The reasons are <code>first notification</code>, <code>new alerts added</code>, <code>some alerts resolved</code>, <code>all alerts resolved</code> and <code>repeat interval elapsed</code>.</li>
         <li>The end of an alert that is resolved while a time interval mutes its route is not notified, like in Alertmanager.</li>
         <li>A reload keeps the alerts and what was notified. Unlike Alertmanager, bealerted does not announce again the end of an alert after a reload.</li>
-        <li>A restart loses both: the alerts that still fire are notified again.</li>
+        <li>Both are kept <a href="#restart">after a restart</a>.</li>
       </ul>
 
       <h2 id="mute">Silences and inhibition</h2>
@@ -126,7 +126,7 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
         <li>A muted alert is left out of the notifications of its group. When it is no longer muted, it is notified at the next <code>group_interval</code>.</li>
         <li>The end of an alert that is resolved while it is muted is not notified.</li>
         <li>Changing the matchers of an active silence ends it and creates another one, so that its history stays true.</li>
-        <li>Silences remain after a reload, but not after a restart. Each creation, change and end is logged.</li>
+        <li>Silences remain after a reload and a restart. Each creation, change and end is logged.</li>
         <li>Anyone who can reach the API can create a silence, as it has <a href="api.html">no authentication</a>.</li>
       </ul>
 
@@ -138,7 +138,18 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
         <li>In both cases, a notification that is not sent before the next <code>group_interval</code> is due again at that time, with the current alerts.</li>
         <li>A slow channel does not delay the others.</li>
         <li>Errors are logged, without passwords or webhook addresses, and counted in the <a href="api.html#metrics">metrics</a>.</li>
-        <li>With <code>update_message</code> or <code>post_updates_to_thread</code>, Slack messages are updated until the group is resolved. After a restart, a new message is posted.</li>
+        <li>With <code>update_message</code> or <code>post_updates_to_thread</code>, Slack messages are updated until the group is resolved, even after a restart.</li>
+      </ul>
+
+      <h2 id="restart">After a restart</h2>
+      <p>Silences, alerts and what was notified are stored in the directory <code>data</code>, or the one of <a href="command-line.html#run"><code>--storage-path</code></a>. A restart repeats no notification, and the end of an alert is notified even if it came just before the stop.</p>
+      <ul>
+        <li>A silence is stored at once, what was notified within 5 seconds, and the alerts every minute. A normal stop stores everything. After a crash, the last notifications may be repeated.</li>
+        <li>An alert that expired while bealerted was stopped may still fire, as its source could not say so. It is resolved only if there is no news of it for 5 minutes, or longer if its source rarely sends it, up to an hour.</li>
+        <li>If the files cannot be written, for example because the disk is full, bealerted continues, logs an error and tries again. Watch <code>bealerted_storage_last_save_successful</code>.</li>
+        <li>If a file is damaged, bealerted does not start, rather than forget your silences. Move the file to start without it.</li>
+        <li>Two bealerted cannot use the same directory. It only contains JSON files, that only their owner can read.</li>
+        <li>The silences of an existing Alertmanager are not read from its directory. Copy them with <code>amtool silence query -o json</code> and <code>amtool silence import --force</code>.</li>
       </ul>
 
       <h2 id="unsupported">What is not supported</h2>
