@@ -36,7 +36,7 @@
 
     <main id="main">
       <h1>Alertmanager configuration</h1>
-      <p class="status"><strong>Silences and inhibition are missing.</strong> bealerted sends your notifications, but it does not have silences yet, and ignores your inhibition rules with a warning. Until then, <a href="#try">try it next to your Alertmanager</a>.</p>
+      <p class="status"><strong>A restart loses the silences.</strong> bealerted applies your whole configuration, but it keeps silences, received alerts and what was notified in memory only. Until this changes, <a href="#try">try it next to your Alertmanager</a>.</p>
       <p>bealerted can replace Alertmanager with the same configuration file. First, check yours:</p>
       <pre tabindex="0" aria-label="Check command and its output"><code>$ bealerted check --alertmanager-config alertmanager.yml
 alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></pre>
@@ -46,7 +46,7 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
       <h2 id="supported">What is supported</h2>
       <ul>
         <li>The routes and their matchers, in the current and the old format.</li>
-        <li>Time intervals and template files. Inhibition rules are checked, but not applied yet.</li>
+        <li>Inhibition rules, time intervals and template files.</li>
         <li>The channels Discord, email, Microsoft Teams (<code>msteams_configs</code> and <code>msteamsv2_configs</code>), Rocket.Chat, Slack, Telegram and webhook, with all their settings.</li>
         <li>The channels <a href="#own">Google Chat, Gotify and ntfy</a>, which Alertmanager does not have.</li>
       </ul>
@@ -116,6 +116,18 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
         <li>The end of an alert that is resolved while a time interval mutes its route is not notified, like in Alertmanager.</li>
         <li>A reload keeps the alerts and what was notified. Unlike Alertmanager, bealerted does not announce again the end of an alert after a reload.</li>
         <li>A restart loses both: the alerts that still fire are notified again.</li>
+      </ul>
+
+      <h2 id="mute">Silences and inhibition</h2>
+      <p>A silence mutes the alerts that match it for some time, for example during a maintenance. Create it with <code>amtool</code> or any other client of the <a href="api.html#alertmanager">API of Alertmanager</a>:</p>
+      <pre tabindex="0" aria-label="Create a silence"><code>amtool --alertmanager.url=http://localhost:8880 silence add team=db -d 2h -c "Maintenance"</code></pre>
+      <p>Your <code>inhibit_rules</code> mute alerts while another one fires. Both work like in Alertmanager:</p>
+      <ul>
+        <li>A muted alert is left out of the notifications of its group. When it is no longer muted, it is notified at the next <code>group_interval</code>.</li>
+        <li>The end of an alert that is resolved while it is muted is not notified.</li>
+        <li>Changing the matchers of an active silence ends it and creates another one, so that its history stays true.</li>
+        <li>Silences remain after a reload, but not after a restart. Each creation, change and end is logged.</li>
+        <li>Anyone who can reach the API can create a silence, as it has <a href="api.html">no authentication</a>.</li>
       </ul>
 
       <h2 id="sending">Sending</h2>

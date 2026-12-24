@@ -73,14 +73,17 @@
           <thead><tr><th scope="col">Request</th><th scope="col">Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>POST /api/v2/alerts</code></td><td>Receive alerts, 32 MiB at most. If some are invalid, the answer is <code>400</code> and the others are kept</td></tr>
-            <tr><td><code>GET /api/v2/alerts</code></td><td>Active alerts and their receivers. Filters: <code>filter</code>, <code>receiver</code>, <code>receiver_matchers</code></td></tr>
+            <tr><td><code>GET /api/v2/alerts</code></td><td>Active alerts, their receivers and what mutes them. Filters: <code>filter</code>, <code>receiver</code>, <code>receiver_matchers</code>, and <code>active</code>, <code>silenced</code> or <code>inhibited</code> set to <code>false</code></td></tr>
             <tr><td><code>GET /api/v2/alerts/groups</code></td><td>Groups of alerts of each route, with the time intervals that mute them. Same filters, and <code>muted=false</code> to leave out the muted groups</td></tr>
+            <tr><td><code>GET /api/v2/silences</code></td><td>Silences, those that expired in the last 5 days included. Filters: <code>filter</code>, and <code>active</code>, <code>pending</code> or <code>expired</code> set to <code>false</code></td></tr>
+            <tr><td><code>POST /api/v2/silences</code></td><td>Create a silence, or change the one with the same <code>id</code></td></tr>
+            <tr><td><code>GET /api/v2/silence/&lt;id&gt;</code></td><td>One silence</td></tr>
+            <tr><td><code>DELETE /api/v2/silence/&lt;id&gt;</code></td><td>End a silence now</td></tr>
             <tr><td><code>GET /api/v2/receivers</code></td><td>Receivers of the configuration</td></tr>
             <tr><td><code>GET /api/v2/status</code></td><td>Version and start time. The configuration is not shown, as it may hold secrets</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Silences are not supported yet and answer <code>501</code>.</p>
       <pre tabindex="0" aria-label="Example of a filter on the alerts"><code>curl -G http://localhost:8880/api/v2/alerts --data-urlencode 'filter=severity="critical"'</code></pre>
 
       <h2 id="reload">Reload</h2>
@@ -120,6 +123,7 @@
             <tr><td><code>bealerted_alert_groups</code></td><td>Groups of alerts of all the routes</td></tr>
             <tr><td><code>bealerted_received_alerts_total</code></td><td>Alerts received by the API, by <code>status</code>: <code>firing</code> or <code>resolved</code></td></tr>
             <tr><td><code>bealerted_received_alerts_invalid_total</code></td><td>Received alerts that are invalid</td></tr>
+            <tr><td><code>bealerted_silences</code></td><td>Silences, by <code>state</code>: <code>active</code>, <code>pending</code> or <code>expired</code></td></tr>
             <tr><td><code>bealerted_receiver_notifications_total</code></td><td>Notifications sent, by <code>receiver</code> and <code>channel</code>, such as <code>slack[0]</code></td></tr>
             <tr><td><code>bealerted_receiver_notifications_failed_total</code></td><td>Notifications that failed after all the attempts, with the same labels</td></tr>
             <tr><td><code>bealerted_receiver_failed_requests_total</code></td><td>Attempts that failed, with the same labels</td></tr>

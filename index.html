@@ -82,6 +82,7 @@
         <li><a href="docs/alertmanager.html">Check of an Alertmanager configuration</a>, to prepare its replacement.</li>
         <li><a href="docs/alertmanager.html#receive">Alerts received</a> from Prometheus and vmalert, and <a href="docs/alertmanager.html#grouping">grouped with your routes</a>.</li>
         <li><a href="docs/alertmanager.html#sending">Notifications</a> on Discord, email, Google Chat, Gotify, Microsoft Teams, ntfy, Rocket.Chat, Slack, Telegram and webhooks.</li>
+        <li><a href="docs/alertmanager.html#mute">Silences and inhibition rules</a>, to notify only what matters. <code>amtool</code> works too.</li>
       </ul>
     </section>
 
@@ -95,7 +96,7 @@
         </li>
         <li>
           <h3>Replace Alertmanager</h3>
-          <p>In progress: with your existing configuration, alerts are received, routed, grouped and sent to ten channels. Next: silences, inhibition and local storage.</p>
+          <p>In progress: with your existing configuration, alerts are received, routed, grouped, silenced or inhibited, and sent to ten channels. Next: local storage, so that a restart loses nothing.</p>
         </li>
         <li>
           <h3>Run in production</h3>
