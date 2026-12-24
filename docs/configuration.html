@@ -145,12 +145,34 @@ storage:
     alice: HASH_OF_ALICE</code></pre>
       <dl class="fields">
         <dt><code>listen</code> <span>default: localhost:8880</span></dt>
-        <dd>Address of the <a href="web-interface.html">web interface</a>, the <a href="api.html">API and the metrics</a>. <code>:8880</code> accepts connections from other machines. An empty text disables them, which is only possible with rules.</dd>
+        <dd>Address of the <a href="web-interface.html">web interface</a>, the <a href="api.html">API and the metrics</a>. <code>:8880</code> accepts connections from other machines. An empty text closes this address. Without a <code>socket</code> either, there is no API, which is only possible with rules.</dd>
+        <dt><code>socket</code></dt>
+        <dd>Path of a <a href="#socket">Unix socket</a> that gives the same, in addition to <code>listen</code>.</dd>
+        <dt><code>socket_mode</code> <span>default: 0660</span></dt>
+        <dd>Permissions of the socket: by default, only its user and its group can connect.</dd>
         <dt><code>tls_server_config, http_server_config, rate_limit, basic_auth_users</code></dt>
         <dd><a href="security.html">Passwords and HTTPS</a>, in the format of the <code>--web.config.file</code> of Prometheus.</dd>
         <dt><code>config_file</code></dt>
-        <dd>A file that has these four settings, instead of writing them here.</dd>
+        <dd>A file that has the four settings about passwords and HTTPS, instead of writing them here.</dd>
       </dl>
+
+      <h3 id="socket">Unix socket</h3>
+      <p>A proxy or a script of the same machine can use a socket instead of a TCP port. This needs bealerted 0.6.0 or later:</p>
+      <pre tabindex="0" aria-label="Only a Unix socket"><code>web:
+  listen: ""   # No TCP port. Remove this line to have both.
+  socket: /run/bealerted/bealerted.sock</code></pre>
+      <pre tabindex="0" aria-label="Request on the socket"><code>curl --unix-socket /run/bealerted/bealerted.sock http://localhost/metrics</code></pre>
+      <p>With nginx, for example:</p>
+      <pre tabindex="0" aria-label="nginx in front of the socket"><code>location / {
+  proxy_pass http://unix:/run/bealerted/bealerted.sock;
+  proxy_set_header Host $http_host;
+}</code></pre>
+      <ul>
+        <li>The Debian and RPM packages create the directory <code>/run/bealerted</code>. Elsewhere, the directory must exist.</li>
+        <li>The user of the proxy must be allowed to connect. Adding it to the group <code>bealerted</code> also lets it read your configuration. <code>socket_mode: 0666</code> accepts all the users of the machine, as <code>localhost:8880</code> does.</li>
+        <li>The passwords and HTTPS of <code>web</code> also apply to the socket.</li>
+        <li>Without a TCP port, set <code>external_url</code>, so that the links of the notifications open the address of your proxy.</li>
+      </ul>
 
       <h2 id="storage">Storage</h2>
       <dl class="fields">

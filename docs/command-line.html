@@ -79,6 +79,7 @@
             <tr><td><code>--templates</code>, repeated</td><td><code>rule_templates</code></td></tr>
             <tr><td><code>--log-notifications</code></td><td><code>log_notifications</code>. Then only the silences are stored</td></tr>
             <tr><td><code>--listen</code></td><td><code>listen</code> in <a href="configuration.html#web"><code>web</code></a></td></tr>
+            <tr><td><code>--socket</code></td><td><code>socket</code> in <a href="configuration.html#socket"><code>web</code></a></td></tr>
             <tr><td><code>--web-config-file</code></td><td><code>config_file</code>, and the passwords and HTTPS of <code>web</code></td></tr>
             <tr><td><code>--storage-path</code></td><td><code>path</code> in <a href="configuration.html#storage"><code>storage</code></a></td></tr>
             <tr><td><code>--history-retention</code></td><td><code>history_retention</code> in <code>storage</code></td></tr>
@@ -96,7 +97,7 @@
       <p>bealerted reads the configurations, the rule files and the template files again when it receives <code>SIGHUP</code>, or a <a href="api.html#reload">request</a>. Patterns between quotes also find new files. It does not detect changes by itself.</p>
       <ul>
         <li>If a file is invalid, the error is logged and nothing changes.</li>
-        <li>Changes of <code>listen</code>, <code>config_file</code>, <code>storage</code>, <code>cluster</code> and <code>log_notifications</code> need a restart, as does adding the first rules or the first route. Such a reload is refused and nothing changes. The passwords and certificates of <code>web</code> are <a href="security.html#changes">followed without a reload</a>.</li>
+        <li>Changes of <code>listen</code>, <code>socket</code>, <code>config_file</code>, <code>storage</code>, <code>cluster</code> and <code>log_notifications</code> need a restart, as does adding the first rules or the first route. Such a reload is refused and nothing changes. The passwords and certificates of <code>web</code> are <a href="security.html#changes">followed without a reload</a>.</li>
         <li>Alerts keep their state, even if the expression of the rule changes. A rule is recognized by its name and the name of its group.</li>
         <li>The firing alerts of a removed rule are resolved at once.</li>
         <li>Alerts and series that wait for an unavailable server are kept.</li>
