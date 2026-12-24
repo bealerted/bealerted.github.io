@@ -43,6 +43,7 @@
       </ul>
       <p>Reference</p>
       <ul>
+        <li><a href="web-interface.html">Web interface</a></li>
         <li><a href="command-line.html">Command line</a></li>
         <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
@@ -469,7 +470,7 @@ receivers:
       "annotations": {"summary": "web1 answers in 1.2s"},
       "startsAt": "2026-12-24T08:35:31+01:00",
       "endsAt": "0001-01-01T00:00:00Z",
-      "generatorURL": "http://bealerted:8880/",
+      "generatorURL": "http://bealerted:8880/ba-ui/#/rules?group=api&amp;rule=HighLatency",
       "fingerprint": "e46aaa9fcf75dd34"
     }
   ],
@@ -497,7 +498,7 @@ receivers:
         <li>Errors are logged, without passwords or webhook addresses, and counted in the <a href="api.html#metrics">metrics</a>.</li>
         <li>Slack messages are updated until the group is resolved, even after a restart.</li>
       </ul>
-      <p>The links of the messages use <code>external_url</code> of the <a href="configuration.html#global">configuration</a>, or <a href="command-line.html#run"><code>--external-url</code></a>. As bealerted has no web interface yet, they lead to no page.</p>
+      <p>The links of the messages use <code>external_url</code> of the <a href="configuration.html#global">configuration</a>, or <a href="command-line.html#run"><code>--external-url</code></a>. They open the <a href="web-interface.html#links">web interface</a>.</p>
       <p class="next">Next: <a href="high-availability.html">High availability</a></p>
     </main>
   </div>

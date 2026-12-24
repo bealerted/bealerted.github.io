@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web interface - bealerted documentation</title>
+  <meta name="description" content="ba-ui, the web interface of bealerted: alerts, rules, silences and notifiers.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <p>Start</p>
+      <ul>
+        <li><a href="./">Get started</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="migration.html">Migration</a></li>
+      </ul>
+      <p>Rules</p>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="rules.html">Rule files</a></li>
+        <li><a href="templates.html">Templates</a></li>
+        <li><a href="evaluation.html">Evaluation</a></li>
+      </ul>
+      <p>Notifications</p>
+      <ul>
+        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="high-availability.html">High availability</a></li>
+      </ul>
+      <p>Reference</p>
+      <ul>
+        <li><a href="web-interface.html" aria-current="page">Web interface</a></li>
+        <li><a href="command-line.html">Command line</a></li>
+        <li><a href="api.html">HTTP API and metrics</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Web interface</h1>
+      <p>ba-ui is the web interface of bealerted. It shows the alerts and the rules, and manages the silences. People who use vmui, the interface of VictoriaMetrics, will recognize its look.</p>
+      <p>There is nothing to install: while <code>bealerted run</code> works, open <a href="http://localhost:8880/">localhost:8880</a>.</p>
+      <img src="ba-ui.png" width="1200" height="700" alt="The alerts of ba-ui: a group with two firing alerts and a silenced one, opened to show its labels and the silence.">
+
+      <h2 id="pages">Pages</h2>
+      <dl class="fields">
+        <dt>Alerts</dt>
+        <dd>Active alerts, in the groups of your routes, with what mutes them. Without <code>--alertmanager-config</code>, they are in the groups of the rules, and the pending ones are there too.</dd>
+        <dt>Rules</dt>
+        <dd>Groups and rules, with their state, query, last evaluation, last error and alerts.</dd>
+        <dt>Silences</dt>
+        <dd>Create, change, end or create again a silence. Only with <code>--alertmanager-config</code>.</dd>
+        <dt>Notifiers</dt>
+        <dd>What was sent and what failed, for each channel of each receiver, and for each Alertmanager.</dd>
+        <dt>Status</dt>
+        <dd>Version, <a href="command-line.html#reload">reload</a> of the files, <a href="alertmanager.html#restart">storage</a>, <a href="high-availability.html">cluster</a> and remote write.</dd>
+      </dl>
+      <p>The address of a page keeps its filters, so you can share it. The gear button has the theme and the time zone, which stay in your browser.</p>
+
+      <h2 id="filter">Filter the alerts</h2>
+      <p>The filter takes matchers, words, or both. An alert must match all of them:</p>
+      <pre tabindex="0" aria-label="Example of a filter"><code>team="db", severity=~"page|high" disk</code></pre>
+      <p>Words are searched in the labels and annotations. Select a label of an alert to add it to the filter. Regular expressions are those of the browser here, which differ from those of a silence in rare cases.</p>
+
+      <h2 id="silence">Silence an alert</h2>
+      <ol>
+        <li>Open the alert and select Silence. The form has all its labels.</li>
+        <li>Remove the labels that change, such as the host, to mute similar alerts too.</li>
+        <li>Choose how long, and say why.</li>
+        <li>Select Preview the alerts to see which ones match, then Create.</li>
+      </ol>
+      <p>A silence works <a href="alertmanager.html#mute">like in Alertmanager</a>, and <code>amtool</code> sees it too.</p>
+
+      <h2 id="links">Links of the notifications</h2>
+      <p>The links to Alertmanager in the messages open the same page in ba-ui. The source of an alert opens its rule, if the configuration has an <a href="configuration.html#global"><code>external_url</code></a>. Set it to the address that people use.</p>
+
+      <h2 id="access">Open it to other machines</h2>
+      <p>ba-ui has no login: anyone who can open it can silence your alerts and reload the configuration. By default, only the machine of bealerted can. For the others, put a reverse proxy with authentication and TLS in front of <code>localhost:8880</code>. It may add a path, such as <code>https://example.com/alerts/</code>, and must remove it from the requests that it passes on.</p>
+      <p class="next">Next: <a href="command-line.html">Command line</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

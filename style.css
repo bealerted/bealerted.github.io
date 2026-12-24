@@ -128,3 +128,5 @@ th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line);
   .life { grid-template-columns: 5fr 7fr; align-items: start; }
   .road, .features { grid-template-columns: 1fr 1fr; }
 }
+
+.docs img { display: block; max-width: 100%; height: auto; margin: 1.5rem 0; border: 1px solid var(--line); border-radius: 6px; }

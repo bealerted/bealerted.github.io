@@ -43,6 +43,7 @@
       </ul>
       <p>Reference</p>
       <ul>
+        <li><a href="web-interface.html">Web interface</a></li>
         <li><a href="command-line.html">Command line</a></li>
         <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
@@ -94,7 +95,7 @@ rules.yml: valid, groups: 1, rules: 1</code></pre>
       <h2 id="run">Evaluate the rule</h2>
       <pre tabindex="0" aria-label="Run command"><code>./bin/bealerted run --config bealerted.yml rules.yml</code></pre>
       <p>bealerted evaluates the rule every minute and logs when the alert becomes pending, firing or resolved. Press Ctrl+C to stop it.</p>
-      <p>While it runs, <a href="http://localhost:8880/api/v1/alerts">localhost:8880/api/v1/alerts</a> lists the active alerts. After a change of the files, <a href="command-line.html#reload">reload</a> them.</p>
+      <p>While it runs, open <a href="http://localhost:8880/">localhost:8880</a> to see the rule and its alerts in the <a href="web-interface.html">web interface</a>. After a change of the files, <a href="command-line.html#reload">reload</a> them.</p>
 
       <h2 id="send">Get a notification</h2>
       <p>bealerted can notify people by itself, with the configuration format of Alertmanager. This example uses <a href="https://ntfy.sh/">ntfy</a>, which needs no account: install its application and subscribe to a topic. Anyone who knows its name can read it, so choose one that is hard to guess. Then create <code>alertmanager.yml</code>:</p>
