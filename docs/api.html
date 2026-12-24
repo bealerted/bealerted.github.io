@@ -103,7 +103,7 @@
       <pre tabindex="0" aria-label="Example of a filter on the alerts"><code>curl -G http://localhost:8880/api/v2/alerts --data-urlencode 'filter=severity="critical"'</code></pre>
 
       <h2 id="status">Status</h2>
-      <p><code>GET /api/ui/v1/status</code> has what the web interface shows and the other requests do not: version, last reload, receivers, servers and storage. It may change with any version, so use the metrics in your own tools.</p>
+      <p><code>GET /api/ui/v1/status</code> has what the web interface shows and the other requests do not: version, last reload, receivers, servers and storage. <code>GET /api/ui/v1/datasources</code> has the <a href="evaluation.html#health">health of the data sources</a>. They may change with any version, so use the metrics in your own tools.</p>
 
       <h2 id="reload">Reload</h2>
       <pre tabindex="0" aria-label="Reload command"><code>curl -X POST http://localhost:8880/-/reload</code></pre>
@@ -129,6 +129,11 @@
             <tr><td><code>bealerted_rule_evaluations_total</code></td><td>Evaluations of the rule, failures included</td></tr>
             <tr><td><code>bealerted_rule_evaluation_failures_total</code></td><td>Evaluations of the rule that failed</td></tr>
             <tr><td><code>bealerted_rule_last_evaluation_samples</code></td><td>Series given by the last evaluation</td></tr>
+            <tr><td><code>bealerted_datasource_up</code></td><td>1 if the last <a href="evaluation.html#health">check</a> of the data source succeeded, by <code>datasource</code>. Absent before the first one</td></tr>
+            <tr><td><code>bealerted_datasource_check_duration_seconds</code></td><td>Duration of this check</td></tr>
+            <tr><td><code>bealerted_datasource_queries_total</code></td><td>Queries of the rules, failures included</td></tr>
+            <tr><td><code>bealerted_datasource_query_failures_total</code></td><td>Queries of the rules that failed</td></tr>
+            <tr><td><code>bealerted_datasource_partial_results_total</code></td><td>Queries of the rules with a partial result</td></tr>
             <tr><td><code>bealerted_alerts</code></td><td>Active alerts, by <code>state</code>: <code>pending</code> or <code>firing</code></td></tr>
           </tbody>
         </table>
@@ -177,6 +182,9 @@
         for: 5m
       - alert: BealertedReloadFailed
         expr: bealerted_config_last_reload_successful == 0
+      - alert: BealertedDatasourceDown
+        expr: bealerted_datasource_up == 0
+        for: 5m
       - alert: BealertedRuleFails
         expr: increase(bealerted_rule_evaluation_failures_total[5m]) &gt; 0
         for: 10m
