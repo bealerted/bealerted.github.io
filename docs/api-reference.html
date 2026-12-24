@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API reference - BeAlerted documentation</title>
+  <meta name="description" content="Requests and answers of the HTTP API of bealerted, with examples and an OpenAPI file.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="swagger-ui/swagger-ui.css">
+  <link rel="stylesheet" href="../style.css">
+  <script src="swagger-ui/swagger-ui-bundle.js" defer></script>
+  <script src="api-reference.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <p>Start</p>
+      <ul>
+        <li><a href="./">Get started</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="migration.html">Migration</a></li>
+      </ul>
+      <p>Rules</p>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="rules.html">Rule files</a></li>
+        <li><a href="templates.html">Templates</a></li>
+        <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="unit-tests.html">Unit tests</a></li>
+        <li><a href="replay.html">Replay</a></li>
+      </ul>
+      <p>Notifications</p>
+      <ul>
+        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="high-availability.html">High availability</a></li>
+      </ul>
+      <p>Reference</p>
+      <ul>
+        <li><a href="web-interface.html">Web interface</a></li>
+        <li><a href="security.html">Passwords and HTTPS</a></li>
+        <li><a href="command-line.html">Command line</a></li>
+        <li><a href="api.html">HTTP API and metrics</a></li>
+        <li><a href="api-reference.html" aria-current="page">API reference</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>API reference</h1>
+      <p>Open a request to see its parameters, its answers and a <code>curl</code> command to copy. This page sends nothing to your bealerted.</p>
+      <p>The commands are for a bealerted on the same machine, with the default address. If it has <a href="security.html">passwords</a>, add <code>--user &lt;name&gt;</code>: <code>curl</code> then asks for the password.</p>
+      <p>The same description is in <a href="openapi.yaml" download>openapi.yaml</a>, in the OpenAPI format: import it in Postman, Bruno or Insomnia to send the requests from there, or generate a client for your language.</p>
+      <p><a href="api.html">HTTP API and metrics</a> has the list of the metrics and the requests of the web interface, which may change with any version.</p>
+      <noscript><p class="status">The reference needs JavaScript. Without it, read <a href="openapi.yaml">openapi.yaml</a> or <a href="api.html">HTTP API and metrics</a>.</p></noscript>
+      <div id="reference"></div>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

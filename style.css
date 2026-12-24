@@ -130,3 +130,23 @@ th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line);
 }
 
 .docs img { display: block; max-width: 100%; height: auto; margin: 1.5rem 0; border: 1px solid var(--line); border-radius: 6px; }
+
+/* API reference: Swagger UI with the colors of the site. */
+#reference { margin-top: 2rem; }
+html.dark-mode, html.dark-mode body { background: var(--bg); }
+#reference .swagger-ui .information-container, #reference .swagger-ui .scheme-container, #reference .swagger-ui :is(.response-col_links, .response-control-media-type__accept-message) { display: none; }
+#reference .swagger-ui .wrapper { padding: 0; }
+#reference .swagger-ui, #reference .swagger-ui :is(.opblock-tag, .opblock-summary-path, .opblock-summary-description, .opblock-description-wrapper p, .parameter__name, .parameter__type, .response-col_status, .response-col_description, .renderedMarkdown p, table thead tr th) { color: var(--ink); }
+#reference .swagger-ui, #reference .swagger-ui :is(.opblock-tag, .opblock-summary-description, .renderedMarkdown p) { font-family: inherit; }
+#reference .swagger-ui .opblock-tag small { padding: 0 0.75rem; color: var(--muted); }
+#reference .swagger-ui .markdown code, #reference .swagger-ui .renderedMarkdown code { padding: 0; background: none; color: var(--ink); font: 0.9em var(--mono); }
+#reference .swagger-ui .renderedMarkdown pre { margin: 0.75rem 0; padding: 1rem; overflow-x: auto; background: var(--bg); border-radius: 6px; }
+#reference .swagger-ui .renderedMarkdown pre code { font-size: 0.8125rem; line-height: 1.6; white-space: pre; }
+#reference .swagger-ui .opblock .opblock-summary-method { color: #ffffff; text-shadow: none; }
+#reference .swagger-ui .opblock-get .opblock-summary-method { background: #1f66b5; }
+#reference .swagger-ui .opblock-post .opblock-summary-method { background: #22764a; }
+#reference .swagger-ui .opblock-delete .opblock-summary-method { background: #b3261e; }
+#reference .swagger-ui .opblock-external-docs-wrapper, #reference .swagger-ui .opblock-description-wrapper { padding: 1rem 1.25rem; }
+#reference .swagger-ui .opblock-description { margin: 0; }
+#reference .swagger-ui .renderedMarkdown p { margin-inline: 0; }
+#reference :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
