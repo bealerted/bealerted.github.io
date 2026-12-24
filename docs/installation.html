@@ -34,6 +34,7 @@
         <li><a href="rules.html">Rule files</a></li>
         <li><a href="templates.html">Templates</a></li>
         <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="replay.html">Replay</a></li>
       </ul>
       <p>Notifications</p>
       <ul>
@@ -44,6 +45,7 @@
       <p>Reference</p>
       <ul>
         <li><a href="web-interface.html">Web interface</a></li>
+        <li><a href="security.html">Passwords and HTTPS</a></li>
         <li><a href="command-line.html">Command line</a></li>
         <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
@@ -99,7 +101,7 @@ make build licenses package   # Debian and RPM packages, in dist/
 make image                    # Docker image bealerted:dev</code></pre>
 
       <h2 id="exposure">Open it to other machines</h2>
-      <p>bealerted only listens on <code>localhost:8880</code> by default, as its <a href="web-interface.html">web interface</a> and its <a href="api.html">API</a> have no authentication: anyone who can reach it can create a silence. If other machines need it, add <code>--listen :8880</code> and limit who can connect, with a firewall or a reverse proxy.</p>
+      <p>bealerted only listens on <code>localhost:8880</code> by default: anyone who can reach its <a href="web-interface.html">web interface</a> and its <a href="api.html">API</a> can create a silence. If other machines need them, <a href="security.html">set passwords and HTTPS</a>, then add <code>--listen :8880</code>.</p>
       <p>If bealerted stops, it cannot tell you. Monitor it from another server, or run <a href="high-availability.html">several instances</a>.</p>
       <p class="next">Next: <a href="migration.html">Migration</a></p>
     </main>

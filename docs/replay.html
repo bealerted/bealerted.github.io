@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Replay - BeAlerted documentation</title>
+  <meta name="description" content="Evaluate alerting and recording rules in the past with bealerted.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <p>Start</p>
+      <ul>
+        <li><a href="./">Get started</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="migration.html">Migration</a></li>
+      </ul>
+      <p>Rules</p>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="rules.html">Rule files</a></li>
+        <li><a href="templates.html">Templates</a></li>
+        <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="replay.html" aria-current="page">Replay</a></li>
+      </ul>
+      <p>Notifications</p>
+      <ul>
+        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="high-availability.html">High availability</a></li>
+      </ul>
+      <p>Reference</p>
+      <ul>
+        <li><a href="web-interface.html">Web interface</a></li>
+        <li><a href="security.html">Passwords and HTTPS</a></li>
+        <li><a href="command-line.html">Command line</a></li>
+        <li><a href="api.html">HTTP API and metrics</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Replay</h1>
+      <p><code>bealerted replay</code> evaluates rules in the past. Use it to:</p>
+      <ul>
+        <li>give a history to a new recording rule;</li>
+        <li>see when a new alert would have fired, before you use it;</li>
+        <li>fill the period when bealerted was stopped.</li>
+      </ul>
+      <pre tabindex="0" aria-label="Replay a week"><code>bealerted replay --config bealerted.yml \
+  --from 2026-01-01T00:00:00Z --to 2026-01-08T00:00:00Z new-rules.yml</code></pre>
+      <p>It writes what <code>run</code> would have written, to the <a href="configuration.html#remote-write"><code>remote_write</code></a> servers of the configuration: the series of the recording rules, and the states of the alerts in <code>ALERTS</code> and <code>ALERTS_FOR_STATE</code>. It never sends an alert.</p>
+
+      <h2 id="before">Before you start</h2>
+      <ul>
+        <li>Only give the rules that you want to replay. If the storage already has their series for this period, it gets a second value for them.</li>
+        <li>The storage must accept old samples. VictoriaMetrics does, within its retention. Prometheus needs <code>out_of_order_time_window</code> in its configuration, with at least the age of the period.</li>
+        <li>To look at the result first, write to a test server: only change <code>remote_write</code> in a copy of the configuration. Rules that read the series of other rules need the real one.</li>
+      </ul>
+
+      <h2 id="options">Options</h2>
+        <dl class="fields">
+          <dt><code>--from</code>, <code>--to</code></dt>
+          <dd>Start and end of the period, with a time zone: <code>2026-01-31T08:00:00Z</code> or <code>2026-01-31T09:00:00+01:00</code>. The end is now by default.</dd>
+          <dt><code>--templates</code></dt>
+          <dd><a href="templates.html#files">Template files</a> of the rules.</dd>
+          <dt><code>--rules-delay</code></dt>
+          <dd>Wait after each rule, <code>5s</code> by default. New series are not visible at once in the storage, and the next rules may need them. Use <code>0s</code> if no rule reads the series of another.</dd>
+          <dt><code>--max-points</code></dt>
+          <dd>Number of evaluations that a query asks for, <code>1000</code> by default. Reduce it if the queries are too large for the server.</dd>
+        </dl>
+
+      <h2 id="how">How it works</h2>
+      <ul>
+        <li>The rules are replayed one after the other, in the order of the files. A rule can read the series of those before it.</li>
+        <li>The evaluations are at the multiples of the <code>interval</code> of the group, moved by its <code>eval_offset</code>.</li>
+        <li>An alert starts without state. If it was already active before the period, it is pending again until the end of its <code>for</code>: start a little earlier.</li>
+        <li>A request that fails is tried 5 times, then the replay stops with an error. What is already written stays: start it again, with a later <code>--from</code> or fewer rules.</li>
+        <li>If the rule itself has an error at some times, such as a result over its <code>limit</code>, the others are written, and the exit code is <code>1</code>.</li>
+      </ul>
+      <p>For metrics, bealerted asks for many evaluations in one query. A few functions depend on the period of the query, such as <code>range_avg</code> and <code>running_sum</code> in MetricsQL or <code>start()</code> and <code>end()</code> in PromQL: rules that use them have other results than with <code>run</code>. For logs, there is one query for each evaluation, so any rule works, with or without a time filter.</p>
+
+      <h2 id="vmalert">Differences from vmalert</h2>
+      <p>The values are the same. These points change:</p>
+      <ul>
+        <li><code>-replay.timeFrom</code> is <code>--from</code>, <code>-replay.timeTo</code> is <code>--to</code>, <code>-replay.rulesDelay</code> is <code>--rules-delay</code> and <code>-replay.maxDatapointsPerQuery</code> is <code>--max-points</code>.</li>
+        <li>There is no option for the number of attempts nor for several queries at the same time.</li>
+        <li>The end of the alerts is written, so that they do not look active for a few more minutes.</li>
+        <li><code>keep_firing_for</code>, <code>limit</code> and the function <code>query</code> in labels work as in <code>run</code>.</li>
+        <li>Rules on logs can have a time filter.</li>
+      </ul>
+      <p class="next">Next: <a href="alertmanager.html">Alertmanager configuration</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

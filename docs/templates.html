@@ -34,6 +34,7 @@
         <li><a href="rules.html">Rule files</a></li>
         <li><a href="templates.html" aria-current="page">Templates</a></li>
         <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="replay.html">Replay</a></li>
       </ul>
       <p>Notifications</p>
       <ul>
@@ -44,6 +45,7 @@
       <p>Reference</p>
       <ul>
         <li><a href="web-interface.html">Web interface</a></li>
+        <li><a href="security.html">Passwords and HTTPS</a></li>
         <li><a href="command-line.html">Command line</a></li>
         <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
@@ -58,7 +60,7 @@
     severity: '{{ if gt $value 2.0 }}page{{ else }}warning{{ end }}'
   annotations:
     summary: '{{ $labels.host }} answers in {{ $value | humanizeDuration }}'</code></pre>
-      <p><code>bealerted check</code> reports syntax errors and unknown variables or functions.</p>
+      <p><code>bealerted check</code> reports syntax errors and unknown variables, functions or templates.</p>
 
       <h2 id="variables">Variables</h2>
         <dl class="fields">
@@ -160,13 +162,31 @@
           <dd>Pass several values to a nested template, as <code>.arg0</code>, <code>.arg1</code>...</dd>
         </dl>
 
+      <h2 id="files">Template files</h2>
+      <p>A text that several rules need can be in a file, with a name:</p>
+      <pre tabindex="0" aria-label="Template file"><code>{{ define "runbook" }}https://wiki.example.com/{{ .alertname }}?host={{ .host | queryEscape }}{{ end }}
+{{ define "usage" }}{{ .arg0 }} uses {{ .arg1 | humanizePercentage }} of its disk{{ end }}</code></pre>
+      <p>Labels and annotations then call it by its name:</p>
+      <pre tabindex="0" aria-label="Rule that calls templates"><code>annotations:
+  summary: '{{ template "usage" (args $labels.host $value) }}'
+  runbook: '{{ template "runbook" $labels }}'</code></pre>
+      <p>Give the files to <code>run</code>, <code>check</code> and <code>replay</code>. Repeat the option for several files or patterns:</p>
+      <pre tabindex="0" aria-label="Use of template files"><code>bealerted run --config bealerted.yml --templates 'templates/*.tmpl' 'rules/*.yml'</code></pre>
+      <ul>
+        <li>A template only receives the value after its name, as <code>.</code>: <code>$labels</code> and the other variables do not exist in it. <code>{{ template "runbook" . }}</code> gives all of them, as <code>.Labels</code>, <code>.Value</code>...</li>
+        <li>It has the same functions, <code>query</code> included.</li>
+        <li>If two files define the same template, the last one is used.</li>
+        <li>A <a href="command-line.html#reload">reload</a> reads the files again. If one is invalid, or if a rule calls a template that does not exist, nothing changes.</li>
+      </ul>
+      <p>These are not the templates of the notifications, which the <a href="channels.html">Alertmanager configuration</a> names in <code>templates</code>.</p>
+
       <h2 id="errors">When a template fails</h2>
       <p>The alert still fires. The label or annotation holds <code>&lt;error expanding template: ...&gt;</code>, and the error is logged.</p>
       <p>There is one exception: if a <code>query</code> fails in a label, the alerts of the rule stay as they are until the next evaluation. Changing the label would resolve the alert and create another one.</p>
       <p>The same query is sent only once for each evaluation of a rule, and the queries of its templates have one interval to end.</p>
 
-      <h2 id="unsupported">Not supported yet</h2>
-      <p>Template files, <code>-rule.templates</code> in vmalert, are not supported: a template can only call those defined in the same text. The variables <code>$alertID</code> and <code>$groupID</code> of vmalert do not exist. Both are reported by <code>check</code>.</p>
+      <h2 id="unsupported">Differences from vmalert</h2>
+      <p>The variables <code>$alertID</code> and <code>$groupID</code> do not exist. <code>check</code> reports them.</p>
       <p class="next">Next: <a href="evaluation.html">Evaluation</a></p>
     </main>
   </div>

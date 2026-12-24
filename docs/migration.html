@@ -34,6 +34,7 @@
         <li><a href="rules.html">Rule files</a></li>
         <li><a href="templates.html">Templates</a></li>
         <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="replay.html">Replay</a></li>
       </ul>
       <p>Notifications</p>
       <ul>
@@ -44,6 +45,7 @@
       <p>Reference</p>
       <ul>
         <li><a href="web-interface.html">Web interface</a></li>
+        <li><a href="security.html">Passwords and HTTPS</a></li>
         <li><a href="command-line.html">Command line</a></li>
         <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
@@ -53,19 +55,13 @@
       <h1>Migration</h1>
       <p>bealerted reads your existing files, so you can try it next to your current tools, then switch. You can replace vmalert, Alertmanager, or both, in any order.</p>
 
-      <h2 id="limits">Before you start</h2>
-      <p>Keep your current tools if you need one of these, which bealerted does not have yet:</p>
-      <ul>
-        <li>Authentication or TLS on the API and the <a href="web-interface.html">web interface</a>, without a reverse proxy.</li>
-        <li>From vmalert: template files, relabeling of the alerts, replay of the past, and discovery of the Alertmanagers.</li>
-      </ul>
-
       <h2 id="alertmanager">From Alertmanager</h2>
       <ol>
         <li>Check your file. An error tells what is not supported:
           <pre tabindex="0" aria-label="Check the file of Alertmanager"><code>bealerted check --alertmanager-config alertmanager.yml</code></pre></li>
         <li>Start bealerted next to your Alertmanager. It only logs the notifications:
           <pre tabindex="0" aria-label="Try bealerted"><code>bealerted run --alertmanager-config alertmanager.yml --log-notifications</code></pre></li>
+        <li>If your Alertmanager has a <code>--web.config.file</code>, give the same file to bealerted with <a href="security.html"><code>--web-config-file</code></a>.</li>
         <li>Send the alerts to both: <a href="alertmanager.html#receive">add bealerted</a> to Prometheus or vmalert. Compare for a few days.</li>
         <li>Copy the silences:
           <pre tabindex="0" aria-label="Copy the silences"><code>amtool --alertmanager.url=http://localhost:9093 silence query -o json &gt; silences.json
@@ -85,11 +81,11 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>--data.retention</code></td><td>None: expired silences are kept for 5 days, the default of Alertmanager</td></tr>
             <tr><td><code>--cluster.peer</code></td><td><a href="high-availability.html"><code>--cluster-peer</code></a>, with the address of the API: there is no other port</td></tr>
             <tr><td><code>--cluster.peer-timeout</code></td><td><code>--cluster-peer-timeout</code></td></tr>
-            <tr><td><code>--web.config.file</code></td><td>Not available</td></tr>
+            <tr><td><code>--web.config.file</code></td><td><a href="security.html"><code>--web-config-file</code></a>, with the same file</td></tr>
           </tbody>
         </table>
       </div>
-      <p>See also the <a href="alertmanager.html#differences">differences</a>. Once Alertmanager is removed, you can also use the <a href="channels.html">channels</a> that it does not have: Google Chat, Gotify and ntfy.</p>
+      <p>See also the <a href="alertmanager.html#differences">differences</a>. Once Alertmanager is removed, you can also use the <a href="channels.html">channels</a> that it does not have, such as Google Chat, Matrix or ntfy.</p>
 
       <h2 id="vmalert">From vmalert</h2>
       <ol>
@@ -103,9 +99,10 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
         <table>
           <thead><tr><th scope="col">vmalert</th><th scope="col">bealerted</th></tr></thead>
           <tbody>
-            <tr><td><code>-rule</code></td><td>The files at the end of the command</td></tr>
+            <tr><td><code>-rule</code></td><td>The files at the end of the command, with the same patterns</td></tr>
             <tr><td><code>-datasource.url</code></td><td><a href="configuration.html#datasources"><code>datasources</code></a>, with a name and a type</td></tr>
             <tr><td><code>-notifier.url</code></td><td><code>alertmanagers</code>, or <code>--alertmanager-config</code> to replace Alertmanager too</td></tr>
+            <tr><td>Addresses with <code>srv+</code></td><td><a href="configuration.html#dns"><code>dns_sd_configs</code></a></td></tr>
             <tr><td><code>-remoteWrite.url</code></td><td><code>remote_write</code>, with the full address: add <code>/api/v1/write</code></td></tr>
             <tr><td><code>-remoteRead.url</code></td><td><code>restore_from</code>, the name of a data source. Often not needed</td></tr>
             <tr><td><code>-evaluationInterval</code></td><td><code>evaluation_interval</code></td></tr>
@@ -115,14 +112,17 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>-httpListenAddr</code></td><td><code>--listen</code></td></tr>
             <tr><td><code>-dryRun</code></td><td>The command <code>check</code></td></tr>
             <tr><td><code>-configCheckInterval</code></td><td>None: <a href="command-line.html#reload">ask for a reload</a> after a change</td></tr>
-            <tr><td><code>-rule.templates</code>, <code>-notifier.config</code>, <code>-replay.*</code></td><td>Not available</td></tr>
+            <tr><td><code>-notifier.config</code></td><td><code>alertmanagers</code>, with a name for each item. The <a href="configuration.html#discovery">discovery</a> with Consul, DNS or a list has the same settings, and <a href="configuration.html#relabeling"><code>alert_relabel_configs</code></a> too</td></tr>
+            <tr><td><code>-rule.templates</code></td><td><a href="templates.html#files"><code>--templates</code></a>, with the same files</td></tr>
+            <tr><td><code>-replay.*</code></td><td>The command <a href="replay.html"><code>replay</code></a></td></tr>
           </tbody>
         </table>
       </div>
 
       <h2 id="prometheus">From the rules of Prometheus</h2>
-      <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
+      <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. The mechanisms of <code>alerting</code> with static addresses, files, HTTP, DNS or Consul can be <a href="configuration.html#discovery">copied</a>; the others, such as <code>kubernetes_sd_configs</code>, do not exist in bealerted. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
       <ul>
+        <li>Copy <code>alert_relabel_configs</code> to the <a href="configuration.html#relabeling">configuration</a> of bealerted.</li>
         <li>Recording rules need a server that accepts <a href="configuration.html#remote-write">remote write</a>.</li>
         <li>Each alert has one more label, <code>alertgroup</code>, the name of its group. Check the routes that group by all labels.</li>
       </ul>
