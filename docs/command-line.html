@@ -30,16 +30,18 @@
           <li><a href="evaluation.html">Evaluation</a></li>
           <li><a href="command-line.html" aria-current="page">Command line</a></li>
           <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="alertmanager.html">Alertmanager configuration</a></li>
       </ul>
     </nav>
 
     <main id="main">
       <h1>Command line</h1>
       <h2 id="check"><code>check</code></h2>
-      <pre tabindex="0" aria-label="Syntax of check"><code>bealerted check [--config &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
-      <p>Checks the configuration, rule files, or both. It does not contact any server. Patterns are accepted, in quotes so that the shell does not expand them:</p>
+      <pre tabindex="0" aria-label="Syntax of check"><code>bealerted check [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
+      <p>Checks the configuration, rule files and the file of an Alertmanager, together or not. It does not contact any server. Patterns are accepted, in quotes so that the shell does not expand them:</p>
       <pre tabindex="0" aria-label="Check with a pattern"><code>bealerted check --config bealerted.yml 'rules/*.yml'</code></pre>
       <p>With <code>--config</code>, each expression is checked in the language of its data source. Without it, metrics are checked as MetricsQL, which accepts nearly all of PromQL.</p>
+      <p><code>--alertmanager-config</code> checks an <a href="alertmanager.html">Alertmanager configuration</a>. <code>run</code> does not use it yet.</p>
       <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
 
       <h2 id="run"><code>run</code></h2>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alertmanager configuration - bealerted documentation</title>
+  <meta name="description" content="Check that bealerted supports your Alertmanager configuration file.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rules</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="alertmanager.html" aria-current="page">Alertmanager configuration</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Alertmanager configuration</h1>
+      <p class="status"><strong>Not used yet.</strong> bealerted can check this file, but does not send notifications itself. Keep your Alertmanager, and <a href="configuration.html#alertmanagers">send the alerts to it</a>.</p>
+      <p>bealerted will replace Alertmanager with the same configuration file. You can already check yours:</p>
+      <pre tabindex="0" aria-label="Check command and its output"><code>$ bealerted check --alertmanager-config alertmanager.yml
+alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></pre>
+      <p>Every problem is listed with its position, without showing passwords or webhook addresses:</p>
+      <pre tabindex="0" aria-label="Example of an error"><code>alertmanager.yml:42:9: receiver "ops": slack_configs[0]: title uses the template "my.title", which is not defined</code></pre>
+
+      <h2 id="supported">What is supported</h2>
+      <ul>
+        <li>The routes and their matchers, in the current and the old format.</li>
+        <li>Inhibition rules, time intervals and template files.</li>
+        <li>The channels Discord, email, Microsoft Teams (<code>msteams_configs</code> and <code>msteamsv2_configs</code>), Rocket.Chat, Slack, Telegram and webhook, with all their settings.</li>
+      </ul>
+      <p>The <a href="https://prometheus.io/docs/alerting/latest/configuration/">documentation of Alertmanager</a> describes each setting. The reference is version 0.35.</p>
+
+      <h2 id="unsupported">What is not supported</h2>
+      <p>These give an error, as your notifications would be lost otherwise:</p>
+      <ul>
+        <li>The other channels, such as PagerDuty or Opsgenie. <a href="https://github.com/bealerted/bealerted/issues">Tell us</a> which one you need.</li>
+        <li><code>tracing</code> and <code>event_recorder</code>.</li>
+        <li>The settings that end with <code>_ref</code>, which require a secret manager.</li>
+      </ul>
+      <p>The global settings of the other channels, such as <code>pagerduty_url</code>, are accepted without any effect.</p>
+
+      <h2 id="differences">Differences from Alertmanager</h2>
+      <ul>
+        <li>A text with an invalid template, or that uses a template that does not exist, is an error. Alertmanager only finds it when it sends the notification.</li>
+        <li>A password given both directly and in a file is always an error.</li>
+        <li>The file must have a single YAML document. Alertmanager ignores the next ones.</li>
+        <li><code>%{NAME}</code> is replaced with the <a href="configuration.html#secrets">environment variable</a> <code>NAME</code>, if it exists.</li>
+      </ul>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

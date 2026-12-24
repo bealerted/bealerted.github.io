@@ -79,12 +79,13 @@
         <li><a href="docs/evaluation.html#recording">Recording rules</a>, and <a href="docs/evaluation.html#restart">alerts that keep their state</a> after a restart.</li>
         <li><a href="docs/templates.html">Templates</a> in labels and annotations, with the functions of Prometheus and vmalert.</li>
         <li><a href="docs/command-line.html#reload">Reload</a> that keeps the state of the alerts, <a href="docs/api.html">HTTP API and metrics</a>.</li>
+        <li><a href="docs/alertmanager.html">Check of an Alertmanager configuration</a>, to prepare its replacement.</li>
       </ul>
     </section>
 
     <section class="wrap" id="roadmap" aria-labelledby="road-title">
       <h2 id="road-title">Roadmap</h2>
-      <p>The first step is available. The order of the next ones may change.</p>
+      <p>The first step is available. The order of the others may change.</p>
       <ol class="road">
         <li>
           <h3>Replace vmalert</h3>
@@ -92,7 +93,7 @@
         </li>
         <li>
           <h3>Replace Alertmanager</h3>
-          <p>Routing, grouping, deduplication, silences, inhibition and notifications, starting from your existing configuration.</p>
+          <p>In progress: your existing configuration can be checked. Next: routing, grouping, deduplication, silences, inhibition and notifications, first to Discord, email, Microsoft Teams, Rocket.Chat, Slack, Telegram and webhooks.</p>
         </li>
         <li>
           <h3>Run in production</h3>
