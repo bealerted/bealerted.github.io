@@ -34,6 +34,7 @@
         <li><a href="rules.html">Rule files</a></li>
         <li><a href="templates.html">Templates</a></li>
         <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="replay.html">Replay</a></li>
       </ul>
       <p>Notifications</p>
       <ul>
@@ -53,16 +54,18 @@
     <main id="main">
       <h1>Command line</h1>
       <h2 id="check"><code>check</code></h2>
-      <pre tabindex="0" aria-label="Syntax of check"><code>bealerted check [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--web-config-file &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
+      <pre tabindex="0" aria-label="Syntax of check"><code>bealerted check [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--web-config-file &lt;file&gt;] [--templates &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
       <p>Checks the configuration, rule files and the file of an Alertmanager, together or not. It does not contact any server. Patterns are accepted, in quotes so that the shell does not expand them:</p>
       <pre tabindex="0" aria-label="Check with a pattern"><code>bealerted check --config bealerted.yml 'rules/*.yml'</code></pre>
+      <p><code>*</code> matches a part of a name, <code>**</code> any number of directories, as in <code>'rules/**/*.yml'</code>, and <code>{a,b}</code> one of several texts.</p>
       <p>With <code>--config</code>, each expression is checked in the language of its data source. Without it, metrics are checked as MetricsQL, which accepts nearly all of PromQL.</p>
-      <p><code>--alertmanager-config</code> checks an <a href="alertmanager.html">Alertmanager configuration</a>, and <code>--web-config-file</code> the file of the <a href="security.html">passwords and HTTPS</a>.</p>
+      <p><code>--alertmanager-config</code> checks an <a href="alertmanager.html">Alertmanager configuration</a>, and <code>--web-config-file</code> the file of the <a href="security.html">passwords and HTTPS</a>. <code>--templates</code> gives the <a href="templates.html#files">template files</a> that the rules call.</p>
       <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
 
       <h2 id="run"><code>run</code></h2>
-      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run [--config &lt;file&gt; &lt;rule file&gt;...] [--alertmanager-config &lt;file&gt;] [--external-url &lt;address&gt;] [--log-notifications] [--storage-path &lt;directory&gt;] [--cluster-peer &lt;address&gt;...] [--listen &lt;address&gt;] [--web-config-file &lt;file&gt;]</code></pre>
+      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run [--config &lt;file&gt; [--templates &lt;file&gt;] &lt;rule file&gt;...] [--alertmanager-config &lt;file&gt;] [--external-url &lt;address&gt;] [--log-notifications] [--storage-path &lt;directory&gt;] [--cluster-peer &lt;address&gt;...] [--listen &lt;address&gt;] [--web-config-file &lt;file&gt;]</code></pre>
       <p>Evaluates the rules, and sends the alerts and the recorded series, until it receives <code>SIGINT</code> or <code>SIGTERM</code>. Logs go to the standard error. See <a href="evaluation.html">Evaluation</a>.</p>
+      <p><code>--templates</code>, repeated for each file or pattern, gives <a href="templates.html#files">template files</a> to the rules.</p>
       <p><code>--alertmanager-config</code> also <a href="alertmanager.html#receive">receives the alerts of other servers</a>, with or without rules, groups them with its routes and <a href="channels.html">notifies the receivers</a>. It accepts more options:</p>
       <ul>
         <li><code>--external-url</code> is the address of bealerted in the notifications, if the configuration has no <code>external_url</code>. By default, it is <code>http://</code> or <code>https://</code>, the name of the machine and the port of <code>--listen</code>.</li>
@@ -74,13 +77,17 @@
       <p><code>--web-config-file</code> protects it with <a href="security.html">passwords and HTTPS</a>.</p>
 
       <h3 id="reload">Reload</h3>
-      <p>bealerted reads the configurations and the rule files again when it receives <code>SIGHUP</code>, or a <a href="api.html#reload">request</a>. Patterns between quotes also find new files. It does not detect changes by itself.</p>
+      <p>bealerted reads the configurations, the rule files and the template files again when it receives <code>SIGHUP</code>, or a <a href="api.html#reload">request</a>. Patterns between quotes also find new files. It does not detect changes by itself.</p>
       <ul>
         <li>If a file is invalid, the error is logged and nothing changes.</li>
         <li>Alerts keep their state, even if the expression of the rule changes. A rule is recognized by its name and the name of its group.</li>
         <li>The firing alerts of a removed rule are resolved at once.</li>
         <li>Alerts and series that wait for an unavailable server are kept.</li>
       </ul>
+
+      <h2 id="replay"><code>replay</code></h2>
+      <pre tabindex="0" aria-label="Syntax of replay"><code>bealerted replay --config &lt;file&gt; --from &lt;time&gt; [--to &lt;time&gt;] [--templates &lt;file&gt;] [--rules-delay &lt;duration&gt;] [--max-points &lt;number&gt;] &lt;rule file&gt;...</code></pre>
+      <p>Evaluates the rules in the past and writes their series, without sending any alert. See <a href="replay.html">Replay</a>.</p>
 
       <h2 id="version"><code>version</code></h2>
       <p>Shows the version, like <code>bealerted --version</code>. It is also in the metric <a href="api.html#metrics"><code>bealerted_build_info</code></a> and at the bottom of the <a href="web-interface.html">web interface</a>. Please include it when you <a href="https://github.com/bealerted/bealerted/issues">report a bug</a>.</p>
