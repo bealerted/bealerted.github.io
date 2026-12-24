@@ -89,6 +89,15 @@
       <pre tabindex="0" aria-label="Syntax of replay"><code>bealerted replay --config &lt;file&gt; --from &lt;time&gt; [--to &lt;time&gt;] [--templates &lt;file&gt;] [--rules-delay &lt;duration&gt;] [--max-points &lt;number&gt;] &lt;rule file&gt;...</code></pre>
       <p>Evaluates the rules in the past and writes their series, without sending any alert. See <a href="replay.html">Replay</a>.</p>
 
+      <h2 id="test-receiver"><code>test-receiver</code></h2>
+      <pre tabindex="0" aria-label="Syntax of test-receiver"><code>bealerted test-receiver --alertmanager-config &lt;file&gt; [--channel &lt;name&gt;] [--label &lt;name&gt;=&lt;value&gt;...] [--annotation &lt;name&gt;=&lt;value&gt;...] [--external-url &lt;address&gt;] &lt;receiver&gt;</code></pre>
+      <p>Sends a <a href="channels.html#test">test alert</a> to the channels of a receiver, and shows the result of each one. The exit code is <code>1</code> if one fails. bealerted does not need to run.</p>
+      <ul>
+        <li><code>--channel</code> only tests one channel, such as <code>'slack[0]'</code>, the first item of <code>slack_configs</code>.</li>
+        <li><code>--label</code> and <code>--annotation</code>, repeated, add a label or an annotation to the alert, or replace one. An empty value removes it.</li>
+        <li><code>--external-url</code> is the address of bealerted in the message.</li>
+      </ul>
+
       <h2 id="version"><code>version</code></h2>
       <p>Shows the version, like <code>bealerted --version</code>. It is also in the metric <a href="api.html#metrics"><code>bealerted_build_info</code></a> and at the bottom of the <a href="web-interface.html">web interface</a>. Please include it when you <a href="https://github.com/bealerted/bealerted/issues">report a bug</a>.</p>
 
