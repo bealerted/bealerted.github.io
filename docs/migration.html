@@ -44,6 +44,7 @@
       <p>Reference</p>
       <ul>
         <li><a href="web-interface.html">Web interface</a></li>
+        <li><a href="security.html">Passwords and HTTPS</a></li>
         <li><a href="command-line.html">Command line</a></li>
         <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
@@ -56,7 +57,6 @@
       <h2 id="limits">Before you start</h2>
       <p>Keep your current tools if you need one of these, which bealerted does not have yet:</p>
       <ul>
-        <li>Authentication or TLS on the API and the <a href="web-interface.html">web interface</a>, without a reverse proxy.</li>
         <li>From vmalert: template files, relabeling of the alerts, replay of the past, and discovery of the Alertmanagers.</li>
       </ul>
 
@@ -66,6 +66,7 @@
           <pre tabindex="0" aria-label="Check the file of Alertmanager"><code>bealerted check --alertmanager-config alertmanager.yml</code></pre></li>
         <li>Start bealerted next to your Alertmanager. It only logs the notifications:
           <pre tabindex="0" aria-label="Try bealerted"><code>bealerted run --alertmanager-config alertmanager.yml --log-notifications</code></pre></li>
+        <li>If your Alertmanager has a <code>--web.config.file</code>, give the same file to bealerted with <a href="security.html"><code>--web-config-file</code></a>.</li>
         <li>Send the alerts to both: <a href="alertmanager.html#receive">add bealerted</a> to Prometheus or vmalert. Compare for a few days.</li>
         <li>Copy the silences:
           <pre tabindex="0" aria-label="Copy the silences"><code>amtool --alertmanager.url=http://localhost:9093 silence query -o json &gt; silences.json
@@ -85,7 +86,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>--data.retention</code></td><td>None: expired silences are kept for 5 days, the default of Alertmanager</td></tr>
             <tr><td><code>--cluster.peer</code></td><td><a href="high-availability.html"><code>--cluster-peer</code></a>, with the address of the API: there is no other port</td></tr>
             <tr><td><code>--cluster.peer-timeout</code></td><td><code>--cluster-peer-timeout</code></td></tr>
-            <tr><td><code>--web.config.file</code></td><td>Not available</td></tr>
+            <tr><td><code>--web.config.file</code></td><td><a href="security.html"><code>--web-config-file</code></a>, with the same file</td></tr>
           </tbody>
         </table>
       </div>

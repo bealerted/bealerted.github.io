@@ -44,6 +44,7 @@
       <p>Reference</p>
       <ul>
         <li><a href="web-interface.html">Web interface</a></li>
+        <li><a href="security.html">Passwords and HTTPS</a></li>
         <li><a href="command-line.html">Command line</a></li>
         <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
@@ -99,7 +100,7 @@ receivers:
       <p>Then <a href="api.html#alertmanager">list the alerts</a>, with the receivers that your routes give them. This also works with <code>amtool alert query</code>. If bealerted evaluates rules too, their alerts are in the list.</p>
       <ul>
         <li>An alert received without an end is resolved after <code>resolve_timeout</code>, unless it is received again.</li>
-        <li><code>--listen :8880</code> opens the API to other machines, <a href="api.html">without authentication</a>.</li>
+        <li><code>--listen :8880</code> opens the API to other machines. <a href="security.html">Set passwords</a> first.</li>
       </ul>
 
       <h3 id="try">Try it next to your Alertmanager</h3>
@@ -124,7 +125,7 @@ receivers:
         <li>The end of an alert that is resolved while it is muted is not notified.</li>
         <li>Changing the matchers of an active silence ends it and creates another one, so that its history stays true.</li>
         <li>Silences remain after a reload and a restart. Each creation, change and end is logged.</li>
-        <li>Anyone who can reach the API can create a silence, as it has <a href="api.html">no authentication</a>.</li>
+        <li>Anyone who can reach the API can create a silence, unless you <a href="security.html">set passwords</a>.</li>
       </ul>
 
       <h2 id="restart">After a restart</h2>

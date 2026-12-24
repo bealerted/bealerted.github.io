@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passwords and HTTPS - BeAlerted documentation</title>
+  <meta name="description" content="Protect the API and the web interface of bealerted with passwords, HTTPS and client certificates.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <p>Start</p>
+      <ul>
+        <li><a href="./">Get started</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="migration.html">Migration</a></li>
+      </ul>
+      <p>Rules</p>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="rules.html">Rule files</a></li>
+        <li><a href="templates.html">Templates</a></li>
+        <li><a href="evaluation.html">Evaluation</a></li>
+      </ul>
+      <p>Notifications</p>
+      <ul>
+        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="high-availability.html">High availability</a></li>
+      </ul>
+      <p>Reference</p>
+      <ul>
+        <li><a href="web-interface.html">Web interface</a></li>
+        <li><a href="security.html" aria-current="page">Passwords and HTTPS</a></li>
+        <li><a href="command-line.html">Command line</a></li>
+        <li><a href="api.html">HTTP API and metrics</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Passwords and HTTPS</h1>
+      <p>Anyone who can use the <a href="api.html">API</a> or <a href="web-interface.html">ba-ui</a> can silence your alerts. By default, only the machine of bealerted can. Before you open them to a team, ask for a password and use HTTPS. This needs bealerted 0.3.0 or later.</p>
+      <p>The file is the one that Prometheus, Alertmanager and their exporters call <code>--web.config.file</code>. If you already have one, use it as it is.</p>
+
+      <h2 id="start">Set it up</h2>
+      <ol>
+        <li>Compute the hash of each password with <code>htpasswd</code>, from the package <code>apache2-utils</code> or <code>httpd-tools</code>. It asks for the password, then shows the user name, a colon and the hash:
+          <pre tabindex="0" aria-label="Hash a password"><code>htpasswd -nBC 10 alice</code></pre></li>
+        <li>Write <code>/etc/bealerted/web.yml</code>, with your certificate and the hashes:
+          <pre tabindex="0" aria-label="Web configuration"><code>tls_server_config:
+  cert_file: server.crt
+  key_file: server.key
+basic_auth_users:
+  alice: HASH_OF_ALICE
+  prometheus: HASH_OF_PROMETHEUS</code></pre></li>
+        <li>Check it:
+          <pre tabindex="0" aria-label="Check the web configuration"><code>bealerted check --web-config-file /etc/bealerted/web.yml</code></pre></li>
+        <li>Add it to the options of <code>bealerted run</code>, and accept connections from other machines:
+          <pre tabindex="0" aria-label="Use the web configuration"><code>--listen :8880 --web-config-file /etc/bealerted/web.yml</code></pre></li>
+      </ol>
+      <p>Relative paths start from the directory of the file. With the Debian and RPM packages, the group <code>bealerted</code> must be able to read the file, the certificate and its key.</p>
+      <p>Every user can do everything: there is no read-only access.</p>
+
+      <h2 id="clients">Connect the other programs</h2>
+      <p>Prometheus sends its alerts with a password:</p>
+      <pre tabindex="0" aria-label="Configuration of Prometheus"><code>alerting:
+  alertmanagers:
+    - scheme: https
+      basic_auth:
+        username: prometheus
+        password_file: /etc/prometheus/bealerted-password
+      static_configs:
+        - targets: ['alerts.example.com:8880']</code></pre>
+      <p>To read the <a href="api.html#metrics">metrics</a>, add the same <code>scheme</code> and <code>basic_auth</code> to its <code>scrape_configs</code>. vmalert has the options <code>-notifier.basicAuth.username</code> and <code>-notifier.basicAuth.passwordFile</code>.</p>
+      <p><code>amtool</code> takes them from a file, with <code>--http.config.file</code>:</p>
+      <pre tabindex="0" aria-label="Configuration of amtool"><code>basic_auth:
+  username: alice
+  password_file: /home/alice/.bealerted-password</code></pre>
+      <p>These addresses never need a password, for the probes of Docker, Kubernetes or a load balancer. They only answer <code>OK</code>: <code>/-/healthy</code>, <code>/-/ready</code> and <code>/health</code>. Prometheus and Alertmanager protect them too.</p>
+      <p>The instances of a <a href="high-availability.html#security">cluster</a> use their token instead of a password.</p>
+
+      <h2 id="changes">Change a password or a certificate</h2>
+      <p>bealerted follows the changes of these files by itself, for example when a certificate is renewed: no restart nor reload is needed.</p>
+      <ul>
+        <li>If a file is invalid, the error is logged and the previous settings remain. Prometheus and Alertmanager refuse every request until it is fixed.</li>
+        <li>To start or stop using HTTPS, passwords or client certificates, restart bealerted. So a file that is half written never opens the access.</li>
+      </ul>
+
+      <h2 id="settings">Settings</h2>
+      <h3 id="tls"><code>tls_server_config</code></h3>
+      <dl class="fields">
+        <dt><code>cert_file</code>, <code>key_file</code> <span>required</span></dt>
+        <dd>Certificate, with those of the intermediate authorities, and its key. <code>cert</code> and <code>key</code> have their content instead.</dd>
+        <dt><code>client_auth_type</code> <span>default: NoClientCert</span></dt>
+        <dd><code>RequireAndVerifyClientCert</code> only accepts the clients that have a certificate of your authority. The other values of Go are accepted, but do not protect the access.</dd>
+        <dt><code>client_ca_file</code></dt>
+        <dd>The authority of these certificates. <code>client_ca</code> has its content instead.</dd>
+        <dt><code>client_allowed_sans</code></dt>
+        <dd>List of names. The certificate of the client must have one of them.</dd>
+        <dt><code>min_version</code> <span>default: TLS12</span>, <code>max_version</code> <span>default: TLS13</span></dt>
+        <dd><code>TLS10</code>, <code>TLS11</code>, <code>TLS12</code> or <code>TLS13</code>.</dd>
+        <dt><code>cipher_suites</code>, <code>curve_preferences</code></dt>
+        <dd>Lists of names, as in Go. The defaults are safe.</dd>
+      </dl>
+      <h3 id="users"><code>basic_auth_users</code></h3>
+      <p>Names of the users, each with the bcrypt hash of a password.</p>
+      <h3 id="http"><code>http_server_config</code></h3>
+      <dl class="fields">
+        <dt><code>http2</code> <span>default: true</span></dt>
+        <dd>Accept HTTP/2, which needs HTTPS.</dd>
+        <dt><code>headers</code></dt>
+        <dd>Headers added to the answers: <code>Strict-Transport-Security</code>, <code>X-Frame-Options</code>, <code>X-Content-Type-Options</code>, <code>X-XSS-Protection</code> or <code>Content-Security-Policy</code>. ba-ui keeps its own policy, which is strict.</dd>
+      </dl>
+      <h3 id="rate"><code>rate_limit</code></h3>
+      <dl class="fields">
+        <dt><code>interval</code></dt>
+        <dd>Time between two requests. There is no limit by default. It counts the requests of everybody together, those of ba-ui and Prometheus included.</dd>
+        <dt><code>burst</code></dt>
+        <dd>How many requests may come at once. At least 1.</dd>
+      </dl>
+
+      <h2 id="proxy">With a reverse proxy</h2>
+      <p>A reverse proxy can do all this instead, for example to use the accounts of your organization. Keep <code>--listen localhost:8880</code> if it is on the same machine, so that nobody goes around it. It may <a href="web-interface.html#access">add a path</a>.</p>
+      <p class="next">Next: <a href="command-line.html">Command line</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

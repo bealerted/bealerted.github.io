@@ -44,6 +44,7 @@
       <p>Reference</p>
       <ul>
         <li><a href="web-interface.html">Web interface</a></li>
+        <li><a href="security.html">Passwords and HTTPS</a></li>
         <li><a href="command-line.html">Command line</a></li>
         <li><a href="api.html" aria-current="page">HTTP API and metrics</a></li>
       </ul>
@@ -53,7 +54,7 @@
       <h1>HTTP API and metrics</h1>
       <p><code>bealerted run</code> listens on <code>localhost:8880</code>, unless <a href="command-line.html#run"><code>--listen</code></a> gives another address.</p>
       <p>The <a href="web-interface.html">web interface</a> is at the same address, in <code>/ba-ui/</code>, where <code>/</code> leads.</p>
-      <p>There is no authentication or TLS: anyone who can reach this address can read the rules and alerts, send alerts and create silences if there is an Alertmanager configuration, and reload the configuration. To open it to other machines, put a reverse proxy in front of it. The configuration itself is never shown.</p>
+      <p>Without <a href="security.html">passwords</a>, anyone who can reach this address can read the rules and alerts, send alerts and create silences if there is an Alertmanager configuration, and reload the configuration. Set them before you open it to other machines. The configuration itself is never shown.</p>
 
       <h2 id="rules">Rules and alerts</h2>
       <p>The answers have the format of the <a href="https://prometheus.io/docs/prometheus/latest/querying/api/#rules">Prometheus API</a>, so that tools written for it can read them.</p>
