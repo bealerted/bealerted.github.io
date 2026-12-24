@@ -77,6 +77,10 @@ level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value
       <p>An unavailable server does not mean that the problem is solved. If a query fails, alerts stay as they are and the error is logged. bealerted keeps sending the firing ones, so that Alertmanager does not resolve them. If the server says that its answer is partial, new alerts can start, but the missing ones are not resolved.</p>
       <p>When a rule gives more alerts than the <code>limit</code> of its group, alerts also stay as they are. Prometheus and vmalert drop all of them instead.</p>
 
+      <h3 id="health">Health of the data sources</h3>
+      <p>Every 30 seconds, bealerted sends a very small query to each data source, even if no rule uses it: the number 1, or a count of the last second of logs. If it fails, the data source is down. A rule that fails because of its expression does not change this.</p>
+      <p>The <a href="web-interface.html#pages">web interface</a> shows the result, and the metric <a href="api.html#metrics"><code>bealerted_datasource_up</code></a> lets you be alerted. The start and the end of a failure are also logged. This query uses the authentication of the data source, and the <code>headers</code> and <code>params</code> of its first group.</p>
+
       <h2 id="recording">Recording rules</h2>
       <p>The result of a recording rule is sent to the servers of <a href="configuration.html#remote-write"><code>remote_write</code></a>, with the time of the query. A series that disappears is marked as ended, unless the answer is partial. If a query fails, nothing is written.</p>
       <p>The rules of a group are evaluated in their order, but a rule cannot read at once what the previous one has just written: it gets the value of an earlier evaluation.</p>

@@ -51,7 +51,7 @@
 
     <main id="main">
       <h1>Web interface</h1>
-      <p>ba-ui is the web interface of bealerted. It shows the alerts and the rules, and manages the silences. People who use vmui, the interface of VictoriaMetrics, will recognize its look.</p>
+      <p>ba-ui is the web interface of bealerted. It shows the alerts, the rules and the health of your data sources, and manages the silences. People who use vmui, the interface of VictoriaMetrics, will recognize its look.</p>
       <p>There is nothing to install: while <code>bealerted run</code> works, open <a href="http://localhost:8880/">localhost:8880</a>.</p>
       <img src="ba-ui.png" width="1200" height="700" alt="The alerts of ba-ui: a group with two firing alerts and a silenced one, opened to show its labels and the silence.">
 
@@ -63,6 +63,8 @@
         <dd>Groups and rules, with their state, query, last evaluation, last error and alerts.</dd>
         <dt>Silences</dt>
         <dd>Create, change, end or create again a silence. Only with <code>--alertmanager-config</code>.</dd>
+        <dt>Data sources</dt>
+        <dd>Whether each server is up, like the targets of Prometheus, with the last check, the error, and the queries of the rules that failed. <a href="evaluation.html#health">How it is checked</a>.</dd>
         <dt>Notifiers</dt>
         <dd>What was sent and what failed, for each channel of each receiver, and for each Alertmanager.</dd>
         <dt>Status</dt>
