@@ -39,6 +39,7 @@
       <ul>
         <li><a href="alertmanager.html">Alertmanager configuration</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
       <ul>
@@ -54,7 +55,6 @@
       <h2 id="limits">Before you start</h2>
       <p>Keep your current tools if you need one of these, which bealerted does not have yet:</p>
       <ul>
-        <li>Several instances that work together, like a cluster of Alertmanager.</li>
         <li>A web interface. Use <code>amtool</code> to manage the silences. The links to Alertmanager in the notifications lead to bealerted, where there is no page to see.</li>
         <li>Authentication or TLS on the API, without a reverse proxy.</li>
         <li>A channel that is not <a href="channels.html">in the list</a>, such as PagerDuty or Opsgenie.</li>
@@ -84,7 +84,9 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>--web.listen-address</code></td><td><code>--listen</code>. The default is <code>localhost:8880</code>, not <code>:9093</code></td></tr>
             <tr><td><code>--web.external-url</code></td><td><code>--external-url</code></td></tr>
             <tr><td><code>--data.retention</code></td><td>None: expired silences are kept for 5 days, the default of Alertmanager</td></tr>
-            <tr><td><code>--web.config.file</code>, <code>--cluster.*</code></td><td>Not available</td></tr>
+            <tr><td><code>--cluster.peer</code></td><td><a href="high-availability.html"><code>--cluster-peer</code></a>, with the address of the API: there is no other port</td></tr>
+            <tr><td><code>--cluster.peer-timeout</code></td><td><code>--cluster-peer-timeout</code></td></tr>
+            <tr><td><code>--web.config.file</code></td><td>Not available</td></tr>
           </tbody>
         </table>
       </div>

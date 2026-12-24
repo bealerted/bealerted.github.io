@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>High availability - bealerted documentation</title>
+  <meta name="description" content="Run several bealerted that share their silences and notify only once.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <p>Start</p>
+      <ul>
+        <li><a href="./">Get started</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="migration.html">Migration</a></li>
+      </ul>
+      <p>Rules</p>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="rules.html">Rule files</a></li>
+        <li><a href="templates.html">Templates</a></li>
+        <li><a href="evaluation.html">Evaluation</a></li>
+      </ul>
+      <p>Notifications</p>
+      <ul>
+        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="high-availability.html" aria-current="page">High availability</a></li>
+      </ul>
+      <p>Reference</p>
+      <ul>
+        <li><a href="command-line.html">Command line</a></li>
+        <li><a href="api.html">HTTP API and metrics</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>High availability</h1>
+      <p>Several bealerted can work together: if one stops, the others still notify people. They share the silences and what was notified, so that you normally receive each notification once. It works like a cluster of Alertmanager, but over HTTP, on the port of the <a href="api.html">API</a>.</p>
+      <h2 id="start">Start a cluster</h2>
+      <p>Give the address of every instance with <code>--cluster-peer</code>. An instance recognizes its own address, so all of them can have the same options:</p>
+      <pre tabindex="0" aria-label="Options of each instance"><code>bealerted run --alertmanager-config alertmanager.yml --listen :8880 \
+  --cluster-peer http://alerts-1.example.com:8880 \
+  --cluster-peer http://alerts-2.example.com:8880 \
+  --cluster-token-file /etc/bealerted/cluster-token</code></pre>
+      <p>Three things are needed for the instances to agree:</p>
+      <ul>
+        <li>The same configuration and rule files, at the same paths, with the same <code>external_labels</code>. Otherwise their groups of alerts differ, and people are notified twice.</li>
+        <li>The same alerts. Prometheus and vmalert must send them to every instance, not to a load balancer.</li>
+        <li>Clocks that agree, for example with NTP. A difference of more than 5 seconds is logged.</li>
+      </ul>
+      <pre tabindex="0" aria-label="Prometheus with two instances"><code>alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alerts-1.example.com:8880', 'alerts-2.example.com:8880']</code></pre>
+      <p>Two instances are enough to survive the loss of one. Put them on different machines.</p>
+      <h2 id="check">Check that it works</h2>
+      <ul>
+        <li><code>bealerted_cluster_peer_up</code> is <code>1</code> in the <a href="api.html#metrics">metrics</a> for each other instance that answers. Make an alert of it.</li>
+        <li><code>curl http://alerts-1.example.com:8880/api/v2/status</code> lists the instances that run.</li>
+        <li>The logs tell when an instance does not answer, refuses the token, or does not have this one in its own list.</li>
+      </ul>
+      <h2 id="how">How it works</h2>
+      <ul>
+        <li>Each instance receives all the alerts and evaluates all the rules.</li>
+        <li>When a notification is due, the first instance sends it at once. The second one waits 15 seconds, the third one 30 seconds, and so on. They send it only if the ones before them did not.</li>
+        <li>So if an instance has no network, or a channel refuses it, the next one tries 15 seconds later. An instance that stops is ignored after 15 seconds.</li>
+        <li>You can create, change or end a silence on any instance. The others apply it at once.</li>
+        <li>An instance that starts reads the state of the others before it notifies. It waits 15 seconds at most for those that do not answer.</li>
+      </ul>
+      <p><code>--cluster-peer-timeout</code> changes these 15 seconds. All the instances need the same value.</p>
+      <p>If the instances cannot talk to each other, each one notifies: a message twice is better than none. This can also happen when an instance stops or starts, or when a channel takes more than 15 seconds to accept a message.</p>
+      <h2 id="security">Security</h2>
+      <ul>
+        <li>An instance only reads the others: nobody can send it silences or notifications as if they came from the cluster.</li>
+        <li>With <code>--cluster-token-file</code>, an instance only gives its state to those that have the same token. Create it with <code>openssl rand -hex 32</code>. It is read when bealerted starts.</li>
+        <li>Without a token, anyone who can reach the API can read this state: the silences, and the names of the groups and receivers. As for the <a href="installation.html#exposure">rest of the API</a>, limit who can connect.</li>
+        <li>The token is sent in clear over <code>http</code>. On a network that you do not trust, put a reverse proxy with TLS in front of each instance and use <code>https</code> addresses.</li>
+      </ul>
+      <h2 id="rules">Only for the rules</h2>
+      <p>If you keep your Alertmanager, no cluster is needed: run two bealerted with the same files, and list all your Alertmanagers in both. Alertmanager ignores the alerts that it already has.</p>
+      <p>In both cases, the instances write the same series with <a href="configuration.html#remote-write"><code>remote_write</code></a>. With VictoriaMetrics, turn on its <a href="https://docs.victoriametrics.com/victoriametrics/#deduplication">deduplication</a>.</p>
+      <h2 id="limits">Limits</h2>
+      <ul>
+        <li><code>--cluster-peer</code> cannot be used with <code>--log-notifications</code>: the other instances would believe that the notifications are sent.</li>
+        <li>An Alertmanager cannot be in the cluster. To replace a cluster of Alertmanager, follow the <a href="migration.html#alertmanager">migration guide</a> with one bealerted, then start the others.</li>
+        <li>The list of instances is fixed. To add one, change the options of all of them and restart them one after the other.</li>
+      </ul>
+      <p class="next">Next: <a href="command-line.html">Command line</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

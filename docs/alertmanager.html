@@ -39,6 +39,7 @@
       <ul>
         <li><a href="alertmanager.html" aria-current="page">Alertmanager configuration</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
       <ul>
@@ -49,7 +50,7 @@
 
     <main id="main">
       <h1>Alertmanager configuration</h1>
-      <p class="status"><strong>bealerted is young.</strong> It applies your whole configuration and <a href="#restart">keeps its state after a restart</a>, but it has no release yet and cannot run as a cluster. <a href="#try">Try it next to your Alertmanager</a> first.</p>
+      <p class="status"><strong>bealerted is young.</strong> It applies your whole configuration and <a href="#restart">keeps its state after a restart</a>, but it has no release yet. <a href="#try">Try it next to your Alertmanager</a> first.</p>
       <p>With the configuration file of an Alertmanager, bealerted does its work: it receives the alerts, groups them, mutes those of your silences, and notifies people. If you do not have such a file, <a href="#new">write one</a>. Otherwise, check yours:</p>
       <pre tabindex="0" aria-label="Check command and its output"><code>$ bealerted check --alertmanager-config alertmanager.yml
 alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></pre>
@@ -135,6 +136,9 @@ receivers:
         <li>Two bealerted cannot use the same directory. It only contains JSON files, that only their owner can read.</li>
         <li>The silences of an existing Alertmanager are not read from its directory. Copy them with <code>amtool silence query -o json</code> and <code>amtool silence import --force</code>.</li>
       </ul>
+
+      <h2 id="cluster">Several instances</h2>
+      <p>Like Alertmanager, bealerted can run <a href="high-availability.html">as a cluster</a>, so that an instance that stops is replaced by another one.</p>
 
       <h2 id="unsupported">What is not supported</h2>
       <p>These give an error, as your notifications would be lost otherwise:</p>

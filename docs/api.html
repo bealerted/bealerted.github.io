@@ -39,6 +39,7 @@
       <ul>
         <li><a href="alertmanager.html">Alertmanager configuration</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
       <ul>
@@ -93,7 +94,7 @@
             <tr><td><code>GET /api/v2/silence/&lt;id&gt;</code></td><td>One silence</td></tr>
             <tr><td><code>DELETE /api/v2/silence/&lt;id&gt;</code></td><td>End a silence now</td></tr>
             <tr><td><code>GET /api/v2/receivers</code></td><td>Receivers of the configuration</td></tr>
-            <tr><td><code>GET /api/v2/status</code></td><td>Version and start time. The configuration is not shown, as it may hold secrets</td></tr>
+            <tr><td><code>GET /api/v2/status</code></td><td>Version, start time and instances of the <a href="high-availability.html">cluster</a>. The configuration is not shown, as it may hold secrets</td></tr>
           </tbody>
         </table>
       </div>
@@ -139,6 +140,8 @@
             <tr><td><code>bealerted_silences</code></td><td>Silences, by <code>state</code>: <code>active</code>, <code>pending</code> or <code>expired</code></td></tr>
             <tr><td><code>bealerted_storage_last_save_successful</code></td><td>1 if the <a href="alertmanager.html#restart">state</a> is saved, by <code>file</code>: <code>silences</code> or <code>alerts</code></td></tr>
             <tr><td><code>bealerted_storage_last_save_success_timestamp_seconds</code></td><td>Time of the last save, with the same label</td></tr>
+            <tr><td><code>bealerted_cluster_peer_up</code></td><td>1 if the other instance of the <a href="high-availability.html">cluster</a> answers, by <code>peer</code></td></tr>
+            <tr><td><code>bealerted_cluster_position</code></td><td>Rank of this instance to notify, from 0. Only in a cluster</td></tr>
             <tr><td><code>bealerted_receiver_notifications_total</code></td><td>Notifications sent, by <code>receiver</code> and <code>channel</code>, such as <code>slack[0]</code></td></tr>
             <tr><td><code>bealerted_receiver_notifications_failed_total</code></td><td>Notifications that failed after all the attempts, with the same labels</td></tr>
             <tr><td><code>bealerted_receiver_failed_requests_total</code></td><td>Attempts that failed, with the same labels</td></tr>
