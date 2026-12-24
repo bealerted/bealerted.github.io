@@ -52,7 +52,7 @@
     <main id="main">
       <h1>Evaluation</h1>
       <p><code>bealerted run</code> evaluates the alerting rules and logs the changes of their alerts:</p>
-      <pre tabindex="0" aria-label="Run command and its logs, shortened"><code>$ ./bin/bealerted run --config bealerted.yml rules.yml
+      <pre tabindex="0" aria-label="Run command and its logs, shortened"><code>$ bealerted run --config bealerted.yml rules.yml
 level=INFO msg=started groups=1
 level=INFO msg="alert pending" group=api rule=HighLatency labels="map[...]" value=0.8
 level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value=0.9</code></pre>

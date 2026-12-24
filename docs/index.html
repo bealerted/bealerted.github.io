@@ -51,17 +51,15 @@
 
     <main id="main">
       <h1>Get started</h1>
-      <p class="status"><strong>bealerted is young.</strong> It has no release yet. Do not rely on it alone for monitoring.</p>
+      <p class="status"><strong>bealerted is young.</strong> Do not rely on it alone for monitoring.</p>
 
       <p>This page goes from a rule to a notification on your phone. If you already use vmalert or Alertmanager, follow the <a href="migration.html">migration guide</a> instead: bealerted reads their files.</p>
 
-      <h2 id="build">Build bealerted</h2>
-      <p>Until the first release, build it from source. This requires Go 1.26.12 or later, <code>make</code> and <code>git</code>.</p>
-      <pre tabindex="0" aria-label="Build commands"><code>git clone https://github.com/bealerted/bealerted.git
-cd bealerted
-make build
-./bin/bealerted version</code></pre>
-      <p><a href="installation.html">Installation</a> describes the packages and the Docker image.</p>
+      <h2 id="install">Download bealerted</h2>
+      <p>Download the archive of your system from the <a href="https://github.com/bealerted/bealerted/releases/latest">latest release</a> to an empty directory, then extract it there. For example, on Linux:</p>
+      <pre tabindex="0" aria-label="Extract the archive"><code>tar -xzf bealerted_*_linux_amd64.tar.gz
+./bealerted --version</code></pre>
+      <p><a href="installation.html">Installation</a> describes the packages, the Docker image and how to build it yourself.</p>
 
       <h2 id="configure">Describe your servers</h2>
       <p>Create <code>bealerted.yml</code> with the server that holds your metrics or logs:</p>
@@ -86,14 +84,14 @@ make build
           summary: '{{ $labels.host }} answers in {{ $value | humanizeDuration }}'</code></pre>
 
       <h2 id="check">Check both files</h2>
-      <pre tabindex="0" aria-label="Check command and its output"><code>$ ./bin/bealerted check --config bealerted.yml rules.yml
+      <pre tabindex="0" aria-label="Check command and its output"><code>$ ./bealerted check --config bealerted.yml rules.yml
 bealerted.yml: valid, data sources: 1, Alertmanagers: 0
 rules.yml: valid, groups: 1, rules: 1</code></pre>
       <p>If something is wrong, each problem is listed with its line and column:</p>
       <pre tabindex="0" aria-label="Example of an error"><code>rules.yml:6:15: group "api": rule "HighLatency": invalid expr: ...</code></pre>
 
       <h2 id="run">Evaluate the rule</h2>
-      <pre tabindex="0" aria-label="Run command"><code>./bin/bealerted run --config bealerted.yml rules.yml</code></pre>
+      <pre tabindex="0" aria-label="Run command"><code>./bealerted run --config bealerted.yml rules.yml</code></pre>
       <p>bealerted evaluates the rule every minute and logs when the alert becomes pending, firing or resolved. Press Ctrl+C to stop it.</p>
       <p>While it runs, open <a href="http://localhost:8880/">localhost:8880</a> to see the rule and its alerts in the <a href="web-interface.html">web interface</a>. After a change of the files, <a href="command-line.html#reload">reload</a> them.</p>
 
@@ -106,7 +104,7 @@ receivers:
     ntfy_configs:
       - topic: my-secret-topic</code></pre>
       <p>Start bealerted with this file too:</p>
-      <pre tabindex="0" aria-label="Run command with notifications"><code>./bin/bealerted run --config bealerted.yml \
+      <pre tabindex="0" aria-label="Run command with notifications"><code>./bealerted run --config bealerted.yml \
   --alertmanager-config alertmanager.yml rules.yml</code></pre>
       <p>To see it work at once, <a href="channels.html#test">send a test alert</a>. You can use nine other <a href="channels.html">channels</a>, such as email, Slack or Microsoft Teams, and choose who receives what with <a href="alertmanager.html#new">routes</a>.</p>
 
