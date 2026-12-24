@@ -43,6 +43,7 @@
       </ul>
       <p>Reference</p>
       <ul>
+        <li><a href="web-interface.html">Web interface</a></li>
         <li><a href="command-line.html">Command line</a></li>
         <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
@@ -115,7 +116,7 @@ receivers:
       </ul>
 
       <h2 id="mute">Silences and inhibition</h2>
-      <p>A silence mutes the alerts that match it for some time, for example during a maintenance. Create it with <code>amtool</code> or any other client of the <a href="api.html#alertmanager">API of Alertmanager</a>:</p>
+      <p>A silence mutes the alerts that match it for some time, for example during a maintenance. Create it in the <a href="web-interface.html#silence">web interface</a>, or with <code>amtool</code> or any other client of the <a href="api.html#alertmanager">API of Alertmanager</a>:</p>
       <pre tabindex="0" aria-label="Create a silence"><code>amtool --alertmanager.url=http://localhost:8880 silence add team=db -d 2h -c "Maintenance"</code></pre>
       <p>Your <code>inhibit_rules</code> mute alerts while another one fires. Both work like in Alertmanager:</p>
       <ul>
