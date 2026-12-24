@@ -84,7 +84,7 @@ receivers:
       <ul>
         <li>The routes and their matchers, in the current and the old format.</li>
         <li>Inhibition rules, time intervals and template files.</li>
-        <li>All the <a href="channels.html">notification channels</a>, with all their settings, and three more: Google Chat, Gotify and ntfy.</li>
+        <li>All the <a href="channels.html">notification channels</a>, with all their settings, and twelve more, such as Matrix, SMS, Signal, Google Chat or ntfy.</li>
       </ul>
       <p>The <a href="https://prometheus.io/docs/alerting/latest/configuration/">documentation of Alertmanager</a> describes the routes, the matchers, the time intervals and the inhibition rules. The reference is version 0.35.</p>
 
@@ -163,7 +163,7 @@ receivers:
         <li>A password given both directly and in a file is always an error.</li>
         <li>The file must have a single YAML document. Alertmanager ignores the next ones.</li>
         <li><code>%{NAME}</code> is replaced with the <a href="configuration.html#secrets">environment variable</a> <code>NAME</code>, if it exists.</li>
-        <li>Google Chat, Gotify and ntfy do not exist in Alertmanager, which refuses a file that has them.</li>
+        <li>Twelve <a href="channels.html">channels</a> do not exist in Alertmanager, which refuses a file that has them.</li>
       </ul>
       <p class="next">Next: <a href="channels.html">Notification channels</a></p>
     </main>

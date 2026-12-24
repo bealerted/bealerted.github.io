@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notification channels - BeAlerted documentation</title>
-  <meta name="description" content="Settings of the twenty notification channels, such as email, Slack, Microsoft Teams, PagerDuty, Jira, Telegram, ntfy and webhook.">
+  <meta name="description" content="Settings of the 29 notification channels, such as email, SMS, Slack, Microsoft Teams, Matrix, PagerDuty, Jira, Telegram, ntfy and webhook.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
@@ -51,7 +51,7 @@
 
     <main id="main">
       <h1>Notification channels</h1>
-      <p>Twenty channels tell people, or programs, that something is wrong. They are in the receivers of the <a href="alertmanager.html">Alertmanager configuration</a>, given with <code>--alertmanager-config</code>. A receiver can have several channels, and several of the same type:</p>
+      <p>These 29 channels tell people, or programs, that something is wrong. They are in the receivers of the <a href="alertmanager.html">Alertmanager configuration</a>, given with <code>--alertmanager-config</code>. A receiver can have several channels, and several of the same type:</p>
       <pre tabindex="0" aria-label="Receiver with two channels"><code>route:
   receiver: ops
 receivers:
@@ -67,29 +67,38 @@ receivers:
           <thead><tr><th scope="col">Channel</th><th scope="col">Setting</th><th scope="col">Resolved alerts</th><th scope="col">Exists in Alertmanager</th></tr></thead>
           <tbody>
             <tr><td><a href="#sns">Amazon SNS</a></td><td><code>sns_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#apprise">Apprise</a></td><td><code>apprise_configs</code></td><td>Yes</td><td>No</td></tr>
+            <tr><td><a href="#dingtalk">DingTalk</a></td><td><code>dingtalk_configs</code></td><td>Yes</td><td>No</td></tr>
             <tr><td><a href="#discord">Discord</a></td><td><code>discord_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#email">Email</a></td><td><code>email_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
             <tr><td><a href="#googlechat">Google Chat</a></td><td><code>googlechat_configs</code></td><td>Yes</td><td>No</td></tr>
             <tr><td><a href="#gotify">Gotify</a></td><td><code>gotify_configs</code></td><td>Yes</td><td>No</td></tr>
             <tr><td><a href="#incidentio">incident.io</a></td><td><code>incidentio_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#jira">Jira</a></td><td><code>jira_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#feishu">Lark / Feishu</a></td><td><code>feishu_configs</code></td><td>Yes</td><td>No</td></tr>
+            <tr><td><a href="#line">LINE</a></td><td><code>line_configs</code></td><td>Yes</td><td>No</td></tr>
+            <tr><td><a href="#matrix">Matrix</a></td><td><code>matrix_configs</code></td><td>Yes</td><td>No</td></tr>
             <tr><td><a href="#mattermost">Mattermost</a></td><td><code>mattermost_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#msteams">Microsoft Teams</a></td><td><code>msteamsv2_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#nextcloudtalk">Nextcloud Talk</a></td><td><code>nextcloudtalk_configs</code></td><td>Yes</td><td>No</td></tr>
             <tr><td><a href="#ntfy">ntfy</a></td><td><code>ntfy_configs</code></td><td>Yes</td><td>No</td></tr>
             <tr><td><a href="#opsgenie">Opsgenie</a></td><td><code>opsgenie_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#pagerduty">PagerDuty</a></td><td><code>pagerduty_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#pushover">Pushover</a></td><td><code>pushover_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#rocketchat">Rocket.Chat</a></td><td><code>rocketchat_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
+            <tr><td><a href="#signal">Signal</a></td><td><code>signal_configs</code></td><td>Yes</td><td>No</td></tr>
             <tr><td><a href="#slack">Slack</a></td><td><code>slack_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
+            <tr><td><a href="#sms">SMS</a></td><td><code>sms_configs</code></td><td>Yes</td><td>No</td></tr>
             <tr><td><a href="#victorops">Splunk On-Call</a></td><td><code>victorops_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#telegram">Telegram</a></td><td><code>telegram_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#webex">Webex</a></td><td><code>webex_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#webhook">Webhook</a></td><td><code>webhook_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#wechat">WeChat</a></td><td><code>wechat_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
+            <tr><td><a href="#zulip">Zulip</a></td><td><code>zulip_configs</code></td><td>Yes</td><td>No</td></tr>
           </tbody>
         </table>
       </div>
-      <p>bealerted has all the channels of Alertmanager 0.35. Alertmanager refuses a file that uses one of the three it does not have. If you need another channel, <a href="https://github.com/bealerted/bealerted/issues">tell us</a>, or use a <a href="#webhook">webhook</a>.</p>
+      <p>bealerted has all the channels of Alertmanager 0.35. Alertmanager refuses a file that uses one of the twelve it does not have. If you need another channel, <a href="https://github.com/bealerted/bealerted/issues">tell us</a>, or use a <a href="#webhook">webhook</a> or <a href="#apprise">Apprise</a>.</p>
       <h2 id="common">Common settings</h2>
       <p>In the tables of this page, a star marks the settings that are <a href="#texts">templates</a>.</p>
       <h3 id="resolved">Resolved alerts</h3>
@@ -197,6 +206,61 @@ receivers:
           <dt><code>role_arn</code></dt>
           <dd>Role to take, for example in another account. With it, you can also set <code>external_id</code>, <code>session_name</code>, <code>tags</code> and <code>use_fips_sts_endpoint</code>.</dd>
         </dl>
+      <h2 id="apprise">Apprise</h2>
+      <p><a href="https://github.com/caronc/apprise-api">Apprise API</a> is a server that you install next to bealerted. It sends to more than a hundred services, useful for one that is not in this page. Save the addresses of your services in its web page, under a key.</p>
+      <pre tabindex="0" aria-label="Example for Apprise"><code>receivers:
+  - name: ops
+    apprise_configs:
+      - url: http://apprise.example.com:8000
+        key: ops
+        tag: alerts</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Apprise">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>url</code></td><td><code>apprise_url</code>, or required</td><td>Address of the server</td></tr>
+            <tr><td><code>key</code>*</td><td>this or <code>urls</code> is required</td><td>Key of a configuration saved in Apprise</td></tr>
+            <tr><td><code>tag</code>*</td><td></td><td>Only the services with this tag. A comma means or, a space means and. Without it, only the services without a tag</td></tr>
+            <tr><td><code>urls</code> or <code>urls_file</code></td><td></td><td>Addresses of the services, separated by commas, instead of <code>key</code></td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the notification</td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the notification</td></tr>
+            <tr><td><code>type</code>*</td><td><code>failure</code>, or <code>success</code> once resolved</td><td><code>info</code>, <code>success</code>, <code>warning</code> or <code>failure</code></td></tr>
+            <tr><td><code>format</code></td><td><code>text</code></td><td>Format of <code>message</code>: <code>text</code>, <code>markdown</code> or <code>html</code></td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The default that starts with <code>apprise_</code> is a setting of <code>global</code>.</li>
+        <li>If one of the services fails, the notification is a failure: all of them receive it again after <code>group_interval</code>.</li>
+        <li>If Apprise has a password, use <code>basic_auth</code> in the <a href="#http">HTTP settings</a>.</li>
+      </ul>
+      <h2 id="dingtalk">DingTalk</h2>
+      <p>In the settings of a DingTalk group, open the robots and add a custom one. It gives you an address. As a security setting, choose the signature, which gives you a secret, or a keyword that is in all your messages.</p>
+      <pre tabindex="0" aria-label="Example for DingTalk"><code>receivers:
+  - name: ops
+    dingtalk_configs:
+      - webhook_url_file: /etc/bealerted/dingtalk
+        secret_file: /etc/bealerted/dingtalk-secret</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of DingTalk">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>webhook_url</code> or <code>webhook_url_file</code></td><td>required</td><td>Address of the robot</td></tr>
+            <tr><td><code>secret</code> or <code>secret_file</code></td><td></td><td>Secret of the signature</td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the message</td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the message, in Markdown</td></tr>
+            <tr><td><code>mentions</code>*</td><td></td><td>Phone numbers to mention, separated by commas, or <code>all</code> for everyone</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The message is cut at 15,000 bytes.</li>
+        <li>A robot can send 20 messages per minute.</li>
+      </ul>
       <h2 id="discord">Discord</h2>
       <p>In Discord, open the settings of the channel, then Integrations, and create a webhook. Its address is the only thing to give.</p>
       <pre tabindex="0" aria-label="Example for Discord"><code>receivers:
@@ -369,6 +433,85 @@ receivers:
         <li>With the version 3 of the API, <code>description</code> must be in the <a href="https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/">JSON format of Atlassian</a>. The version 2 accepts plain text.</li>
         <li><code>summary</code> is cut at 255 characters, and <code>description</code> at 32,767.</li>
       </ul>
+      <h2 id="feishu">Lark / Feishu</h2>
+      <p>Lark is the international version of Feishu. In the settings of a group, add a <a href="https://open.larksuite.com/document/client-docs/bot-v3/add-custom-bot">custom bot</a>. It gives you an address and, if you activate the signature, a secret.</p>
+      <pre tabindex="0" aria-label="Example for Lark / Feishu"><code>receivers:
+  - name: ops
+    feishu_configs:
+      - webhook_url_file: /etc/bealerted/lark
+        secret_file: /etc/bealerted/lark-secret</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Lark / Feishu">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>webhook_url</code> or <code>webhook_url_file</code></td><td>required</td><td>Address of the bot</td></tr>
+            <tr><td><code>secret</code> or <code>secret_file</code></td><td></td><td>Secret of the signature</td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the message</td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the message, in Markdown</td></tr>
+            <tr><td><code>color</code>*</td><td><code>red</code>, or <code>green</code> once resolved</td><td>Color of the title</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The clock of the machine must be right, as a signature is valid for one hour.</li>
+        <li><code>title</code> is cut at 250 characters, and <code>message</code> at 15,000 bytes.</li>
+      </ul>
+      <h2 id="line">LINE</h2>
+      <p><a href="https://developers.line.biz/en/docs/messaging-api/getting-started/">Create an official account</a> with the Messaging API, issue a long-lived channel access token, and add the account as a friend or to a group. The <a href="https://developers.line.biz/en/docs/messaging-api/getting-user-ids/">identifiers</a> of the users and groups come from the webhook of LINE; yours is in the LINE Developers Console.</p>
+      <pre tabindex="0" aria-label="Example for LINE"><code>receivers:
+  - name: ops
+    line_configs:
+      - access_token_file: /etc/bealerted/line-token
+        to: U0123456789abcdef0123456789abcdef</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of LINE">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>access_token</code> or <code>access_token_file</code></td><td><code>line_access_token</code>, <code>line_access_token_file</code>, or required</td><td>Channel access token</td></tr>
+            <tr><td><code>to</code>*</td><td>required</td><td>Identifiers of users, groups or rooms, separated by commas</td></tr>
+            <tr><td><code>message</code>*</td><td>Status, labels and list of the alerts</td><td>Text of the message</td></tr>
+            <tr><td><code>silent</code></td><td><code>false</code></td><td>Send without a notification on the phones</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>line_</code> are settings of <code>global</code>.</li>
+        <li><code>message</code> is cut at 5,000 characters. Some emojis count for two.</li>
+        <li>The number of messages per month depends on your plan. Once they are used, bealerted does not insist.</li>
+      </ul>
+      <h2 id="matrix">Matrix</h2>
+      <p>Create an account for bealerted on your Matrix server, invite it to the room, and accept the invitation with an application such as Element. The access token is in the settings of Element, under Help &amp; About.</p>
+      <pre tabindex="0" aria-label="Example for Matrix"><code>receivers:
+  - name: ops
+    matrix_configs:
+      - url: https://matrix.example.com
+        access_token_file: /etc/bealerted/matrix-token
+        room: '#alerts:example.com'</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Matrix">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>url</code></td><td><code>matrix_url</code>, or required</td><td>Address of the server</td></tr>
+            <tr><td><code>access_token</code> or <code>access_token_file</code></td><td><code>matrix_access_token</code>, <code>matrix_access_token_file</code>, or required</td><td>Token of the account</td></tr>
+            <tr><td><code>room</code>*</td><td>required</td><td>Address of the room, such as <code>#alerts:example.com</code>, or its identifier, which starts with <code>!</code></td></tr>
+            <tr><td><code>text</code>*</td><td>Status, labels and list of the alerts</td><td>Message in plain text</td></tr>
+            <tr><td><code>html</code>*</td><td>Same content, unless you set <code>text</code></td><td>Message in HTML. The applications show it instead of <code>text</code></td></tr>
+            <tr><td><code>message_type</code></td><td><code>text</code></td><td><code>notice</code> for a message that most applications show without a notification</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>matrix_</code> are settings of <code>global</code>. The secrets of <code>global</code> are only used with the server of <code>global</code>.</li>
+        <li>The messages are not encrypted, even in an encrypted room: prefer a room without encryption.</li>
+        <li><code>text</code> is cut at 16,000 bytes. If the HTML has more than 32,000 bytes, only the text is sent.</li>
+        <li>Another attempt never shows the same message twice.</li>
+      </ul>
       <h2 id="mattermost">Mattermost</h2>
       <p>In Mattermost, open Integrations and <a href="https://docs.mattermost.com/developers/integrate/webhooks/incoming">create an incoming webhook</a>. Its address is the only thing to give.</p>
       <pre tabindex="0" aria-label="Example for Mattermost"><code>receivers:
@@ -428,6 +571,36 @@ receivers:
       <ul>
         <li><code>text</code> is cut at 20,000 bytes, as Teams refuses longer messages.</li>
         <li><code>msteams_configs</code> is for the connectors of Office 365, which Microsoft <a href="https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/">stopped in May 2026</a>. It has the same settings, and <code>summary</code>*, a short text for the notification. If your file still uses it, create a workflow and change to <code>msteamsv2_configs</code>.</li>
+      </ul>
+      <h2 id="nextcloudtalk">Nextcloud Talk</h2>
+      <p>The simplest is a user for bealerted, added to the conversation, with an app password from its security settings. The last part of the address of the conversation is its identifier.</p>
+      <pre tabindex="0" aria-label="Example for Nextcloud Talk"><code>receivers:
+  - name: ops
+    nextcloudtalk_configs:
+      - url: https://cloud.example.com
+        username: bealerted
+        password_file: /etc/bealerted/nextcloud-password
+        conversation: a1b2c3d4</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Nextcloud Talk">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>url</code></td><td><code>nextcloud_url</code>, or required</td><td>Address of the server</td></tr>
+            <tr><td><code>conversation</code>*</td><td>required</td><td>Identifier of the conversation</td></tr>
+            <tr><td><code>username</code></td><td><code>nextcloud_username</code>, or required without a bot</td><td>Name of the user</td></tr>
+            <tr><td><code>password</code> or <code>password_file</code></td><td><code>nextcloud_password</code>, <code>nextcloud_password_file</code>, or required without a bot</td><td>App password of the user</td></tr>
+            <tr><td><code>bot_secret</code> or <code>bot_secret_file</code></td><td></td><td>Secret of a bot, instead of a user</td></tr>
+            <tr><td><code>message</code>*</td><td>Status, labels and list of the alerts</td><td>Text of the message, in Markdown</td></tr>
+            <tr><td><code>silent</code></td><td><code>false</code></td><td>Send without a notification</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>nextcloud_</code> are settings of <code>global</code>. The secrets of <code>global</code> are only used with the server and the user of <code>global</code>.</li>
+        <li><code>message</code> is cut at 32,000 characters.</li>
+        <li>To use a bot, an administrator installs it with <code>occ talk:bot:install --feature=response</code>, a secret of 40 characters at least, and any address. A moderator then activates it in the conversation.</li>
       </ul>
       <h2 id="ntfy">ntfy</h2>
       <p>Install the <a href="https://docs.ntfy.sh/">ntfy</a> application and subscribe to a topic. The public server <code>ntfy.sh</code> needs no account, but anyone who knows the name of a topic can read it: choose a name that is hard to guess, or use your own server.</p>
@@ -604,6 +777,29 @@ receivers:
         <li>By default, a message only has a title: use <code>text</code> to describe the alerts, as in the example.</li>
         <li><code>title</code> is cut at 1,024 characters.</li>
       </ul>
+      <h2 id="signal">Signal</h2>
+      <p>Signal has no official API. Install <a href="https://github.com/bbernhard/signal-cli-rest-api">signal-cli-rest-api</a> next to bealerted, and register a phone number or link it to an account. Anyone who can reach this server can send messages: keep it on a private network.</p>
+      <pre tabindex="0" aria-label="Example for Signal"><code>receivers:
+  - name: ops
+    signal_configs:
+      - url: http://signal.example.com:8080
+        number: '+33612345678'
+        to: '+33687654321'</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Signal">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>url</code></td><td><code>signal_url</code>, or required</td><td>Address of the server</td></tr>
+            <tr><td><code>number</code></td><td><code>signal_number</code>, or required</td><td>Phone number of the sender</td></tr>
+            <tr><td><code>to</code>*</td><td>required</td><td>Phone numbers and groups, such as <code>group.ckRz…</code>, separated by commas</td></tr>
+            <tr><td><code>message</code>*</td><td>Status, labels and list of the alerts</td><td>Text of the message</td></tr>
+            <tr><td><code>styled</code></td><td><code>false</code></td><td><code>true</code> if <code>message</code> uses <code>**bold**</code>, <code>*italic*</code> or <code>`monospace`</code></td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The defaults that start with <code>signal_</code> are settings of <code>global</code>.</p>
       <h2 id="slack">Slack</h2>
       <p>Create a <a href="https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/">Slack app</a>, activate its incoming webhooks and add one to your channel.</p>
       <pre tabindex="0" aria-label="Example for Slack"><code>receivers:
@@ -660,6 +856,75 @@ receivers:
       - channel: '#alerts'
         update_message: true
         send_resolved: true</code></pre>
+      <h2 id="sms">SMS</h2>
+      <p>An SMS works without the Internet on the phone. Each message has a cost, except with Free Mobile: choose this channel for the important alerts with <a href="alertmanager.html#new">routes</a>, and set <code>send_resolved: false</code> if you only want the start of the alerts.</p>
+      <pre tabindex="0" aria-label="Example for SMS"><code>receivers:
+  - name: ops
+    sms_configs:
+      - to: '+33612345678, +33687654321'
+        ovh:
+          service_name: sms-ab12345-1
+          application_key: 0123456789abcdef
+          application_secret_file: /etc/bealerted/ovh-secret
+          consumer_key_file: /etc/bealerted/ovh-consumer</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of SMS">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>ovh</code>, <code>twilio</code> or <code>freemobile</code></td><td>one is required</td><td>Settings of the provider, see below</td></tr>
+            <tr><td><code>to</code>*</td><td>required, except with Free Mobile</td><td>Phone numbers with their country, separated by commas</td></tr>
+            <tr><td><code>message</code>*</td><td>Status, labels, and summary of each alert</td><td>Text of the message</td></tr>
+            <tr><td><code>max_length</code></td><td><code>459</code></td><td>Cut the message after this number of characters, 1,600 at most. By default, three SMS</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>An SMS has 160 characters, or 153 in a longer message. With other characters than those of SMS, such as emojis or some accents, it only has 70, or 67.</li>
+        <li>If a phone number is refused, the others receive the message and the error is logged.</li>
+      </ul>
+      <h3 id="sms-ovh">OVHcloud</h3>
+      <p>Create keys on <a href="https://eu.api.ovh.com/createToken/">the page of the API</a>, with the right <code>POST</code> on <code>/sms/*/jobs</code> and an unlimited validity. The clock of the machine must be right.</p>
+        <dl class="fields">
+          <dt><code>service_name</code> <span>required</span></dt>
+          <dd>Name of the SMS account, such as <code>sms-ab12345-1</code>.</dd>
+          <dt><code>application_key</code>, <code>application_secret</code> or <code>application_secret_file</code>, <code>consumer_key</code> or <code>consumer_key_file</code> <span>required</span></dt>
+          <dd>The three keys.</dd>
+          <dt><code>sender</code> <span>default: a short number</span></dt>
+          <dd>Name of the sender. OVHcloud must have validated it.</dd>
+          <dt><code>endpoint</code> <span>default: ovh-eu</span></dt>
+          <dd><code>ovh-ca</code> for an account in Canada.</dd>
+        </dl>
+      <h3 id="sms-twilio">Twilio</h3>
+      <pre tabindex="0" aria-label="SMS with Twilio"><code>receivers:
+  - name: ops
+    sms_configs:
+      - to: '+33612345678'
+        twilio:
+          account_sid: YOUR_ACCOUNT_SID
+          auth_token_file: /etc/bealerted/twilio-token
+          from: '+15005550006'</code></pre>
+        <dl class="fields">
+          <dt><code>account_sid</code>, <code>auth_token</code> or <code>auth_token_file</code> <span>required</span></dt>
+          <dd>Both are on the home page of the Twilio console.</dd>
+          <dt><code>from</code> or <code>messaging_service_sid</code> <span>one is required</span></dt>
+          <dd>Number or name of the sender, or identifier of a messaging service.</dd>
+        </dl>
+      <h3 id="sms-freemobile">Free Mobile</h3>
+      <p>This French operator sends free SMS to its subscribers, only to their own line. Activate the option for notifications by SMS in your account: it shows the key.</p>
+      <pre tabindex="0" aria-label="SMS with Free Mobile"><code>receivers:
+  - name: ops
+    sms_configs:
+      - freemobile:
+          user: '12345678'
+          password_file: /etc/bealerted/free-mobile-key</code></pre>
+        <dl class="fields">
+          <dt><code>user</code> <span>required</span></dt>
+          <dd>Your user name on the site of Free Mobile.</dd>
+          <dt><code>password</code> or <code>password_file</code> <span>required</span></dt>
+          <dd>The key of the option, not your password.</dd>
+        </dl>
       <h2 id="victorops">Splunk On-Call</h2>
       <p>Splunk On-Call is the new name of VictorOps. In its settings, open Integrations, then the REST endpoint. The address that it shows ends with your key and a routing key.</p>
       <pre tabindex="0" aria-label="Example for Splunk On-Call"><code>receivers:
@@ -825,6 +1090,35 @@ receivers:
         </table>
       </div>
       <p>The defaults that start with <code>wechat_</code> are settings of <code>global</code>.</p>
+      <h2 id="zulip">Zulip</h2>
+      <p>In your personal settings, open Bots and <a href="https://zulip.com/help/add-a-bot-or-integration">add a bot</a> of the type Incoming webhook. It has an email address and an API key. For a private channel, subscribe the bot to it.</p>
+      <pre tabindex="0" aria-label="Example for Zulip"><code>receivers:
+  - name: ops
+    zulip_configs:
+      - url: https://example.zulipchat.com
+        bot_email: alerts-bot@example.zulipchat.com
+        api_key_file: /etc/bealerted/zulip-key
+        channel: alerts</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Zulip">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>url</code></td><td><code>zulip_url</code>, or required</td><td>Address of the server</td></tr>
+            <tr><td><code>bot_email</code></td><td><code>zulip_bot_email</code>, or required</td><td>Email address of the bot</td></tr>
+            <tr><td><code>api_key</code> or <code>api_key_file</code></td><td><code>zulip_api_key</code>, <code>zulip_api_key_file</code>, or required</td><td>API key of the bot</td></tr>
+            <tr><td><code>channel</code>*</td><td>this or <code>to</code> is required</td><td>Channel that receives the messages</td></tr>
+            <tr><td><code>topic</code>*</td><td>Labels of the group</td><td>Topic in the channel. By default, each group of alerts has its own</td></tr>
+            <tr><td><code>to</code>*</td><td></td><td>Email addresses of users, separated by commas, for a direct message instead of a channel</td></tr>
+            <tr><td><code>message</code>*</td><td>Status, labels and list of the alerts</td><td>Text of the message, in the <a href="https://zulip.com/help/format-your-message-using-markdown">Markdown of Zulip</a></td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>zulip_</code> are settings of <code>global</code>. The secrets of <code>global</code> are only used with the server and the bot of <code>global</code>.</li>
+        <li><code>topic</code> is cut at 60 characters, and <code>message</code> at 10,000.</li>
+      </ul>
       <h2 id="sending">Sending and failures</h2>
       <ul>
         <li>If a server does not answer, is overloaded or has an internal error, bealerted tries again after 0.5 seconds, then waits longer, up to one minute. It respects the delay asked by the server.</li>
