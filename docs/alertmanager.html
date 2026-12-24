@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Alertmanager configuration - bealerted documentation</title>
-  <meta name="description" content="Check that bealerted supports your Alertmanager configuration file.">
+  <meta name="description" content="Replace Alertmanager with the same configuration file: supported settings, alerts received, notifications.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
@@ -36,8 +36,8 @@
 
     <main id="main">
       <h1>Alertmanager configuration</h1>
-      <p class="status"><strong>No notifications yet.</strong> bealerted can check this file, receive and group alerts, and log the notifications that are due, but does not send them itself. Keep your Alertmanager, and <a href="configuration.html#alertmanagers">send the alerts to it</a>.</p>
-      <p>bealerted will replace Alertmanager with the same configuration file. You can already check yours:</p>
+      <p class="status"><strong>Silences and inhibition are missing.</strong> bealerted sends your notifications, but it does not have silences yet, and ignores your inhibition rules with a warning. Until then, <a href="#try">try it next to your Alertmanager</a>.</p>
+      <p>bealerted can replace Alertmanager with the same configuration file. First, check yours:</p>
       <pre tabindex="0" aria-label="Check command and its output"><code>$ bealerted check --alertmanager-config alertmanager.yml
 alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></pre>
       <p>Every problem is listed with its position, without showing passwords or webhook addresses:</p>
@@ -46,7 +46,7 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
       <h2 id="supported">What is supported</h2>
       <ul>
         <li>The routes and their matchers, in the current and the old format.</li>
-        <li>Inhibition rules, time intervals and template files.</li>
+        <li>Time intervals and template files. Inhibition rules are checked, but not applied yet.</li>
         <li>The channels Discord, email, Microsoft Teams (<code>msteams_configs</code> and <code>msteamsv2_configs</code>), Rocket.Chat, Slack, Telegram and webhook, with all their settings.</li>
         <li>The channels <a href="#own">Google Chat, Gotify and ntfy</a>, which Alertmanager does not have.</li>
       </ul>
@@ -94,7 +94,7 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
       <h2 id="receive">Receive alerts</h2>
       <p>With this file, bealerted receives alerts like Alertmanager does, from Prometheus, vmalert or any other client:</p>
       <pre tabindex="0" aria-label="Command that receives alerts"><code>bealerted run --alertmanager-config alertmanager.yml --listen :8880</code></pre>
-      <p>To try it, add bealerted next to your Alertmanager in Prometheus. For vmalert, add <code>-notifier.url=http://bealerted:8880</code>.</p>
+      <p>Then add bealerted to Prometheus. For vmalert, add <code>-notifier.url=http://bealerted:8880</code>.</p>
       <pre tabindex="0" aria-label="Configuration of Prometheus"><code>alerting:
   alertmanagers:
     - static_configs:
@@ -105,15 +105,28 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
         <li><code>--listen :8880</code> opens the API to other machines, <a href="api.html">without authentication</a>.</li>
       </ul>
 
+      <h3 id="try">Try it next to your Alertmanager</h3>
+      <p>If both send, people receive everything twice. With <code>--log-notifications</code>, bealerted logs each notification when it is due instead of sending it, and you can compare the lines with what your Alertmanager sends:</p>
+      <pre tabindex="0" aria-label="Example of a notification in the logs"><code>level=INFO msg="notification not sent, only logged" receiver=ops channel=slack[0] group="{}:{team=\"db\"}" reason="first notification" firing=2 resolved=0</code></pre>
+
       <h2 id="grouping">Routes and groups</h2>
       <p>Alerts are grouped with your routes: <code>group_by</code>, <code>group_wait</code>, <code>group_interval</code>, <code>repeat_interval</code>, <code>continue</code>, and the active and mute time intervals work like in Alertmanager. For each channel, bealerted remembers the last notification, so that it does not repeat it too early.</p>
-      <p>When a notification is due, bealerted logs it instead of sending it. You can compare these lines with what your Alertmanager sends:</p>
-      <pre tabindex="0" aria-label="Example of a notification in the logs"><code>level=INFO msg="notification due, not sent" receiver=ops channel=slack[0] group="{}:{team=\"db\"}" reason="first notification" firing=2 resolved=0</code></pre>
       <ul>
         <li>The reasons are <code>first notification</code>, <code>new alerts added</code>, <code>some alerts resolved</code>, <code>all alerts resolved</code> and <code>repeat interval elapsed</code>.</li>
         <li>The end of an alert that is resolved while a time interval mutes its route is not notified, like in Alertmanager.</li>
         <li>A reload keeps the alerts and what was notified. Unlike Alertmanager, bealerted does not announce again the end of an alert after a reload.</li>
         <li>A restart loses both: the alerts that still fire are notified again.</li>
+      </ul>
+
+      <h2 id="sending">Sending</h2>
+      <p>Messages have the same content as those of Alertmanager. Their links use <code>external_url</code> of the <a href="configuration.html">configuration</a>, or <a href="command-line.html#run"><code>--external-url</code></a>.</p>
+      <ul>
+        <li>If a server does not answer, is overloaded or has an internal error, bealerted tries again after 0.5 seconds, then waits longer, up to one minute. It respects the delay asked by the server.</li>
+        <li>If a server refuses a message, for example because of a wrong token, bealerted does not insist.</li>
+        <li>In both cases, a notification that is not sent before the next <code>group_interval</code> is due again at that time, with the current alerts.</li>
+        <li>A slow channel does not delay the others.</li>
+        <li>Errors are logged, without passwords or webhook addresses, and counted in the <a href="api.html#metrics">metrics</a>.</li>
+        <li>With <code>update_message</code> or <code>post_updates_to_thread</code>, Slack messages are updated until the group is resolved. After a restart, a new message is posted.</li>
       </ul>
 
       <h2 id="unsupported">What is not supported</h2>
@@ -127,6 +140,10 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
 
       <h2 id="differences">Differences from Alertmanager</h2>
       <ul>
+        <li>A text that is too long for Microsoft Teams is cut at 20,000 bytes, as Teams would refuse it.</li>
+        <li>An HTML message that is too long for Telegram is replaced with its subject.</li>
+        <li>In emails, names with accents are written correctly in the addresses.</li>
+        <li>All the settings of the Rocket.Chat <code>actions</code> are sent. Like Alertmanager, bealerted does not send <code>link_names</code>.</li>
         <li>A text with an invalid template, or that uses a template that does not exist, is an error. Alertmanager only finds it when it sends the notification.</li>
         <li>A password given both directly and in a file is always an error.</li>
         <li>The file must have a single YAML document. Alertmanager ignores the next ones.</li>
