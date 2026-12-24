@@ -22,30 +22,44 @@
 
   <div class="docs wrap">
     <nav class="docs-nav" aria-label="Documentation">
+      <p>Start</p>
       <ul>
-          <li><a href="./" aria-current="page">Get started</a></li>
-          <li><a href="installation.html">Installation</a></li>
-          <li><a href="configuration.html">Configuration</a></li>
-          <li><a href="rules.html">Rules</a></li>
-          <li><a href="templates.html">Templates</a></li>
-          <li><a href="evaluation.html">Evaluation</a></li>
-          <li><a href="command-line.html">Command line</a></li>
-          <li><a href="api.html">HTTP API and metrics</a></li>
-          <li><a href="alertmanager.html">Alertmanager configuration</a></li>
-          <li><a href="migration.html">Migration</a></li>
+        <li><a href="./" aria-current="page">Get started</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="migration.html">Migration</a></li>
+      </ul>
+      <p>Rules</p>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="rules.html">Rule files</a></li>
+        <li><a href="templates.html">Templates</a></li>
+        <li><a href="evaluation.html">Evaluation</a></li>
+      </ul>
+      <p>Notifications</p>
+      <ul>
+        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="channels.html">Notification channels</a></li>
+      </ul>
+      <p>Reference</p>
+      <ul>
+        <li><a href="command-line.html">Command line</a></li>
+        <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
     </nav>
 
     <main id="main">
       <h1>Get started</h1>
-      <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules and sends the alerts to an Alertmanager or directly to people, but it is young and has no release yet. Do not rely on it alone for monitoring.</p>
+      <p class="status"><strong>bealerted is young.</strong> It has no release yet. Do not rely on it alone for monitoring.</p>
+
+      <p>This page goes from a rule to a notification on your phone. If you already use vmalert or Alertmanager, follow the <a href="migration.html">migration guide</a> instead: bealerted reads their files.</p>
 
       <h2 id="build">Build bealerted</h2>
-      <p>There is no release yet, so you need to build it from source. <a href="installation.html">Installation</a> describes the packages and the Docker image. This requires Go 1.26.12 or later, <code>make</code> and <code>git</code>.</p>
+      <p>Until the first release, build it from source. This requires Go 1.26.12 or later, <code>make</code> and <code>git</code>.</p>
       <pre tabindex="0" aria-label="Build commands"><code>git clone https://github.com/bealerted/bealerted.git
 cd bealerted
 make build
 ./bin/bealerted version</code></pre>
+      <p><a href="installation.html">Installation</a> describes the packages and the Docker image.</p>
 
       <h2 id="configure">Describe your servers</h2>
       <p>Create <code>bealerted.yml</code> with the server that holds your metrics or logs:</p>
@@ -81,12 +95,24 @@ rules.yml: valid, groups: 1, rules: 1</code></pre>
       <p>bealerted evaluates the rule every minute and logs when the alert becomes pending, firing or resolved. Press Ctrl+C to stop it.</p>
       <p>While it runs, <a href="http://localhost:8880/api/v1/alerts">localhost:8880/api/v1/alerts</a> lists the active alerts. After a change of the files, <a href="command-line.html#reload">reload</a> them.</p>
 
-      <h2 id="send">Send the alerts</h2>
-      <p>To receive notifications, add your Alertmanager to <code>bealerted.yml</code>, or let bealerted <a href="alertmanager.html">replace it</a>:</p>
+      <h2 id="send">Get a notification</h2>
+      <p>bealerted can notify people by itself, with the configuration format of Alertmanager. This example uses <a href="https://ntfy.sh/">ntfy</a>, which needs no account: install its application and subscribe to a topic. Anyone who knows its name can read it, so choose one that is hard to guess. Then create <code>alertmanager.yml</code>:</p>
+      <pre tabindex="0" aria-label="Example of a receiver"><code>route:
+  receiver: me
+receivers:
+  - name: me
+    ntfy_configs:
+      - topic: my-secret-topic</code></pre>
+      <p>Start bealerted with this file too:</p>
+      <pre tabindex="0" aria-label="Run command with notifications"><code>./bin/bealerted run --config bealerted.yml \
+  --alertmanager-config alertmanager.yml rules.yml</code></pre>
+      <p>To see it work at once, <a href="channels.html#test">send a test alert</a>. You can use nine other <a href="channels.html">channels</a>, such as email, Slack or Microsoft Teams, and choose who receives what with <a href="alertmanager.html#new">routes</a>.</p>
+
+      <h2 id="alertmanager">Or keep your Alertmanager</h2>
+      <p>If you prefer to send the alerts to an existing Alertmanager, add it to <code>bealerted.yml</code> and start bealerted without <code>--alertmanager-config</code>:</p>
       <pre tabindex="0" aria-label="Alertmanager in the configuration"><code>alertmanagers:
   - name: main
     url: http://localhost:9093</code></pre>
-      <p>If you already use vmalert or Alertmanager, follow the <a href="migration.html">migration guide</a>.</p>
       <p class="next">Next: <a href="installation.html">Installation</a></p>
     </main>
   </div>

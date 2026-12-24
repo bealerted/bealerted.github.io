@@ -22,23 +22,39 @@
 
   <div class="docs wrap">
     <nav class="docs-nav" aria-label="Documentation">
+      <p>Start</p>
       <ul>
-          <li><a href="./">Get started</a></li>
-          <li><a href="installation.html">Installation</a></li>
-          <li><a href="configuration.html" aria-current="page">Configuration</a></li>
-          <li><a href="rules.html">Rules</a></li>
-          <li><a href="templates.html">Templates</a></li>
-          <li><a href="evaluation.html">Evaluation</a></li>
-          <li><a href="command-line.html">Command line</a></li>
-          <li><a href="api.html">HTTP API and metrics</a></li>
-          <li><a href="alertmanager.html">Alertmanager configuration</a></li>
-          <li><a href="migration.html">Migration</a></li>
+        <li><a href="./">Get started</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="migration.html">Migration</a></li>
+      </ul>
+      <p>Rules</p>
+      <ul>
+        <li><a href="configuration.html" aria-current="page">Configuration</a></li>
+        <li><a href="rules.html">Rule files</a></li>
+        <li><a href="templates.html">Templates</a></li>
+        <li><a href="evaluation.html">Evaluation</a></li>
+      </ul>
+      <p>Notifications</p>
+      <ul>
+        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="channels.html">Notification channels</a></li>
+      </ul>
+      <p>Reference</p>
+      <ul>
+        <li><a href="command-line.html">Command line</a></li>
+        <li><a href="api.html">HTTP API and metrics</a></li>
       </ul>
     </nav>
 
     <main id="main">
       <h1>Configuration</h1>
-      <p>The configuration is a YAML file, given with <code>--config</code>. It lists the servers to query, and those that receive the alerts and the recorded series. Unknown settings are errors, so that a typo is never ignored.</p>
+      <p>bealerted has two configuration files, both in YAML. You can use one or both:</p>
+      <ul>
+        <li><code>--config</code>, described here, to evaluate <a href="rules.html">rules</a>: the servers to query, and those that receive the alerts and the recorded series.</li>
+        <li><code>--alertmanager-config</code>, to notify people: the <a href="alertmanager.html">configuration of an Alertmanager</a>, with its routes and <a href="channels.html">channels</a>.</li>
+      </ul>
+      <p>Unknown settings are errors, so that a typo is never ignored.</p>
       <pre tabindex="0" aria-label="Configuration with two data sources"><code>datasources:
   - name: metrics
     type: victoriametrics
@@ -55,13 +71,13 @@
           <dt><code>evaluation_interval</code> <span>default: 1m</span></dt>
           <dd>Interval of the rule groups that do not set their own.</dd>
           <dt><code>external_url</code></dt>
-          <dd>Public address of bealerted, for <a href="templates.html">templates</a>. It is also the source link of the alerts in Alertmanager.</dd>
+          <dd>Public address of bealerted, for <a href="templates.html">templates</a>. It is also used for the links of the notifications and the source of the alerts.</dd>
           <dt><code>external_labels</code></dt>
           <dd>Labels that describe this instance, such as <code>region: eu</code>. They are added to the alerts and series sent, unless they have a label with the same name.</dd>
           <dt><code>datasources</code> <span>required</span></dt>
           <dd>List of data sources, at least one.</dd>
           <dt><code>alertmanagers</code></dt>
-          <dd>List of <a href="#alertmanagers">Alertmanagers</a>. Without it, alerts are only logged.</dd>
+          <dd>List of <a href="#alertmanagers">Alertmanagers</a> that receive the alerts. Not needed if bealerted notifies people itself, with <code>--alertmanager-config</code>. Without either, alerts are only logged.</dd>
           <dt><code>remote_write</code></dt>
           <dd>List of <a href="#remote-write">servers</a> that receive the recorded series and the state of the alerts. Required for recording rules.</dd>
           <dt><code>restore_from</code></dt>
@@ -131,6 +147,7 @@
         </dl>
 
       <h2 id="alertmanagers">Alertmanagers</h2>
+      <p>To send the alerts to Alertmanagers that you keep:</p>
       <pre tabindex="0" aria-label="Two Alertmanagers"><code>alertmanagers:
   - name: main-1
     url: http://alertmanager-1:9093
@@ -155,7 +172,7 @@
       </ul>
       <pre tabindex="0" aria-label="Token from an environment variable"><code>    bearer_token: "%{METRICS_TOKEN}"</code></pre>
       <p>Environment variables also work in rule files.</p>
-      <p class="next">Next: <a href="rules.html">Rules</a></p>
+      <p class="next">Next: <a href="rules.html">Rule files</a></p>
     </main>
   </div>
 

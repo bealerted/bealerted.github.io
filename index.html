@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>bealerted: open source alerting for Prometheus and VictoriaMetrics</title>
-  <meta name="description" content="Open source alerting for Prometheus, VictoriaMetrics and VictoriaLogs, an alternative to vmalert and Alertmanager. In early development.">
+  <meta name="description" content="Open source alerting for Prometheus, VictoriaMetrics and VictoriaLogs. Evaluates your rules and notifies people, in place of vmalert and Alertmanager.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="bealerted">
-  <meta property="og:description" content="Open source alerting for Prometheus, VictoriaMetrics and VictoriaLogs. In early development.">
+  <meta property="og:description" content="Open source alerting for Prometheus, VictoriaMetrics and VictoriaLogs. Evaluates your rules and notifies people.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -27,18 +27,18 @@
   <main id="main">
     <section class="hero wrap">
       <h1>Alerting for Prometheus and VictoriaMetrics, fully open source</h1>
-      <p class="lead">bealerted aims to replace both vmalert and Alertmanager: evaluate your rules, then route, group and send the alerts.</p>
-      <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules and sends the alerts to an Alertmanager, but it is young and has no release yet. Do not rely on it alone for monitoring.</p>
+      <p class="lead">bealerted evaluates your rules, then groups the alerts and notifies the right people. It replaces vmalert, Alertmanager, or both, with the files you already have.</p>
+      <p class="status"><strong>bealerted is young.</strong> The first release is being prepared, and you can already <a href="docs/">build it</a>. Do not rely on it alone for monitoring.</p>
       <p class="actions">
         <a class="button" href="docs/">Get started</a>
+        <a href="docs/migration.html">Migrate from vmalert or Alertmanager</a>
         <a href="https://github.com/bealerted/bealerted">View the source</a>
-        <a href="https://github.com/bealerted/bealerted/issues">Suggest a feature</a>
       </p>
     </section>
 
     <section class="wrap" aria-labelledby="life-title">
       <h2 id="life-title">The life of an alert</h2>
-      <p>bealerted follows the behavior of Prometheus and vmalert, and uses the rule format you already know.</p>
+      <p>A rule tells when something is wrong. bealerted uses the format of Prometheus and vmalert, and behaves like them.</p>
       <div class="life">
         <pre tabindex="0" aria-label="Example alerting rule"><code>groups:
   - name: api
@@ -69,42 +69,86 @@
       </div>
     </section>
 
+    <section class="wrap" aria-labelledby="notify-title">
+      <h2 id="notify-title">Then the right people know</h2>
+      <p>Routes choose who receives each alert, in the format of Alertmanager. Here, urgent alerts go to a phone and the others to a Slack channel.</p>
+      <pre tabindex="0" aria-label="Example routes and receivers"><code>route:
+  receiver: team
+  group_by: [alertname]
+  routes:
+    - receiver: on-call
+      matchers: [severity="page"]
+receivers:
+  - name: team
+    slack_configs:
+      - api_url_file: /etc/bealerted/slack
+  - name: on-call
+    ntfy_configs:
+      - topic: my-secret-topic
+        priority: high</code></pre>
+      <p>Ten channels are available: <a href="docs/channels.html#discord">Discord</a>, <a href="docs/channels.html#email">email</a>, <a href="docs/channels.html#googlechat">Google Chat</a>, <a href="docs/channels.html#gotify">Gotify</a>, <a href="docs/channels.html#msteams">Microsoft Teams</a>, <a href="docs/channels.html#ntfy">ntfy</a>, <a href="docs/channels.html#rocketchat">Rocket.Chat</a>, <a href="docs/channels.html#slack">Slack</a>, <a href="docs/channels.html#telegram">Telegram</a> and <a href="docs/channels.html#webhook">webhooks</a>.</p>
+    </section>
+
     <section class="wrap" aria-labelledby="today-title">
-      <h2 id="today-title">What works today</h2>
-      <ul>
-        <li><a href="docs/rules.html">Rule files</a> written for Prometheus or vmalert, checked with the position of each problem.</li>
-        <li><a href="docs/configuration.html#datasources">Data sources</a>: VictoriaMetrics, VictoriaLogs and Prometheus, each in its own query language.</li>
-        <li><a href="docs/evaluation.html">Evaluation</a> of alerting rules. An unavailable server never resolves an alert.</li>
-        <li><a href="docs/evaluation.html#sending">Alerts sent</a> to your current Alertmanager, and kept until it receives them.</li>
-        <li><a href="docs/evaluation.html#recording">Recording rules</a>, and <a href="docs/evaluation.html#restart">alerts that keep their state</a> after a restart.</li>
-        <li><a href="docs/templates.html">Templates</a> in labels and annotations, with the functions of Prometheus and vmalert.</li>
-        <li><a href="docs/command-line.html#reload">Reload</a> that keeps the state of the alerts, <a href="docs/api.html">HTTP API and metrics</a>.</li>
-        <li><a href="docs/alertmanager.html">Check of an Alertmanager configuration</a>, to prepare its replacement.</li>
-        <li><a href="docs/alertmanager.html#receive">Alerts received</a> from Prometheus and vmalert, and <a href="docs/alertmanager.html#grouping">grouped with your routes</a>.</li>
-        <li><a href="docs/alertmanager.html#sending">Notifications</a> on Discord, email, Google Chat, Gotify, Microsoft Teams, ntfy, Rocket.Chat, Slack, Telegram and webhooks.</li>
-        <li><a href="docs/alertmanager.html#mute">Silences and inhibition rules</a>, to notify only what matters. <code>amtool</code> works too.</li>
-      </ul>
+      <h2 id="today-title">What it does</h2>
+      <div class="features">
+        <div>
+          <h3>Evaluate rules</h3>
+          <ul>
+            <li><a href="docs/configuration.html#datasources">VictoriaMetrics, VictoriaLogs and Prometheus</a>, each in its own query language.</li>
+            <li><a href="docs/rules.html">Alerting and recording rules</a> written for Prometheus or vmalert.</li>
+            <li><a href="docs/templates.html">Templates</a> with the functions of both.</li>
+            <li>An unavailable server <a href="docs/evaluation.html#failures">never resolves an alert</a>.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Notify people</h3>
+          <ul>
+            <li><a href="docs/alertmanager.html">Your Alertmanager configuration</a>, with its routes, groups and time intervals.</li>
+            <li><a href="docs/alertmanager.html#mute">Silences and inhibition rules</a>. <code>amtool</code> works too.</li>
+            <li><a href="docs/alertmanager.html#receive">Alerts received</a> from Prometheus, vmalert and other clients.</li>
+            <li>Or <a href="docs/evaluation.html#sending">alerts sent</a> to the Alertmanager that you keep.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Run without surprises</h3>
+          <ul>
+            <li><a href="docs/alertmanager.html#restart">State kept after a restart</a>: silences, alerts and what was notified.</li>
+            <li><a href="docs/command-line.html#reload">Reload</a> without interruption. An invalid file changes nothing.</li>
+            <li><a href="docs/api.html">HTTP API and metrics</a>.</li>
+            <li><a href="docs/installation.html">Debian and RPM packages, and a Docker image</a>, with the first release.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Change tools safely</h3>
+          <ul>
+            <li>A <a href="docs/command-line.html#check">check</a> of all your files, with the position of each problem.</li>
+            <li>A <a href="docs/alertmanager.html#try">trial mode</a>, next to your Alertmanager, that only logs the notifications.</li>
+            <li>A <a href="docs/migration.html">migration guide</a>, with the equivalent of each option.</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <section class="wrap" id="roadmap" aria-labelledby="road-title">
       <h2 id="road-title">Roadmap</h2>
-      <p>The first two steps are available. The order of the others may change.</p>
+      <p>The order may change.</p>
       <ol class="road">
         <li>
-          <h3>Replace vmalert</h3>
-          <p>Available: rule files, evaluation, recording rules, alerts sent to your current Alertmanager, reload, metrics and API.</p>
+          <h3>First release</h3>
+          <p>Everything above, as packages, binaries and a Docker image.</p>
         </li>
         <li>
-          <h3>Replace Alertmanager</h3>
-          <p>Available: with your existing configuration, alerts are received, routed, grouped, silenced or inhibited, and sent to ten channels. A restart loses nothing.</p>
+          <h3>High availability</h3>
+          <p>Several instances that work together and notify only once.</p>
         </li>
         <li>
-          <h3>Run in production</h3>
-          <p>In progress: <a href="docs/installation.html">packages and a Docker image</a> are ready for the first release, with a <a href="docs/migration.html">migration guide</a>. Next: high availability and a web interface.</p>
+          <h3>Web interface</h3>
+          <p>See the alerts and manage the silences in a browser.</p>
         </li>
         <li>
           <h3>Go further</h3>
-          <p>Features that neither tool offers. The list is open: <a href="https://github.com/bealerted/bealerted/issues">tell us what you are missing</a>.</p>
+          <p>Features that neither vmalert nor Alertmanager offers. The list is open: <a href="https://github.com/bealerted/bealerted/issues">tell us what you are missing</a>.</p>
         </li>
       </ol>
     </section>
