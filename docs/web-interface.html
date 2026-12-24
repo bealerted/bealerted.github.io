@@ -62,6 +62,8 @@
       <dl class="fields">
         <dt>Alerts</dt>
         <dd>Active alerts, in the groups of your routes, with what mutes them. Without <code>--alertmanager-config</code>, they are in the groups of the rules, and the pending ones are there too.</dd>
+        <dt>History</dt>
+        <dd>Alerts that are over, and those that fire. <a href="#history">How long they are kept</a>.</dd>
         <dt>Rules</dt>
         <dd>Groups and rules, with their state, query, last evaluation, last error and alerts.</dd>
         <dt>Silences</dt>
@@ -79,6 +81,16 @@
       <p>The filter takes matchers, words, or both. An alert must match all of them:</p>
       <pre tabindex="0" aria-label="Example of a filter"><code>team="db", severity=~"page|high" disk</code></pre>
       <p>Words are searched in the labels and annotations. Select a label of an alert to add it to the filter. Regular expressions are those of the browser here, which differ from those of a silence in rare cases.</p>
+
+      <h2 id="history">History of the alerts</h2>
+      <p>The page History has each occurrence of each alert: when it started, when it ended, its labels and its annotations. The alerts that fire come first, then the last ones that ended.</p>
+      <ul>
+        <li>It loads 50 alerts at a time: <b>Older</b> shows the next ones.</li>
+        <li>Choose a period, a state, or a <a href="#filter">filter</a>. The server searches the whole history, not only the page that is shown. A period has the alerts that fired at some time of it.</li>
+        <li>An alert is kept for 90 days after its end, or for the time given by <a href="command-line.html#run"><code>--history-retention</code></a>. The history takes 1 GB at most, then the oldest alerts are removed. A million alerts take about 500 MB.</li>
+        <li>It is in the directory of <code>--storage-path</code>. If you only evaluate rules, without <code>--alertmanager-config</code>, there is none by default: the history is in memory, limited to 16 MB, and a restart clears it. Give <code>--storage-path</code> to keep it.</li>
+        <li>In a <a href="high-availability.html">cluster</a>, each instance has its own history: one that was stopped does not have the alerts of this time.</li>
+      </ul>
 
       <h2 id="silence">Silence an alert</h2>
       <ol>
