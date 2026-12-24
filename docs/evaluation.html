@@ -74,7 +74,7 @@ level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value
           <dd>When the alert became active, in seconds since 1970. <code>0</code> once it has ended.</dd>
         </dl>
       <p>The first evaluation reads the last hour of <code>ALERTS_FOR_STATE</code> for the rules with <code>for</code>. If the expression still matches, the alert keeps its start: it fires at once if <code>for</code> has passed, without waiting again. As in vmalert, the time when bealerted was stopped counts.</p>
-      <p>Without <code>remote_write</code>, alerts start again from zero. In both cases, an alert that was only kept by <code>keep_firing_for</code> is forgotten.</p>
+      <p>Without <code>remote_write</code>, alerts start again from zero. There is an exception if bealerted <a href="alertmanager.html#restart">replaces your Alertmanager</a>: the alerts that were firing are in its own storage, so they fire at once, and only the pending ones start again. In all cases, an alert that was only kept by <code>keep_firing_for</code> is forgotten.</p>
 
       <h2 id="labels">Labels of an alert</h2>
       <p>An alert has the labels of its series, without the name of the metric, then those of the group and of the rule. As in vmalert:</p>

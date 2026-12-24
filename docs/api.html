@@ -124,6 +124,8 @@
             <tr><td><code>bealerted_received_alerts_total</code></td><td>Alerts received by the API, by <code>status</code>: <code>firing</code> or <code>resolved</code></td></tr>
             <tr><td><code>bealerted_received_alerts_invalid_total</code></td><td>Received alerts that are invalid</td></tr>
             <tr><td><code>bealerted_silences</code></td><td>Silences, by <code>state</code>: <code>active</code>, <code>pending</code> or <code>expired</code></td></tr>
+            <tr><td><code>bealerted_storage_last_save_successful</code></td><td>1 if the <a href="alertmanager.html#restart">state</a> is saved, by <code>file</code>: <code>silences</code> or <code>alerts</code></td></tr>
+            <tr><td><code>bealerted_storage_last_save_success_timestamp_seconds</code></td><td>Time of the last save, with the same label</td></tr>
             <tr><td><code>bealerted_receiver_notifications_total</code></td><td>Notifications sent, by <code>receiver</code> and <code>channel</code>, such as <code>slack[0]</code></td></tr>
             <tr><td><code>bealerted_receiver_notifications_failed_total</code></td><td>Notifications that failed after all the attempts, with the same labels</td></tr>
             <tr><td><code>bealerted_receiver_failed_requests_total</code></td><td>Attempts that failed, with the same labels</td></tr>

@@ -45,12 +45,13 @@
       <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
 
       <h2 id="run"><code>run</code></h2>
-      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run [--config &lt;file&gt; &lt;rule file&gt;...] [--alertmanager-config &lt;file&gt;] [--external-url &lt;address&gt;] [--log-notifications] [--listen &lt;address&gt;]</code></pre>
+      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run [--config &lt;file&gt; &lt;rule file&gt;...] [--alertmanager-config &lt;file&gt;] [--external-url &lt;address&gt;] [--log-notifications] [--storage-path &lt;directory&gt;] [--listen &lt;address&gt;]</code></pre>
       <p>Evaluates the rules, and sends the alerts and the recorded series, until it receives <code>SIGINT</code> or <code>SIGTERM</code>. Logs go to the standard error. See <a href="evaluation.html">Evaluation</a>.</p>
-      <p><code>--alertmanager-config</code> also <a href="alertmanager.html#receive">receives the alerts of other servers</a>, with or without rules, groups them with its routes and <a href="alertmanager.html#sending">notifies the receivers</a>. It accepts two more options:</p>
+      <p><code>--alertmanager-config</code> also <a href="alertmanager.html#receive">receives the alerts of other servers</a>, with or without rules, groups them with its routes and <a href="alertmanager.html#sending">notifies the receivers</a>. It accepts three more options:</p>
       <ul>
         <li><code>--external-url</code> is the address of bealerted in the notifications, if the configuration has no <code>external_url</code>. By default, it is <code>http://</code>, the name of the machine and the port of <code>--listen</code>.</li>
-        <li><code>--log-notifications</code> logs the notifications instead of sending them, to <a href="alertmanager.html#try">try bealerted safely</a>.</li>
+        <li><code>--log-notifications</code> logs the notifications instead of sending them, to <a href="alertmanager.html#try">try bealerted safely</a>. Then only the silences are stored.</li>
+        <li><code>--storage-path</code> is the directory that <a href="alertmanager.html#restart">keeps the state after a restart</a>, <code>data</code> by default. With <code>--storage-path ''</code>, nothing is stored.</li>
       </ul>
       <p><code>--listen</code> is the address of the <a href="api.html">HTTP API and metrics</a>, <code>localhost:8880</code> by default. Use <code>--listen :8880</code> to accept connections from other machines, or <code>--listen ''</code> to disable it, which is only possible with rules.</p>
 
