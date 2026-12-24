@@ -74,12 +74,13 @@
           <tbody>
             <tr><td><code>POST /api/v2/alerts</code></td><td>Receive alerts, 32 MiB at most. If some are invalid, the answer is <code>400</code> and the others are kept</td></tr>
             <tr><td><code>GET /api/v2/alerts</code></td><td>Active alerts and their receivers. Filters: <code>filter</code>, <code>receiver</code>, <code>receiver_matchers</code></td></tr>
+            <tr><td><code>GET /api/v2/alerts/groups</code></td><td>Groups of alerts of each route, with the time intervals that mute them. Same filters, and <code>muted=false</code> to leave out the muted groups</td></tr>
             <tr><td><code>GET /api/v2/receivers</code></td><td>Receivers of the configuration</td></tr>
             <tr><td><code>GET /api/v2/status</code></td><td>Version and start time. The configuration is not shown, as it may hold secrets</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Silences and groups of alerts are not supported yet and answer <code>501</code>.</p>
+      <p>Silences are not supported yet and answer <code>501</code>.</p>
       <pre tabindex="0" aria-label="Example of a filter on the alerts"><code>curl -G http://localhost:8880/api/v2/alerts --data-urlencode 'filter=severity="critical"'</code></pre>
 
       <h2 id="reload">Reload</h2>
@@ -116,6 +117,7 @@
           <thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>bealerted_active_alerts</code></td><td>Alerts of the rules and of other servers that are not resolved</td></tr>
+            <tr><td><code>bealerted_alert_groups</code></td><td>Groups of alerts of all the routes</td></tr>
             <tr><td><code>bealerted_received_alerts_total</code></td><td>Alerts received by the API, by <code>status</code>: <code>firing</code> or <code>resolved</code></td></tr>
             <tr><td><code>bealerted_received_alerts_invalid_total</code></td><td>Received alerts that are invalid</td></tr>
           </tbody>

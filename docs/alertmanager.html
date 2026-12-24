@@ -36,7 +36,7 @@
 
     <main id="main">
       <h1>Alertmanager configuration</h1>
-      <p class="status"><strong>No notifications yet.</strong> bealerted can check this file and receive alerts, but does not send notifications itself. Keep your Alertmanager, and <a href="configuration.html#alertmanagers">send the alerts to it</a>.</p>
+      <p class="status"><strong>No notifications yet.</strong> bealerted can check this file, receive and group alerts, and log the notifications that are due, but does not send them itself. Keep your Alertmanager, and <a href="configuration.html#alertmanagers">send the alerts to it</a>.</p>
       <p>bealerted will replace Alertmanager with the same configuration file. You can already check yours:</p>
       <pre tabindex="0" aria-label="Check command and its output"><code>$ bealerted check --alertmanager-config alertmanager.yml
 alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></pre>
@@ -102,8 +102,18 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
       <p>Then <a href="api.html#alertmanager">list the alerts</a>, with the receivers that your routes give them. This also works with <code>amtool alert query</code>. If bealerted evaluates rules too, their alerts are in the list.</p>
       <ul>
         <li>An alert received without an end is resolved after <code>resolve_timeout</code>, unless it is received again.</li>
-        <li>Alerts are kept in memory: a reload keeps them, a restart does not.</li>
         <li><code>--listen :8880</code> opens the API to other machines, <a href="api.html">without authentication</a>.</li>
+      </ul>
+
+      <h2 id="grouping">Routes and groups</h2>
+      <p>Alerts are grouped with your routes: <code>group_by</code>, <code>group_wait</code>, <code>group_interval</code>, <code>repeat_interval</code>, <code>continue</code>, and the active and mute time intervals work like in Alertmanager. For each channel, bealerted remembers the last notification, so that it does not repeat it too early.</p>
+      <p>When a notification is due, bealerted logs it instead of sending it. You can compare these lines with what your Alertmanager sends:</p>
+      <pre tabindex="0" aria-label="Example of a notification in the logs"><code>level=INFO msg="notification due, not sent" receiver=ops channel=slack[0] group="{}:{team=\"db\"}" reason="first notification" firing=2 resolved=0</code></pre>
+      <ul>
+        <li>The reasons are <code>first notification</code>, <code>new alerts added</code>, <code>some alerts resolved</code>, <code>all alerts resolved</code> and <code>repeat interval elapsed</code>.</li>
+        <li>The end of an alert that is resolved while a time interval mutes its route is not notified, like in Alertmanager.</li>
+        <li>A reload keeps the alerts and what was notified. Unlike Alertmanager, bealerted does not announce again the end of an alert after a reload.</li>
+        <li>A restart loses both: the alerts that still fire are notified again.</li>
       </ul>
 
       <h2 id="unsupported">What is not supported</h2>
