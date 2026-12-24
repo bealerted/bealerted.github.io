@@ -1,0 +1,776 @@
+openapi: 3.0.3
+info:
+  title: bealerted API
+  version: 0.5.0
+  description: |
+    Read the rules and the alerts, send alerts, and manage the silences of
+    [bealerted](https://bealerted.github.io/docs/).
+
+    Every example is a `curl` command for a bealerted that listens on its default address. If it
+    has [passwords](https://bealerted.github.io/docs/security.html), add `--user <name>` to each
+    command: `curl` then asks for the password.
+
+    The requests in `/api/v1` have the format of Prometheus, and those in `/api/v2` the format of
+    Alertmanager, so the tools written for them also work.
+  license:
+    name: AGPL-3.0-or-later
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+externalDocs:
+  description: HTTP API and metrics
+  url: https://bealerted.github.io/docs/api.html
+servers:
+  - url: '{scheme}://{address}'
+    description: Your bealerted
+    variables:
+      scheme:
+        default: http
+        enum: [http, https]
+      address:
+        default: localhost:8880
+        description: Address of --listen
+security:
+  - {}
+  - password: []
+tags:
+  - name: Rules
+    description: Rules of bealerted and their alerts, as in the API of Prometheus
+  - name: Alerts
+    description: Alerts of the rules and of other servers, as in the API of Alertmanager. Needs `--alertmanager-config`
+  - name: Silences
+    description: Mute alerts for some time. Needs `--alertmanager-config`
+  - name: Notifications
+    description: Receivers and state of the notifications. Needs `--alertmanager-config`
+  - name: Management
+    description: Reload, health and metrics
+
+paths:
+  /api/v1/rules:
+    get:
+      tags: [Rules]
+      operationId: getRules
+      summary: Groups and rules, with their state
+      description: |
+        Groups in the order of the files. A group without any selected rule is left out.
+
+        ```sh
+        curl 'http://localhost:8880/api/v1/rules?type=alert&exclude_alerts=true'
+        ```
+      parameters:
+        - name: type
+          in: query
+          description: Only the alerting rules, or only the recording rules
+          schema: {type: string, enum: [alert, record]}
+        - name: rule_name[]
+          in: query
+          description: Name of the rule. Can be repeated
+          schema: {type: array, items: {type: string}}
+        - name: rule_group[]
+          in: query
+          description: Name of the group. Can be repeated
+          schema: {type: array, items: {type: string}}
+        - name: file[]
+          in: query
+          description: Path of the file, as in the answer. Can be repeated
+          schema: {type: array, items: {type: string}}
+        - name: exclude_alerts
+          in: query
+          description: Leave out the alerts of the rules
+          schema: {type: boolean, default: false}
+      responses:
+        '200':
+          description: The rules
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, data]
+                properties:
+                  status: {type: string, enum: [success]}
+                  data:
+                    type: object
+                    required: [groups]
+                    properties:
+                      groups:
+                        type: array
+                        items: {$ref: '#/components/schemas/RuleGroup'}
+        '400':
+          description: A parameter is invalid, or not supported (`match[]`, `group_limit` and `group_next_token`)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrometheusError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/v1/alerts:
+    get:
+      tags: [Rules]
+      operationId: getRuleAlerts
+      summary: Pending and firing alerts of the rules
+      description: |
+        Alerts that other servers send are not in this list, but in `/api/v2/alerts`.
+
+        ```sh
+        curl http://localhost:8880/api/v1/alerts
+        ```
+      responses:
+        '200':
+          description: The alerts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, data]
+                properties:
+                  status: {type: string, enum: [success]}
+                  data:
+                    type: object
+                    required: [alerts]
+                    properties:
+                      alerts:
+                        type: array
+                        items: {$ref: '#/components/schemas/RuleAlert'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/v2/alerts:
+    get:
+      tags: [Alerts]
+      operationId: getAlerts
+      summary: Active alerts, with what mutes them
+      description: |
+        Alerts of the rules and of other servers that are not resolved.
+
+        ```sh
+        curl --get http://localhost:8880/api/v2/alerts \
+          --data-urlencode 'filter=severity="critical"' \
+          --data-urlencode 'silenced=false'
+        ```
+      parameters:
+        - $ref: '#/components/parameters/filter'
+        - $ref: '#/components/parameters/receiver'
+        - $ref: '#/components/parameters/receiverMatchers'
+        - $ref: '#/components/parameters/active'
+        - $ref: '#/components/parameters/silenced'
+        - $ref: '#/components/parameters/inhibited'
+      responses:
+        '200':
+          description: The alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Alert'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NoAlertmanager'}
+    post:
+      tags: [Alerts]
+      operationId: postAlerts
+      summary: Send alerts
+      description: |
+        The labels identify an alert: send the same labels again to change it. An alert without
+        `endsAt` ends after the `resolve_timeout` of the configuration, 5 minutes by default,
+        unless it is sent again. To resolve it, send it with an `endsAt` that is not in the future.
+
+        If some alerts are invalid, the answer is `400` and the others are kept.
+
+        ```sh
+        curl http://localhost:8880/api/v2/alerts \
+          --json '[{"labels": {"alertname": "BackupFailed", "host": "db1"}, "annotations": {"summary": "The backup of db1 failed"}}]'
+        ```
+      requestBody:
+        required: true
+        description: 32 MiB at most
+        content:
+          application/json:
+            schema:
+              type: array
+              items: {$ref: '#/components/schemas/PostableAlert'}
+      responses:
+        '200': {description: All the alerts are accepted. The answer is empty}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NoAlertmanager'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+  /api/v2/alerts/groups:
+    get:
+      tags: [Alerts]
+      operationId: getAlertGroups
+      summary: Active alerts, in the groups of the routes
+      description: |
+        An alert is in several groups if several routes match it.
+
+        ```sh
+        curl 'http://localhost:8880/api/v2/alerts/groups?receiver=team-db&muted=false'
+        ```
+      parameters:
+        - $ref: '#/components/parameters/filter'
+        - $ref: '#/components/parameters/receiver'
+        - $ref: '#/components/parameters/receiverMatchers'
+        - $ref: '#/components/parameters/active'
+        - $ref: '#/components/parameters/silenced'
+        - $ref: '#/components/parameters/inhibited'
+        - name: muted
+          in: query
+          description: '`false` leaves out the groups that a time interval mutes'
+          schema: {type: boolean, default: true}
+      responses:
+        '200':
+          description: The groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/AlertGroup'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NoAlertmanager'}
+
+  /api/v2/silences:
+    get:
+      tags: [Silences]
+      operationId: getSilences
+      summary: Silences
+      description: |
+        The silences that expired in the last 5 days are included.
+
+        ```sh
+        curl 'http://localhost:8880/api/v2/silences?expired=false'
+        ```
+      parameters:
+        - name: filter
+          in: query
+          description: Matcher that the silence must have, such as `alertname="BackupFailed"`. Can be repeated
+          schema: {type: array, items: {type: string}}
+        - name: active
+          in: query
+          description: '`false` leaves out the active silences'
+          schema: {type: boolean, default: true}
+        - name: pending
+          in: query
+          description: '`false` leaves out the silences that are not started'
+          schema: {type: boolean, default: true}
+        - name: expired
+          in: query
+          description: '`false` leaves out the silences that are over'
+          schema: {type: boolean, default: true}
+      responses:
+        '200':
+          description: The silences
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Silence'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NoAlertmanager'}
+    post:
+      tags: [Silences]
+      operationId: postSilence
+      summary: Create or change a silence
+      description: |
+        With an `id`, it changes this silence. If the matchers or the start of an active silence
+        change, or if the silence is over, a new one replaces it: use the `silenceID` of the answer.
+
+        This command mutes the alerts of `db1` for two hours, with the `date` of Linux:
+
+        ```sh
+        curl http://localhost:8880/api/v2/silences --json '{
+          "matchers": [{"name": "host", "value": "db1", "isRegex": false}],
+          "startsAt": "'$(date -u +%FT%TZ)'",
+          "endsAt": "'$(date -u -d '2 hours' +%FT%TZ)'",
+          "createdBy": "alice",
+          "comment": "Maintenance of db1"
+        }'
+        ```
+      requestBody:
+        required: true
+        description: 1 MiB at most
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PostableSilence'}
+            example:
+              matchers: [{name: host, value: db1, isRegex: false, isEqual: true}]
+              startsAt: '2026-12-24T18:00:00Z'
+              endsAt: '2026-12-24T20:00:00Z'
+              createdBy: alice
+              comment: Maintenance of db1
+      responses:
+        '200':
+          description: The silence is stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [silenceID]
+                properties:
+                  silenceID: {type: string, format: uuid}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404':
+          description: No silence has this `id`, or bealerted runs without `--alertmanager-config`
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+  /api/v2/silence/{silenceID}:
+    parameters:
+      - name: silenceID
+        in: path
+        required: true
+        description: The `id` of the silence
+        schema: {type: string, format: uuid}
+    get:
+      tags: [Silences]
+      operationId: getSilence
+      summary: One silence
+      description: |
+        ```sh
+        curl http://localhost:8880/api/v2/silence/<id>
+        ```
+      responses:
+        '200':
+          description: The silence
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Silence'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NoSilence'}
+    delete:
+      tags: [Silences]
+      operationId: deleteSilence
+      summary: End a silence now
+      description: |
+        The silence stays in the list for 5 days, as expired.
+
+        ```sh
+        curl -X DELETE http://localhost:8880/api/v2/silence/<id>
+        ```
+      responses:
+        '200': {description: The silence is over. The answer is empty}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NoSilence'}
+
+  /api/v2/receivers:
+    get:
+      tags: [Notifications]
+      operationId: getReceivers
+      summary: Receivers of the configuration
+      description: |
+        Only their names and labels, without their addresses.
+
+        ```sh
+        curl http://localhost:8880/api/v2/receivers
+        ```
+      parameters:
+        - $ref: '#/components/parameters/receiverMatchers'
+      responses:
+        '200':
+          description: The receivers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [name, labels]
+                  properties:
+                    name: {type: string, example: team-db}
+                    labels:
+                      allOf: [{$ref: '#/components/schemas/Labels'}]
+                      description: Labels of the receiver, with its `name`
+                      example: {name: team-db}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NoAlertmanager'}
+  /api/v2/status:
+    get:
+      tags: [Notifications]
+      operationId: getStatus
+      summary: Version, start time and cluster
+      description: |
+        ```sh
+        curl http://localhost:8880/api/v2/status
+        ```
+      responses:
+        '200':
+          description: The status
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Status'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NoAlertmanager'}
+
+  /-/reload:
+    post:
+      tags: [Management]
+      operationId: reload
+      summary: Read the configuration and the rules again
+      description: |
+        The answer comes once the new rules are used. If there is an error, nothing changes.
+
+        ```sh
+        curl -X POST http://localhost:8880/-/reload
+        ```
+      responses:
+        '200': {$ref: '#/components/responses/OK'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          description: The feature `http_reload` is disabled in the configuration
+          content:
+            text/plain:
+              schema: {type: string}
+        '500':
+          description: The configuration or the rules are invalid, and nothing changed. The answer has the error
+          content:
+            text/plain:
+              schema: {type: string}
+  /-/healthy:
+    get:
+      tags: [Management]
+      operationId: getHealth
+      summary: Tell whether bealerted runs
+      description: |
+        `/-/ready` and `/health` give the same answer. It does not check the other servers: use the
+        metrics for that. It needs no password.
+
+        ```sh
+        curl http://localhost:8880/-/healthy
+        ```
+      security: []
+      responses:
+        '200': {$ref: '#/components/responses/OK'}
+  /metrics:
+    get:
+      tags: [Management]
+      operationId: getMetrics
+      summary: Metrics of bealerted
+      description: |
+        In the format of Prometheus. The [documentation](https://bealerted.github.io/docs/api.html#metrics)
+        has their list.
+
+        ```sh
+        curl http://localhost:8880/metrics
+        ```
+      responses:
+        '200':
+          description: The metrics
+          content:
+            text/plain:
+              schema: {type: string}
+              example: |
+                bealerted_alerts{state="firing"} 2
+                bealerted_alerts{state="pending"} 0
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404':
+          description: The feature `metrics` is disabled in the configuration
+          content:
+            text/plain:
+              schema: {type: string}
+
+components:
+  securitySchemes:
+    password:
+      type: http
+      scheme: basic
+      description: Only if `--web-config-file` has users
+  parameters:
+    filter:
+      name: filter
+      in: query
+      description: Matcher on the labels of the alerts, such as `severity="critical"` or `host=~"db.*"`. Can be repeated, and all of them must match
+      schema: {type: array, items: {type: string}}
+    receiver:
+      name: receiver
+      in: query
+      description: Regular expression that matches the whole name of the receiver
+      schema: {type: string}
+    receiverMatchers:
+      name: receiver_matchers
+      in: query
+      description: Matcher on the labels of the receivers, such as `owner="web"`. Can be repeated
+      schema: {type: array, items: {type: string}}
+    active:
+      name: active
+      in: query
+      description: '`false` leaves out the alerts that nothing mutes'
+      schema: {type: boolean, default: true}
+    silenced:
+      name: silenced
+      in: query
+      description: '`false` leaves out the silenced alerts'
+      schema: {type: boolean, default: true}
+    inhibited:
+      name: inhibited
+      in: query
+      description: '`false` leaves out the inhibited alerts'
+      schema: {type: boolean, default: true}
+  responses:
+    OK:
+      description: Success
+      content:
+        text/plain:
+          schema: {type: string}
+          example: |
+            OK
+    BadRequest:
+      description: The request is invalid. The answer has the error
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Unauthorized:
+      description: The user name or the password is missing or wrong
+      content:
+        text/plain:
+          schema: {type: string}
+          example: a valid user name and password are required
+    NoAlertmanager:
+      description: bealerted runs without `--alertmanager-config`
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: bealerted is started without --alertmanager-config
+    NoSilence:
+      description: No silence has this identifier, or bealerted runs without `--alertmanager-config`
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: silence not found
+    TooLarge:
+      description: The request is too large
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: 'http: request body too large'
+  schemas:
+    Error:
+      type: string
+      description: The error, as a JSON string
+      example: 'invalid filter: bad matcher format: severity'
+    PrometheusError:
+      type: object
+      required: [status, errorType, error]
+      properties:
+        status: {type: string, enum: [error]}
+        errorType: {type: string, enum: [bad_data]}
+        error: {type: string, example: 'invalid type "alerts", want alert or record'}
+    Labels:
+      type: object
+      additionalProperties: {type: string}
+      example: {alertname: BackupFailed, host: db1, severity: critical}
+    Annotations:
+      type: object
+      additionalProperties: {type: string}
+      example: {summary: The backup of db1 failed}
+    RuleGroup:
+      type: object
+      required: [name, file, datasource, interval, limit, evaluationTime, lastEvaluation, rules]
+      properties:
+        name: {type: string, example: backups}
+        file: {type: string, example: /etc/bealerted/rules/backups.yml}
+        datasource: {type: string, description: Name of the data source, example: metrics}
+        interval: {type: number, description: Seconds between two evaluations, example: 60}
+        limit: {type: integer, description: Maximum number of alerts or series of a rule. 0 is no limit, example: 0}
+        evaluationTime: {type: number, description: Duration of the last evaluation in seconds, example: 0.012}
+        lastEvaluation: {$ref: '#/components/schemas/LastEvaluation'}
+        rules:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/AlertingRule'
+              - $ref: '#/components/schemas/RecordingRule'
+            discriminator:
+              propertyName: type
+              mapping:
+                alerting: '#/components/schemas/AlertingRule'
+                recording: '#/components/schemas/RecordingRule'
+    LastEvaluation:
+      type: string
+      format: date-time
+      description: Start of the last evaluation. The year is 1 before the first one
+      example: '2026-12-24T18:00:00Z'
+    AlertingRule:
+      type: object
+      required: [type, name, query, labels, annotations, state, duration, keepFiringFor, alerts, health, evaluationTime, lastEvaluation]
+      properties:
+        type: {type: string, enum: [alerting]}
+        name: {type: string, example: BackupFailed}
+        query: {type: string, example: backup_last_success == 0}
+        labels:
+          allOf: [{$ref: '#/components/schemas/Labels'}]
+          example: {severity: critical}
+        annotations:
+          allOf: [{$ref: '#/components/schemas/Annotations'}]
+          example: {summary: 'The backup of {{ $labels.host }} failed'}
+        state: {type: string, enum: [inactive, pending, firing], description: The most advanced state of its alerts, example: firing}
+        duration: {type: number, description: The `for` of the rule in seconds, example: 300}
+        keepFiringFor: {type: number, description: The `keep_firing_for` of the rule in seconds, example: 0}
+        alerts:
+          type: array
+          items: {$ref: '#/components/schemas/RuleAlert'}
+        health: {$ref: '#/components/schemas/Health'}
+        lastError: {type: string, description: Error of the last evaluation. Absent if it succeeded}
+        evaluationTime: {type: number, description: Duration of the last evaluation in seconds, example: 0.008}
+        lastEvaluation: {$ref: '#/components/schemas/LastEvaluation'}
+    RecordingRule:
+      type: object
+      required: [type, name, query, labels, health, evaluationTime, lastEvaluation]
+      properties:
+        type: {type: string, enum: [recording]}
+        name: {type: string, example: 'job:requests:rate5m'}
+        query: {type: string, example: 'sum by (job) (rate(requests_total[5m]))'}
+        labels:
+          allOf: [{$ref: '#/components/schemas/Labels'}]
+          example: {team: web}
+        health: {$ref: '#/components/schemas/Health'}
+        lastError: {type: string, description: Error of the last evaluation. Absent if it succeeded}
+        evaluationTime: {type: number, description: Duration of the last evaluation in seconds, example: 0.008}
+        lastEvaluation: {$ref: '#/components/schemas/LastEvaluation'}
+    Health:
+      type: string
+      enum: [ok, err, unknown]
+      description: Result of the last evaluation, `unknown` before the first one
+    RuleAlert:
+      type: object
+      required: [labels, annotations, state, activeAt, value]
+      properties:
+        labels: {$ref: '#/components/schemas/Labels'}
+        annotations: {$ref: '#/components/schemas/Annotations'}
+        state: {type: string, enum: [pending, firing], example: firing}
+        activeAt: {type: string, format: date-time, example: '2026-12-24T18:00:00Z'}
+        keepFiringSince: {type: string, format: date-time, description: Since when `keep_firing_for` keeps the alert. Absent otherwise}
+        value: {type: string, description: Value of the expression, example: '1e+00'}
+    PostableAlert:
+      type: object
+      required: [labels]
+      properties:
+        labels:
+          allOf: [{$ref: '#/components/schemas/Labels'}]
+          description: At least one. They identify the alert
+        annotations: {$ref: '#/components/schemas/Annotations'}
+        startsAt: {type: string, format: date-time, description: Now by default, example: '2026-12-24T18:00:00Z'}
+        endsAt: {type: string, format: date-time, description: 'After `resolve_timeout` by default', example: '2026-12-24T19:00:00Z'}
+        generatorURL: {type: string, format: uri, description: Link to the origin of the alert, example: 'https://backups.example.com/db1'}
+    Alert:
+      type: object
+      required: [labels, annotations, startsAt, endsAt, updatedAt, fingerprint, receivers, status]
+      properties:
+        labels: {$ref: '#/components/schemas/Labels'}
+        annotations: {$ref: '#/components/schemas/Annotations'}
+        startsAt: {type: string, format: date-time, example: '2026-12-24T18:00:00Z'}
+        endsAt: {type: string, format: date-time, description: When the alert ends without news, example: '2026-12-24T18:05:00Z'}
+        updatedAt: {type: string, format: date-time, example: '2026-12-24T18:00:00Z'}
+        fingerprint: {type: string, description: Identifies the labels, example: 6ecfd1d0ed8b2c5e}
+        generatorURL: {type: string, example: 'https://backups.example.com/db1'}
+        receivers:
+          type: array
+          items: {$ref: '#/components/schemas/ReceiverName'}
+        status:
+          type: object
+          required: [state, silencedBy, inhibitedBy, mutedBy]
+          properties:
+            state: {type: string, enum: [active, suppressed], description: '`suppressed` if something mutes it', example: active}
+            silencedBy: {type: array, items: {type: string}, description: Identifiers of the silences, example: []}
+            inhibitedBy: {type: array, items: {type: string}, description: Fingerprints of the alerts that inhibit it, example: []}
+            mutedBy: {type: array, items: {type: string}, description: Time intervals that mute its group. Only in the groups, example: []}
+    ReceiverName:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, example: team-db}
+    AlertGroup:
+      type: object
+      required: [labels, routeLabels, receiver, alerts]
+      properties:
+        labels:
+          allOf: [{$ref: '#/components/schemas/Labels'}]
+          description: Labels of `group_by`
+          example: {alertname: BackupFailed}
+        routeLabels:
+          allOf: [{$ref: '#/components/schemas/Labels'}]
+          description: Labels of the route
+          example: {}
+        receiver: {$ref: '#/components/schemas/ReceiverName'}
+        alerts:
+          type: array
+          items: {$ref: '#/components/schemas/Alert'}
+    Matcher:
+      type: object
+      required: [name, value, isRegex]
+      properties:
+        name: {type: string, description: Name of the label, example: host}
+        value: {type: string, example: db1}
+        isRegex: {type: boolean, description: The value is a regular expression, example: false}
+        isEqual: {type: boolean, default: true, description: '`false` selects the alerts that do not match', example: true}
+    PostableSilence:
+      type: object
+      required: [matchers, startsAt, endsAt, createdBy, comment]
+      properties:
+        id: {type: string, format: uuid, description: 'Silence to change. Without it, a new one is created'}
+        matchers:
+          type: array
+          minItems: 1
+          description: All of them must match an alert to mute it
+          items: {$ref: '#/components/schemas/Matcher'}
+        startsAt: {type: string, format: date-time, example: '2026-12-24T18:00:00Z'}
+        endsAt: {type: string, format: date-time, example: '2026-12-24T20:00:00Z'}
+        createdBy: {type: string, example: alice}
+        comment: {type: string, example: Maintenance of db1}
+        annotations:
+          allOf: [{$ref: '#/components/schemas/Annotations'}]
+          example: {ticket: OPS-42}
+    Silence:
+      type: object
+      required: [id, matchers, startsAt, endsAt, updatedAt, createdBy, comment, status]
+      properties:
+        id: {type: string, format: uuid}
+        matchers:
+          type: array
+          items: {$ref: '#/components/schemas/Matcher'}
+        startsAt: {type: string, format: date-time, example: '2026-12-24T18:00:00Z'}
+        endsAt: {type: string, format: date-time, example: '2026-12-24T20:00:00Z'}
+        updatedAt: {type: string, format: date-time, example: '2026-12-24T18:00:00Z'}
+        createdBy: {type: string, example: alice}
+        comment: {type: string, example: Maintenance of db1}
+        annotations:
+          allOf: [{$ref: '#/components/schemas/Annotations'}]
+          example: {ticket: OPS-42}
+        status:
+          type: object
+          required: [state]
+          properties:
+            state: {type: string, enum: [active, pending, expired], example: active}
+    Status:
+      type: object
+      required: [cluster, versionInfo, config, uptime]
+      properties:
+        cluster:
+          type: object
+          required: [status, peers]
+          properties:
+            name: {type: string, description: Identifier of this instance. Only in a cluster}
+            status: {type: string, enum: [ready, settling, disabled], example: disabled}
+            peers:
+              type: array
+              items:
+                type: object
+                required: [name, address]
+                properties:
+                  name: {type: string}
+                  address: {type: string}
+              example: []
+        versionInfo:
+          type: object
+          description: The fields that Alertmanager has and bealerted does not are empty
+          required: [version, goVersion, revision, branch, buildUser, buildDate]
+          properties:
+            version: {type: string, example: 0.5.0}
+            goVersion: {type: string, example: go1.26.12}
+            revision: {type: string, example: ''}
+            branch: {type: string, example: ''}
+            buildUser: {type: string, example: ''}
+            buildDate: {type: string, example: ''}
+        config:
+          type: object
+          required: [original]
+          properties:
+            original: {type: string, description: A comment. bealerted does not show its configuration, example: '# bealerted does not show its configuration, which may hold secrets.'}
+        uptime: {type: string, format: date-time, description: When bealerted started, example: '2026-12-24T17:00:00Z'}

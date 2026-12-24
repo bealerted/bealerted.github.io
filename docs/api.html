@@ -49,12 +49,14 @@
         <li><a href="security.html">Passwords and HTTPS</a></li>
         <li><a href="command-line.html">Command line</a></li>
         <li><a href="api.html" aria-current="page">HTTP API and metrics</a></li>
+        <li><a href="api-reference.html">API reference</a></li>
       </ul>
     </nav>
 
     <main id="main">
       <h1>HTTP API and metrics</h1>
       <p><code>bealerted run</code> listens on <code>localhost:8880</code>, unless <a href="command-line.html#run"><code>--listen</code></a> gives another address.</p>
+      <p>The <a href="api-reference.html">API reference</a> has each request in detail, with its parameters, its answers and a command to copy.</p>
       <p>The <a href="web-interface.html">web interface</a> is at the same address, in <code>/ba-ui/</code>, where <code>/</code> leads.</p>
       <p>Without <a href="security.html">passwords</a>, anyone who can reach this address can read the rules and alerts, send alerts and create silences if there is an Alertmanager configuration, and reload the configuration. Set them before you open it to other machines. The configuration itself is never shown.</p>
 
