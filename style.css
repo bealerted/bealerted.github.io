@@ -7,6 +7,7 @@
   --line: #cfd5cf;
   --accent: #b3261e;
   --on-accent: #ffffff;
+  --brand: #b3261e; /* As in favicon.svg. */
   --pending: #e0a100;
   --firing: #d5392f;
   --resolved: #2e7d4f;
@@ -22,6 +23,7 @@
     --line: #35413b;
     --accent: #ff8a80;
     --on-accent: #2a0906;
+    --brand: #e5483d;
     --pending: #f0b929;
     --firing: #ff6b60;
     --resolved: #69c28d;
@@ -45,8 +47,9 @@ a:focus-visible, pre:focus-visible { outline: 3px solid var(--accent); outline-o
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; padding: 0.5rem 1rem; background: var(--bg); }
 
-.bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; align-items: baseline; padding-block: 1.5rem; }
-.name { color: var(--ink); font: 700 1.125rem var(--mono); text-decoration: none; }
+.bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; align-items: center; padding-block: 1.5rem; }
+.name { display: flex; align-items: center; gap: 0.6rem; color: var(--ink); font: 700 1.25rem var(--mono); text-decoration: none; }
+.name .be { color: var(--brand); }
 nav { display: flex; gap: 1.5rem; }
 nav a { color: var(--ink); }
 
