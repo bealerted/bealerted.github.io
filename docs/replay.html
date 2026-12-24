@@ -34,6 +34,7 @@
         <li><a href="rules.html">Rule files</a></li>
         <li><a href="templates.html">Templates</a></li>
         <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="unit-tests.html">Unit tests</a></li>
         <li><a href="replay.html" aria-current="page">Replay</a></li>
       </ul>
       <p>Notifications</p>
@@ -79,7 +80,7 @@
           <dt><code>--rules-delay</code></dt>
           <dd>Wait after each rule, <code>5s</code> by default. New series are not visible at once in the storage, and the next rules may need them. Use <code>0s</code> if no rule reads the series of another.</dd>
           <dt><code>--max-points</code></dt>
-          <dd>Number of evaluations that a query asks for, <code>1000</code> by default. Reduce it if the queries are too large for the server.</dd>
+          <dd>Number of evaluations that are asked for and written together, <code>1000</code> by default. Reduce it if the queries are too large for a Prometheus server.</dd>
         </dl>
 
       <h2 id="how">How it works</h2>
@@ -90,11 +91,12 @@
         <li>A request that fails is tried 5 times, then the replay stops with an error. What is already written stays: start it again, with a later <code>--from</code> or fewer rules.</li>
         <li>If the rule itself has an error at some times, such as a result over its <code>limit</code>, the others are written, and the exit code is <code>1</code>.</li>
       </ul>
-      <p>For metrics, bealerted asks for many evaluations in one query. A few functions depend on the period of the query, such as <code>range_avg</code> and <code>running_sum</code> in MetricsQL or <code>start()</code> and <code>end()</code> in PromQL: rules that use them have other results than with <code>run</code>. For logs, there is one query for each evaluation, so any rule works, with or without a time filter.</p>
+      <p>For VictoriaMetrics and VictoriaLogs, there is one query for each evaluation, the same as with <code>run</code>, so any rule works.</p>
+      <p>For Prometheus, bealerted asks for many evaluations in one query. A few functions depend on the period of the query, such as <code>start()</code> and <code>end()</code>: rules that use them have other results than with <code>run</code>.</p>
 
       <h2 id="vmalert">Differences from vmalert</h2>
-      <p>The values are the same. These points change:</p>
       <ul>
+        <li>With VictoriaMetrics, the values are those of <code>run</code>. vmalert uses range queries, which can look further back or less far for the previous samples.</li>
         <li><code>-replay.timeFrom</code> is <code>--from</code>, <code>-replay.timeTo</code> is <code>--to</code>, <code>-replay.rulesDelay</code> is <code>--rules-delay</code> and <code>-replay.maxDatapointsPerQuery</code> is <code>--max-points</code>.</li>
         <li>There is no option for the number of attempts nor for several queries at the same time.</li>
         <li>The end of the alerts is written, so that they do not look active for a few more minutes.</li>

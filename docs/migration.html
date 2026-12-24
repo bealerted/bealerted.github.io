@@ -34,6 +34,7 @@
         <li><a href="rules.html">Rule files</a></li>
         <li><a href="templates.html">Templates</a></li>
         <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="unit-tests.html">Unit tests</a></li>
         <li><a href="replay.html">Replay</a></li>
       </ul>
       <p>Notifications</p>
@@ -114,12 +115,14 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>-configCheckInterval</code></td><td>None: <a href="command-line.html#reload">ask for a reload</a> after a change</td></tr>
             <tr><td><code>-notifier.config</code></td><td><code>alertmanagers</code>, with a name for each item. The <a href="configuration.html#discovery">discovery</a> with Consul, DNS or a list has the same settings, and <a href="configuration.html#relabeling"><code>alert_relabel_configs</code></a> too</td></tr>
             <tr><td><code>-rule.templates</code></td><td><a href="templates.html#files"><code>--templates</code></a>, with the same files</td></tr>
+            <tr><td><code>vmalert-tool unittest</code></td><td>The command <a href="unit-tests.html"><code>test-rules</code></a>, with the same files</td></tr>
             <tr><td><code>-replay.*</code></td><td>The command <a href="replay.html"><code>replay</code></a></td></tr>
           </tbody>
         </table>
       </div>
 
       <h2 id="prometheus">From the rules of Prometheus</h2>
+      <p>The files of <code>promtool test rules</code> work with <a href="unit-tests.html"><code>test-rules</code></a>.</p>
       <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. The mechanisms of <code>alerting</code> with static addresses, files, HTTP, DNS or Consul can be <a href="configuration.html#discovery">copied</a>; the others, such as <code>kubernetes_sd_configs</code>, do not exist in bealerted. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
       <ul>
         <li>Copy <code>alert_relabel_configs</code> to the <a href="configuration.html#relabeling">configuration</a> of bealerted.</li>

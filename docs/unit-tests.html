@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unit tests - BeAlerted documentation</title>
+  <meta name="description" content="Unit tests of alerting and recording rules with bealerted, in the format of promtool and vmalert-tool.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <p>Start</p>
+      <ul>
+        <li><a href="./">Get started</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="migration.html">Migration</a></li>
+      </ul>
+      <p>Rules</p>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="rules.html">Rule files</a></li>
+        <li><a href="templates.html">Templates</a></li>
+        <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="unit-tests.html" aria-current="page">Unit tests</a></li>
+        <li><a href="replay.html">Replay</a></li>
+      </ul>
+      <p>Notifications</p>
+      <ul>
+        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="high-availability.html">High availability</a></li>
+      </ul>
+      <p>Reference</p>
+      <ul>
+        <li><a href="web-interface.html">Web interface</a></li>
+        <li><a href="security.html">Passwords and HTTPS</a></li>
+        <li><a href="command-line.html">Command line</a></li>
+        <li><a href="api.html">HTTP API and metrics</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Unit tests</h1>
+      <p><code>bealerted test-rules</code> checks that your rules do what you expect, without any server. It reads the files of <code>promtool test rules</code> and of <code>vmalert-tool unittest</code>.</p>
+      <p>This is <code>rules.yml</code>:</p>
+      <pre tabindex="0" aria-label="Rule to test"><code>groups:
+  - name: hosts
+    rules:
+      - alert: HostDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $labels.instance }} is down"</code></pre>
+      <p>And its test, <code>tests.yml</code>. The host answers twice, then stops:</p>
+      <pre tabindex="0" aria-label="Test file"><code>rule_files:
+  - rules.yml
+
+tests:
+  - name: a host stops
+    interval: 1m
+    input_series:
+      - series: 'up{instance="web-1"}'
+        values: '1 1 0x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: HostDown
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: HostDown
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              instance: web-1
+            exp_annotations:
+              summary: "web-1 is down"</code></pre>
+      <pre tabindex="0" aria-label="Run the tests"><code>bealerted test-rules tests.yml
+tests.yml: passed, tests: 1</code></pre>
+      <p>If a test fails, bealerted shows what is missing and what is not expected, and the exit code is <code>1</code>:</p>
+      <pre tabindex="0" aria-label="Failed test"><code>tests.yml:11:9: test "a host stops": alert "HostDown" at 6m
+    expected, not firing: {alertname="HostDown", instance="web-1", severity="page"}, annotations: {summary="web-1 is down"}</code></pre>
+
+      <h2 id="language">PromQL or MetricsQL</h2>
+      <p>The expressions are evaluated by the code of Prometheus and VictoriaMetrics themselves, which is in bealerted.</p>
+      <ul>
+        <li>With <code>--config bealerted.yml</code>, each group uses the language of its <a href="configuration.html#datasources">data source</a>. This is the best choice, as the tests then work like <code>run</code>. The <code>external_labels</code> and <code>external_url</code> of the configuration are used too, unless the test has its own.</li>
+        <li>Without it, the rules are read as PromQL. They are read as MetricsQL if the file has a field that only vmalert-tool knows: <code>metricsql_expr_test</code> or <code>groupname</code>.</li>
+      </ul>
+      <p>Rules on logs cannot be tested. The others of the same file can.</p>
+
+      <h2 id="file">Test file</h2>
+        <dl class="fields">
+          <dt><code>rule_files</code></dt>
+          <dd>Rule files to load, relative to the test file. Patterns such as <code>rules/*.yml</code> work.</dd>
+          <dt><code>evaluation_interval</code> <span>default: 1m</span></dt>
+          <dd>Time between two evaluations, for all the groups: their own <code>interval</code> is not used.</dd>
+          <dt><code>group_eval_order</code></dt>
+          <dd>Names of the groups in the order of their evaluation, if one reads the series of another. By default, it is the order of the files.</dd>
+          <dt><code>fuzzy_compare</code> <span>default: false</span></dt>
+          <dd>Accept the smallest rounding difference between two values.</dd>
+          <dt><code>tests</code></dt>
+          <dd>The tests. Each one starts without any data.</dd>
+        </dl>
+      <p>A test has these fields:</p>
+        <dl class="fields">
+          <dt><code>name</code></dt>
+          <dd>Shown in the errors, and used by <code>--run</code>.</dd>
+          <dt><code>interval</code></dt>
+          <dd>Time between two values of the series.</dd>
+          <dt><code>input_series</code></dt>
+          <dd>The data: a <code>series</code> and its <code>values</code>, separated by spaces. <code>1+2x3</code> gives 1, 3, 5 and 7. <code>4x2</code> gives 4 three times. <code>_</code> is a missing value, and <code>stale</code> ends the series.</dd>
+          <dt><code>alert_rule_test</code></dt>
+          <dd>The alerts that must be firing at <code>eval_time</code> for the rule <code>alertname</code>, and no others. <code>groupname</code> chooses the group. The labels <code>alertname</code> and <code>alertgroup</code> are not needed in <code>exp_labels</code>. With <code>groupname</code>, they must include the external labels.</dd>
+          <dt><code>promql_expr_test</code>, <code>metricsql_expr_test</code></dt>
+          <dd>The result that an expression must have at <code>eval_time</code>, such as the name of a recording rule: a list of <code>labels</code> and <code>value</code> in <code>exp_samples</code>.</dd>
+          <dt><code>external_labels</code>, <code>external_url</code></dt>
+          <dd>Values for the templates.</dd>
+          <dt><code>start_timestamp</code></dt>
+          <dd>Date of the first evaluation. By default, it is 1970-01-01, or 2000-01-01 if the test uses MetricsQL. Set it to test rules that depend on the day or the hour.</dd>
+        </dl>
+
+      <h2 id="options">Options</h2>
+        <dl class="fields">
+          <dt><code>--config</code></dt>
+          <dd>Configuration that gives the <a href="#language">language</a> of the rules.</dd>
+          <dt><code>--templates</code></dt>
+          <dd><a href="templates.html#files">Template files</a> of the rules.</dd>
+          <dt><code>--run</code></dt>
+          <dd>Only run the tests whose name matches this regular expression.</dd>
+        </dl>
+
+      <h2 id="differences">Differences from promtool and vmalert-tool</h2>
+      <ul>
+        <li>An alert that no rule file has is an error. The other tools find no alert, so a test that expects none passes, even with a typing error in the name.</li>
+        <li>Without <code>group_eval_order</code>, the groups keep the order of the files. promtool may change it each time.</li>
+        <li>In PromQL, a rule can read what the previous ones of its group have just written, as in promtool. In MetricsQL, it reads what the previous evaluation wrote, as in vmalert-tool.</li>
+        <li><code>-external.label</code> and <code>-external.url</code> of vmalert-tool are in the file of <code>--config</code>.</li>
+        <li>MetricsQL tests cannot use native histograms, nor dates before 1970-01-02 or in the future.</li>
+      </ul>
+      <p class="next">Next: <a href="replay.html">Replay</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
