@@ -60,6 +60,8 @@
 
       <h2 id="pages">Pages</h2>
       <dl class="fields">
+        <dt>Home</dt>
+        <dd>The current state in a few numbers, and the alerts of the last days. <a href="#home">What it counts</a>.</dd>
         <dt>Alerts</dt>
         <dd>Active alerts, in the groups of your routes, with what mutes them. Without <code>--alertmanager-config</code>, they are in the groups of the rules, and the pending ones are there too.</dd>
         <dt>History</dt>
@@ -76,6 +78,24 @@
         <dd>Version, <a href="command-line.html#reload">reload</a> of the files, <a href="alertmanager.html#restart">storage</a>, <a href="high-availability.html">cluster</a> and remote write.</dd>
       </dl>
       <p>The address of a page keeps its filters, so you can share it. The gear button has the theme and the time zone, which stay in your browser.</p>
+
+      <h2 id="home">Home page</h2>
+      <p>Select a number, a day or a data source to open the page with the details.</p>
+      <dl class="fields">
+        <dt>Firing alerts</dt>
+        <dd>Those that no silence mutes, then all of them. Without <code>--alertmanager-config</code>, there are no silences, so there is only the total.</dd>
+        <dt>Firing rules</dt>
+        <dd>Rules with at least one firing alert, then all the rules, recording rules included.</dd>
+        <dt>Levels</dt>
+        <dd>Firing alerts, silenced or not, whose label <code>level</code> is <code>critical</code>, <code>high</code>, <code>medium</code> or <code>low</code>, in upper or lower case. They are only there if a rule or a firing alert has this label.</dd>
+        <dt>Alerts by day</dt>
+        <dd>How many alerts started each day, in the time zone of the settings. The period goes up to 365 days, but not beyond what the <a href="#history">history</a> keeps.</dd>
+        <dt>Alerts sent by receiver</dt>
+        <dd>How many alerts of the same period each receiver was notified of. An alert counts once for a receiver, even if it has several channels or if the notification is repeated. Only with <code>--alertmanager-config</code>.</dd>
+        <dt>Data sources</dt>
+        <dd>Share of each data source in the firing alerts of the rules, and in the rules. Only with at least two data sources.</dd>
+      </dl>
+      <p>The days and the receivers come from the history: they are not there if it is disabled. The receivers are counted from the version that brought this page.</p>
 
       <h2 id="filter">Filter the alerts</h2>
       <p>The filter takes matchers, words, or both. An alert must match all of them:</p>
