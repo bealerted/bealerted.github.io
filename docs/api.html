@@ -120,6 +120,9 @@
             <tr><td><code>bealerted_alert_groups</code></td><td>Groups of alerts of all the routes</td></tr>
             <tr><td><code>bealerted_received_alerts_total</code></td><td>Alerts received by the API, by <code>status</code>: <code>firing</code> or <code>resolved</code></td></tr>
             <tr><td><code>bealerted_received_alerts_invalid_total</code></td><td>Received alerts that are invalid</td></tr>
+            <tr><td><code>bealerted_receiver_notifications_total</code></td><td>Notifications sent, by <code>receiver</code> and <code>channel</code>, such as <code>slack[0]</code></td></tr>
+            <tr><td><code>bealerted_receiver_notifications_failed_total</code></td><td>Notifications that failed after all the attempts, with the same labels</td></tr>
+            <tr><td><code>bealerted_receiver_failed_requests_total</code></td><td>Attempts that failed, with the same labels</td></tr>
           </tbody>
         </table>
       </div>
@@ -152,7 +155,9 @@
         for: 10m
       - alert: BealertedCannotSend
         expr: increase(bealerted_notifications_failed_requests_total[5m]) &gt; 0
-        for: 10m</code></pre>
+        for: 10m
+      - alert: BealertedCannotNotify
+        expr: increase(bealerted_receiver_notifications_failed_total[15m]) &gt; 0</code></pre>
       <p class="next">Next: <a href="alertmanager.html">Alertmanager configuration</a></p>
     </main>
   </div>

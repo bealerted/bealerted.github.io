@@ -36,7 +36,7 @@
 
     <main id="main">
       <h1>Get started</h1>
-      <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules and sends the alerts to an Alertmanager, but it is young and has no release yet. Do not rely on it alone for monitoring.</p>
+      <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules and sends the alerts to an Alertmanager or directly to people, but it is young and has no release yet. Do not rely on it alone for monitoring.</p>
 
       <h2 id="build">Build bealerted</h2>
       <p>There is no release yet, so you need to build it from source. This requires Go 1.26.12 or later, <code>make</code> and <code>git</code>.</p>
@@ -80,7 +80,7 @@ rules.yml: valid, groups: 1, rules: 1</code></pre>
       <p>While it runs, <a href="http://localhost:8880/api/v1/alerts">localhost:8880/api/v1/alerts</a> lists the active alerts. After a change of the files, <a href="command-line.html#reload">reload</a> them.</p>
 
       <h2 id="send">Send the alerts</h2>
-      <p>To receive notifications, add your Alertmanager to <code>bealerted.yml</code>:</p>
+      <p>To receive notifications, add your Alertmanager to <code>bealerted.yml</code>, or let bealerted <a href="alertmanager.html">replace it</a>:</p>
       <pre tabindex="0" aria-label="Alertmanager in the configuration"><code>alertmanagers:
   - name: main
     url: http://localhost:9093</code></pre>
