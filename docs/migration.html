@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Migration - bealerted documentation</title>
+  <meta name="description" content="Replace vmalert, Prometheus alerting rules or Alertmanager with bealerted, step by step.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rules</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+          <li><a href="migration.html" aria-current="page">Migration</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Migration</h1>
+      <p>bealerted reads your existing files, so you can try it next to your current tools, then switch. You can replace vmalert, Alertmanager, or both, in any order.</p>
+
+      <h2 id="limits">Before you start</h2>
+      <p>Keep your current tools if you need one of these, which bealerted does not have yet:</p>
+      <ul>
+        <li>Several instances that work together, like a cluster of Alertmanager.</li>
+        <li>A web interface. Use <code>amtool</code> to manage the silences. The links to Alertmanager in the notifications lead to bealerted, where there is no page to see.</li>
+        <li>Authentication or TLS on the API, without a reverse proxy.</li>
+        <li>A channel that is not <a href="alertmanager.html">in the list</a>, such as PagerDuty or Opsgenie.</li>
+        <li>From vmalert: template files, relabeling of the alerts, replay of the past, and discovery of the Alertmanagers.</li>
+      </ul>
+
+      <h2 id="alertmanager">From Alertmanager</h2>
+      <ol>
+        <li>Check your file. An error tells what is not supported:
+          <pre tabindex="0" aria-label="Check the file of Alertmanager"><code>bealerted check --alertmanager-config alertmanager.yml</code></pre></li>
+        <li>Start bealerted next to your Alertmanager. It only logs the notifications:
+          <pre tabindex="0" aria-label="Try bealerted"><code>bealerted run --alertmanager-config alertmanager.yml --log-notifications</code></pre></li>
+        <li>Send the alerts to both: <a href="alertmanager.html#receive">add bealerted</a> to Prometheus or vmalert. Compare for a few days.</li>
+        <li>Copy the silences:
+          <pre tabindex="0" aria-label="Copy the silences"><code>amtool --alertmanager.url=http://localhost:9093 silence query -o json &gt; silences.json
+amtool --alertmanager.url=http://localhost:8880 silence import --force silences.json</code></pre></li>
+        <li>Stop Alertmanager, then restart bealerted without <code>--log-notifications</code>. The alerts that fire at that time are notified once more, as bealerted does not know what Alertmanager sent.</li>
+        <li>Remove Alertmanager from Prometheus or vmalert.</li>
+      </ol>
+      <p>Its options have an equivalent:</p>
+      <div class="table" tabindex="0" role="region" aria-label="Options of Alertmanager">
+        <table>
+          <thead><tr><th scope="col">Alertmanager</th><th scope="col">bealerted</th></tr></thead>
+          <tbody>
+            <tr><td><code>--config.file</code></td><td><code>--alertmanager-config</code></td></tr>
+            <tr><td><code>--storage.path</code></td><td><code>--storage-path</code>. The files have another format</td></tr>
+            <tr><td><code>--web.listen-address</code></td><td><code>--listen</code>. The default is <code>localhost:8880</code>, not <code>:9093</code></td></tr>
+            <tr><td><code>--web.external-url</code></td><td><code>--external-url</code></td></tr>
+            <tr><td><code>--data.retention</code></td><td>None: expired silences are kept for 5 days, the default of Alertmanager</td></tr>
+            <tr><td><code>--web.config.file</code>, <code>--cluster.*</code></td><td>Not available</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>See also the <a href="alertmanager.html#differences">differences</a>.</p>
+
+      <h2 id="vmalert">From vmalert</h2>
+      <ol>
+        <li>Write <code>bealerted.yml</code> from the options of vmalert, with the table below.</li>
+        <li>Check it with your rules. A few files that vmalert accepts are <a href="rules.html#differences">refused</a>:
+          <pre tabindex="0" aria-label="Check the rules"><code>bealerted check --config bealerted.yml 'rules/*.yml'</code></pre></li>
+        <li>Try it without <code>alertmanagers</code>: the alerts are only logged. If you have recording rules, set <code>remote_write</code> to a test server, so that two programs do not write the same series.</li>
+        <li>Stop vmalert, then restart bealerted with <code>alertmanagers</code> and the real <code>remote_write</code>. It <a href="evaluation.html#restart">reads the state</a> that vmalert wrote, so the alerts keep their start.</li>
+      </ol>
+      <div class="table" tabindex="0" role="region" aria-label="Options of vmalert">
+        <table>
+          <thead><tr><th scope="col">vmalert</th><th scope="col">bealerted</th></tr></thead>
+          <tbody>
+            <tr><td><code>-rule</code></td><td>The files at the end of the command</td></tr>
+            <tr><td><code>-datasource.url</code></td><td><a href="configuration.html#datasources"><code>datasources</code></a>, with a name and a type</td></tr>
+            <tr><td><code>-notifier.url</code></td><td><code>alertmanagers</code>, or <code>--alertmanager-config</code> to replace Alertmanager too</td></tr>
+            <tr><td><code>-remoteWrite.url</code></td><td><code>remote_write</code>, with the full address: add <code>/api/v1/write</code></td></tr>
+            <tr><td><code>-remoteRead.url</code></td><td><code>restore_from</code>, the name of a data source. Often not needed</td></tr>
+            <tr><td><code>-evaluationInterval</code></td><td><code>evaluation_interval</code></td></tr>
+            <tr><td><code>-rule.resendDelay</code></td><td><code>resend_delay</code></td></tr>
+            <tr><td><code>-external.label</code></td><td><code>external_labels</code></td></tr>
+            <tr><td><code>-external.url</code></td><td><code>external_url</code></td></tr>
+            <tr><td><code>-httpListenAddr</code></td><td><code>--listen</code></td></tr>
+            <tr><td><code>-dryRun</code></td><td>The command <code>check</code></td></tr>
+            <tr><td><code>-configCheckInterval</code></td><td>None: <a href="command-line.html#reload">ask for a reload</a> after a change</td></tr>
+            <tr><td><code>-rule.templates</code>, <code>-notifier.config</code>, <code>-replay.*</code></td><td>Not available</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="prometheus">From the rules of Prometheus</h2>
+      <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
+      <ul>
+        <li>Recording rules need a server that accepts <a href="configuration.html#remote-write">remote write</a>.</li>
+        <li>Each alert has one more label, <code>alertgroup</code>, the name of its group. Check the routes that group by all labels.</li>
+      </ul>
+      <p class="next">Next: <a href="alertmanager.html">Alertmanager configuration</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
