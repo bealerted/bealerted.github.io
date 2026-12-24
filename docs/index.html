@@ -24,6 +24,7 @@
     <nav class="docs-nav" aria-label="Documentation">
       <ul>
           <li><a href="./" aria-current="page">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
           <li><a href="configuration.html">Configuration</a></li>
           <li><a href="rules.html">Rules</a></li>
           <li><a href="templates.html">Templates</a></li>
@@ -31,6 +32,7 @@
           <li><a href="command-line.html">Command line</a></li>
           <li><a href="api.html">HTTP API and metrics</a></li>
           <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+          <li><a href="migration.html">Migration</a></li>
       </ul>
     </nav>
 
@@ -39,7 +41,7 @@
       <p class="status"><strong>Early development.</strong> bealerted evaluates alerting rules and sends the alerts to an Alertmanager or directly to people, but it is young and has no release yet. Do not rely on it alone for monitoring.</p>
 
       <h2 id="build">Build bealerted</h2>
-      <p>There is no release yet, so you need to build it from source. This requires Go 1.26.12 or later, <code>make</code> and <code>git</code>.</p>
+      <p>There is no release yet, so you need to build it from source. <a href="installation.html">Installation</a> describes the packages and the Docker image. This requires Go 1.26.12 or later, <code>make</code> and <code>git</code>.</p>
       <pre tabindex="0" aria-label="Build commands"><code>git clone https://github.com/bealerted/bealerted.git
 cd bealerted
 make build
@@ -84,7 +86,8 @@ rules.yml: valid, groups: 1, rules: 1</code></pre>
       <pre tabindex="0" aria-label="Alertmanager in the configuration"><code>alertmanagers:
   - name: main
     url: http://localhost:9093</code></pre>
-      <p class="next">Next: <a href="configuration.html">Configuration</a></p>
+      <p>If you already use vmalert or Alertmanager, follow the <a href="migration.html">migration guide</a>.</p>
+      <p class="next">Next: <a href="installation.html">Installation</a></p>
     </main>
   </div>
 

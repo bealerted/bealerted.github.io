@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installation - bealerted documentation</title>
+  <meta name="description" content="Install bealerted with a Debian or RPM package, Docker or a binary, and run it as a service.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../">bealerted</a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html" aria-current="page">Installation</a></li>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rules</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+          <li><a href="migration.html">Migration</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Installation</h1>
+      <p class="status"><strong>There is no release yet.</strong> The packages, the image and the binaries below will come with the first one. Until then, <a href="#source">build them</a> yourself.</p>
+
+      <h2 id="packages">Debian and RPM packages</h2>
+      <p>Each <a href="https://github.com/bealerted/bealerted/releases">release</a> has packages for Debian, Ubuntu, Fedora and similar systems, for the processors <code>amd64</code>, <code>arm64</code>, <code>armv7</code> and <code>386</code>. Download the one of your system, then install it:</p>
+      <pre tabindex="0" aria-label="Install a package"><code>sudo apt install ./bealerted_*_amd64.deb     # Debian, Ubuntu
+sudo dnf install ./bealerted-*.x86_64.rpm    # Fedora</code></pre>
+      <p>The service does not start by itself, as it needs a configuration first:</p>
+      <ol>
+        <li>Put your files in <code>/etc/bealerted</code>. If they hold secrets, only let the group <code>bealerted</code> read them:
+          <pre tabindex="0" aria-label="Install a configuration file"><code>sudo install -m 0640 -g bealerted alertmanager.yml /etc/bealerted/</code></pre></li>
+        <li>Choose the options in <code>/etc/default/bealerted</code>. By default, bealerted replaces Alertmanager, with <code>/etc/bealerted/alertmanager.yml</code>. The file has examples to evaluate rules.</li>
+        <li>Start the service, now and at each boot:
+          <pre tabindex="0" aria-label="Start the service"><code>sudo systemctl enable --now bealerted
+journalctl -u bealerted</code></pre></li>
+      </ol>
+      <p>After a change of the files, use <code>sudo systemctl reload bealerted</code>. An upgrade of the package restarts the service. The <a href="alertmanager.html#restart">state</a> is in <code>/var/lib/bealerted</code>, and remains if you remove the package.</p>
+      <p>The service runs as its own user, without any privilege, and can only write its state.</p>
+
+      <h2 id="docker">Docker</h2>
+      <p>The image <code>ghcr.io/bealerted/bealerted</code> exists for <code>amd64</code>, <code>arm64</code> and <code>armv7</code>. Its tags are the versions, such as <code>0.1.0</code>, and <code>latest</code>.</p>
+      <pre tabindex="0" aria-label="Run the image"><code>docker run -d --name bealerted -p 127.0.0.1:8880:8880 \
+  -v "$PWD/config:/etc/bealerted:ro" -v bealerted:/var/lib/bealerted \
+  ghcr.io/bealerted/bealerted:latest \
+  run --alertmanager-config /etc/bealerted/alertmanager.yml --listen :8880</code></pre>
+      <ul>
+        <li>Mount the directory of your files, not each file: otherwise a reload does not see a file that is replaced.</li>
+        <li>The files must be readable by the user <code>65532</code>, who has no privilege.</li>
+        <li>Without the volume <code>/var/lib/bealerted</code>, a new container starts without your silences.</li>
+        <li>Reload with <code>docker kill -s HUP bealerted</code>.</li>
+        <li>In a container, <code>localhost</code> is the container itself: use the name or address of your other servers.</li>
+      </ul>
+      <p>There is also an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/compose.yml">Docker Compose</a>.</p>
+
+      <h2 id="binaries">Binaries</h2>
+      <p>Each release has archives for Linux, macOS, FreeBSD, NetBSD and OpenBSD. The binary needs nothing else.</p>
+      <p>Check what you downloaded with <code>sha256sums.txt</code>, or check that it was built from the code of the release:</p>
+      <pre tabindex="0" aria-label="Check a download"><code>sha256sum --check --ignore-missing sha256sums.txt
+gh attestation verify bealerted_*.tar.gz --repo bealerted/bealerted</code></pre>
+
+      <h2 id="source">Build from source</h2>
+      <p>This requires Go 1.26.12 or later, <code>make</code> and <code>git</code>:</p>
+      <pre tabindex="0" aria-label="Build commands"><code>git clone https://github.com/bealerted/bealerted.git
+cd bealerted
+make build                    # bin/bealerted
+make build licenses package   # Debian and RPM packages, in dist/
+make image                    # Docker image bealerted:dev</code></pre>
+
+      <h2 id="exposure">Open it to other machines</h2>
+      <p>bealerted only listens on <code>localhost:8880</code> by default, as its <a href="api.html">API</a> has no authentication: anyone who can reach it can create a silence. If other machines need it, add <code>--listen :8880</code> and limit who can connect, with a firewall or a reverse proxy.</p>
+      <p>Monitor bealerted from another server too: if it stops, it cannot tell you.</p>
+      <p class="next">Next: <a href="configuration.html">Configuration</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
