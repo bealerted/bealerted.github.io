@@ -112,6 +112,10 @@
         <li>In a <a href="high-availability.html">cluster</a>, each instance has its own history: one that was stopped does not have the alerts of this time.</li>
       </ul>
 
+      <h2 id="failures">Failures of the notifications</h2>
+      <p>In Notifiers, open a receiver, then a channel, to see its recent failures: when, the error, the group and the number of alerts. <b>Lost</b> means that nobody got the notification, <b>sent later</b> that another attempt succeeded.</p>
+      <p>They are kept for one day, 100 for each channel at most, in the directory of <code>--storage-path</code> with the alerts: after a restart, a channel in error is still in red. If you restart to repair a channel, it remains in error until it sends a notification, or until the end of this day. <a href="command-line.html#run"><code>--failure-retention</code></a> changes the duration.</p>
+
       <h2 id="silence">Silence an alert</h2>
       <ol>
         <li>Open the alert and select Silence. The form has all its labels.</li>

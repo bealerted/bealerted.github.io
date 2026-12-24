@@ -107,6 +107,8 @@
         <dd>The <a href="web-interface.html#home">home page</a> of the web interface, which then opens on the alerts.</dd>
         <dt><code>history</code></dt>
         <dd>The <a href="web-interface.html#history">history of the alerts</a>, as <code>--history-retention 0</code>. The files already written remain. This one needs a restart.</dd>
+        <dt><code>notifier_failures</code></dt>
+        <dd>The <a href="web-interface.html#failures">recent failures of the notifications</a>, as <code>--failure-retention 0</code>. The last error of a channel is still shown, until a restart. This one needs a restart too.</dd>
         <dt><code>receiver_tests</code></dt>
         <dd>The <a href="channels.html#test">test of a receiver</a> from the web interface. The command <code>test-receiver</code> remains.</dd>
         <dt><code>datasource_checks</code></dt>
@@ -116,7 +118,7 @@
         <dt><code>http_reload</code></dt>
         <dd>The reload with <code>POST /-/reload</code>, and its button. The signal <code>SIGHUP</code> <a href="command-line.html#reload">remains</a>.</dd>
       </dl>
-      <p>A <a href="command-line.html#reload">reload</a> applies the changes, except for the history. If you only use <code>--alertmanager-config</code>, add <code>--config</code> with a file that only has <code>features</code>: it needs no data source and no rules.</p>
+      <p>A <a href="command-line.html#reload">reload</a> applies the changes, except for <code>history</code> and <code>notifier_failures</code>. If you only use <code>--alertmanager-config</code>, add <code>--config</code> with a file that only has <code>features</code>: it needs no data source and no rules.</p>
 
       <h2 id="datasources">Data sources</h2>
       <p>At least one data source is required. Its type sets the query language of the rules that use it:</p>
