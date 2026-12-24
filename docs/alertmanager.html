@@ -84,7 +84,7 @@ receivers:
       <ul>
         <li>The routes and their matchers, in the current and the old format.</li>
         <li>Inhibition rules, time intervals and template files.</li>
-        <li>Ten <a href="channels.html">notification channels</a>, with all their settings: Discord, email, Google Chat, Gotify, Microsoft Teams, ntfy, Rocket.Chat, Slack, Telegram and webhook.</li>
+        <li>All the <a href="channels.html">notification channels</a>, with all their settings, and three more: Google Chat, Gotify and ntfy.</li>
       </ul>
       <p>The <a href="https://prometheus.io/docs/alerting/latest/configuration/">documentation of Alertmanager</a> describes the routes, the matchers, the time intervals and the inhibition rules. The reference is version 0.35.</p>
 
@@ -144,11 +144,9 @@ receivers:
       <h2 id="unsupported">What is not supported</h2>
       <p>These give an error, as your notifications would be lost otherwise:</p>
       <ul>
-        <li>The channels that are not <a href="channels.html">in the list</a>, such as PagerDuty or Opsgenie. <a href="https://github.com/bealerted/bealerted/issues">Tell us</a> which one you need.</li>
         <li><code>tracing</code> and <code>event_recorder</code>.</li>
         <li>The settings that end with <code>_ref</code>, which require a secret manager.</li>
       </ul>
-      <p>The global settings of the other channels, such as <code>pagerduty_url</code>, are accepted without any effect.</p>
 
       <h2 id="differences">Differences from Alertmanager</h2>
       <ul>
@@ -156,6 +154,11 @@ receivers:
         <li>An HTML message that is too long for Telegram is replaced with its subject.</li>
         <li>In emails, names with accents are written correctly in the addresses.</li>
         <li>All the settings of the Rocket.Chat <code>actions</code> are sent. Like Alertmanager, bealerted does not send <code>link_names</code>.</li>
+        <li>If Amazon SNS accepts a message but its answer cannot be read, the message is not sent again. For its FIFO topics, a message is only a duplicate if the state of the alerts is the same, so a quick change is not lost.</li>
+        <li>For Opsgenie, the spaces around tags, actions and teams are removed, as well as the responders without a name.</li>
+        <li>If the token of WeChat is refused, bealerted gets a new one and tries again.</li>
+        <li>If the messages of Pushover are used up for the month, bealerted does not insist.</li>
+        <li>A missing token for incident.io is an error, and so are several targets for Amazon SNS.</li>
         <li>A text with an invalid template, or that uses a template that does not exist, is an error. Alertmanager only finds it when it sends the notification.</li>
         <li>A password given both directly and in a file is always an error.</li>
         <li>The file must have a single YAML document. Alertmanager ignores the next ones.</li>

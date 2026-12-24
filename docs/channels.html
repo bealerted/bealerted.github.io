@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notification channels - BeAlerted documentation</title>
-  <meta name="description" content="Settings of the ten notification channels: Discord, email, Google Chat, Gotify, Microsoft Teams, ntfy, Rocket.Chat, Slack, Telegram and webhook.">
+  <meta name="description" content="Settings of the twenty notification channels, such as email, Slack, Microsoft Teams, PagerDuty, Jira, Telegram, ntfy and webhook.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
@@ -51,7 +51,7 @@
 
     <main id="main">
       <h1>Notification channels</h1>
-      <p>Ten channels tell people, or programs, that something is wrong. They are in the receivers of the <a href="alertmanager.html">Alertmanager configuration</a>, given with <code>--alertmanager-config</code>. A receiver can have several channels, and several of the same type:</p>
+      <p>Twenty channels tell people, or programs, that something is wrong. They are in the receivers of the <a href="alertmanager.html">Alertmanager configuration</a>, given with <code>--alertmanager-config</code>. A receiver can have several channels, and several of the same type:</p>
       <pre tabindex="0" aria-label="Receiver with two channels"><code>route:
   receiver: ops
 receivers:
@@ -66,24 +66,34 @@ receivers:
         <table>
           <thead><tr><th scope="col">Channel</th><th scope="col">Setting</th><th scope="col">Resolved alerts</th><th scope="col">Exists in Alertmanager</th></tr></thead>
           <tbody>
+            <tr><td><a href="#sns">Amazon SNS</a></td><td><code>sns_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#discord">Discord</a></td><td><code>discord_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#email">Email</a></td><td><code>email_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
             <tr><td><a href="#googlechat">Google Chat</a></td><td><code>googlechat_configs</code></td><td>Yes</td><td>No</td></tr>
             <tr><td><a href="#gotify">Gotify</a></td><td><code>gotify_configs</code></td><td>Yes</td><td>No</td></tr>
+            <tr><td><a href="#incidentio">incident.io</a></td><td><code>incidentio_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#jira">Jira</a></td><td><code>jira_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#mattermost">Mattermost</a></td><td><code>mattermost_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#msteams">Microsoft Teams</a></td><td><code>msteamsv2_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#ntfy">ntfy</a></td><td><code>ntfy_configs</code></td><td>Yes</td><td>No</td></tr>
+            <tr><td><a href="#opsgenie">Opsgenie</a></td><td><code>opsgenie_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#pagerduty">PagerDuty</a></td><td><code>pagerduty_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#pushover">Pushover</a></td><td><code>pushover_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#rocketchat">Rocket.Chat</a></td><td><code>rocketchat_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
             <tr><td><a href="#slack">Slack</a></td><td><code>slack_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
+            <tr><td><a href="#victorops">Splunk On-Call</a></td><td><code>victorops_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#telegram">Telegram</a></td><td><code>telegram_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#webex">Webex</a></td><td><code>webex_configs</code></td><td>Yes</td><td>Yes</td></tr>
             <tr><td><a href="#webhook">Webhook</a></td><td><code>webhook_configs</code></td><td>Yes</td><td>Yes</td></tr>
+            <tr><td><a href="#wechat">WeChat</a></td><td><code>wechat_configs</code></td><td>Only with <code>send_resolved: true</code></td><td>Yes</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Alertmanager refuses a file that uses one of the three channels it does not have. Any other channel, such as PagerDuty or Opsgenie, is an error in bealerted: <a href="https://github.com/bealerted/bealerted/issues">tell us</a> which one you need.</p>
+      <p>bealerted has all the channels of Alertmanager 0.35. Alertmanager refuses a file that uses one of the three it does not have. If you need another channel, <a href="https://github.com/bealerted/bealerted/issues">tell us</a>, or use a <a href="#webhook">webhook</a>.</p>
       <h2 id="common">Common settings</h2>
       <p>In the tables of this page, a star marks the settings that are <a href="#texts">templates</a>.</p>
       <h3 id="resolved">Resolved alerts</h3>
-      <p>With <code>send_resolved: true</code>, a channel also notifies the end of the alerts. As in Alertmanager, email, Rocket.Chat and Slack do not do it by default.</p>
+      <p>With <code>send_resolved: true</code>, a channel also notifies the end of the alerts. As in Alertmanager, email, Rocket.Chat, Slack and WeChat do not do it by default.</p>
       <h3 id="secrets">Passwords and tokens</h3>
       <p>Tokens, passwords and webhook addresses are secrets. Each can be in a file, with the setting that ends with <code>_file</code>. The file is read for each notification, so you can renew the secret without a reload. Use its full path. In the configuration, <code>%{NAME}</code> is also replaced with an <a href="configuration.html#secrets">environment variable</a>.</p>
       <h3 id="global">Settings for all the receivers</h3>
@@ -147,6 +157,46 @@ receivers:
       <pre tabindex="0" aria-label="Send a test alert"><code>curl http://localhost:8880/api/v2/alerts -H 'Content-Type: application/json' \
   -d '[{"labels": {"alertname": "Test"}, "annotations": {"summary": "This is a test"}}]'</code></pre>
       <p>The notification leaves after <code>group_wait</code>, 30 seconds by default. The alert ends by itself after <code>resolve_timeout</code>, 5 minutes by default. If nothing arrives, the logs of bealerted tell why. Add the labels that your routes need to choose the receiver.</p>
+      <h2 id="sns">Amazon SNS</h2>
+      <p><a href="https://docs.aws.amazon.com/sns/latest/dg/sns-create-topic.html">Create a topic</a> in Amazon SNS and add its subscribers, such as emails, queues or functions. SNS can also send a text message to a phone number. The account needs the permission <code>sns:Publish</code>.</p>
+      <pre tabindex="0" aria-label="Example for Amazon SNS"><code>receivers:
+  - name: ops
+    sns_configs:
+      - topic_arn: arn:aws:sns:eu-west-3:123456789012:alerts
+        sigv4:
+          region: eu-west-3</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Amazon SNS">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>topic_arn</code>*, <code>phone_number</code>* or <code>target_arn</code>*</td><td>one is required</td><td>Topic, phone number such as <code>+33612345678</code>, or application on a phone</td></tr>
+            <tr><td><code>subject</code>*</td><td>Status and labels</td><td>Subject, used for the emails</td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the message</td></tr>
+            <tr><td><code>attributes</code></td><td></td><td>Attributes of the message, to filter the subscribers. Their names and values are templates</td></tr>
+            <tr><td><code>sigv4</code></td><td></td><td>How to log in to AWS, see below</td></tr>
+            <tr><td><code>api_url</code>*</td><td>Address of the region</td><td>Address of the server</td></tr>
+            <tr><td><code>use_aws_http_client</code></td><td><code>false</code></td><td>Also use the certificates given by the configuration of AWS</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><code>subject</code> is written on one line and cut at 99 characters. <code>message</code> is cut at 256 KiB, or at 1,600 bytes for a phone number. A message that is cut has the attribute <code>truncated</code>.</li>
+        <li>For a FIFO topic, the messages of a group of alerts stay in order. SNS only removes a message sent twice for the same state of the alerts.</li>
+      </ul>
+      <h3 id="sns-login">Log in to AWS</h3>
+      <p>The best is to give a role to the machine or to the container: bealerted finds it by itself. It also reads the <a href="https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html">environment variables and the files of AWS</a>. <code>sigv4</code> can change these:</p>
+        <dl class="fields">
+          <dt><code>region</code> <span>default: the one of AWS_REGION or of the files</span></dt>
+          <dd>Region of the topic.</dd>
+          <dt><code>access_key</code>, <code>secret_key</code></dt>
+          <dd>Keys of an account, both or none.</dd>
+          <dt><code>profile</code></dt>
+          <dd>Profile in the files of AWS.</dd>
+          <dt><code>role_arn</code></dt>
+          <dd>Role to take, for example in another account. With it, you can also set <code>external_id</code>, <code>session_name</code>, <code>tags</code> and <code>use_fips_sts_endpoint</code>.</dd>
+        </dl>
       <h2 id="discord">Discord</h2>
       <p>In Discord, open the settings of the channel, then Integrations, and create a webhook. Its address is the only thing to give.</p>
       <pre tabindex="0" aria-label="Example for Discord"><code>receivers:
@@ -253,6 +303,110 @@ receivers:
         </table>
       </div>
       <p>The defaults that start with <code>gotify_</code> are settings of <code>global</code>.</p>
+      <h2 id="incidentio">incident.io</h2>
+      <p>In incident.io, open Alerts, then add a source of the type Alertmanager. It gives you an address and a token.</p>
+      <pre tabindex="0" aria-label="Example for incident.io"><code>receivers:
+  - name: ops
+    incidentio_configs:
+      - url: https://api.incident.io/v2/alert_events/alertmanager/01EXAMPLE
+        alert_source_token_file: /etc/bealerted/incidentio-token</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of incident.io">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>url</code> or <code>url_file</code></td><td>required</td><td>Address of the alert source</td></tr>
+            <tr><td><code>alert_source_token</code> or <code>alert_source_token_file</code></td><td>required</td><td>Token of the alert source. You can also use <code>authorization</code> in <code>http_config</code></td></tr>
+            <tr><td><code>metadata</code></td><td></td><td>Names and texts to add to the alerts. The texts are templates</td></tr>
+            <tr><td><code>max_alerts</code></td><td><code>0</code>, no limit</td><td>Maximum number of alerts in a message. <code>truncatedAlerts</code> counts the others</td></tr>
+            <tr><td><code>timeout</code></td><td><code>30s</code></td><td>Maximum duration of an attempt</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>incident.io accepts 512 KiB: above that, only the first alert is sent.</p>
+      <h2 id="jira">Jira</h2>
+      <p>bealerted creates an issue for each group of alerts, updates it, and can close it and open it again. For Jira Cloud, <a href="https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/">create an API token</a> and use it as a password. For Jira Data Center, use a personal access token, as <code>authorization</code>.</p>
+      <pre tabindex="0" aria-label="Example for Jira"><code>receivers:
+  - name: ops
+    jira_configs:
+      - api_url: https://example.atlassian.net/rest/api/2/
+        project: OPS
+        issue_type: Bug
+        resolve_transition: Done
+        reopen_transition: To Do
+        reopen_duration: 7d
+        http_config:
+          basic_auth:
+            username: alerts@example.com
+            password_file: /etc/bealerted/jira-token</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Jira">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>api_url</code></td><td><code>jira_api_url</code>, or required</td><td>Address of the API, with its version</td></tr>
+            <tr><td><code>api_type</code></td><td><code>auto</code></td><td><code>cloud</code> or <code>datacenter</code>. <code>auto</code> chooses with the address</td></tr>
+            <tr><td><code>project</code>*</td><td>required</td><td>Key of the project</td></tr>
+            <tr><td><code>issue_type</code>*</td><td>required</td><td>Type of the issues, such as <code>Bug</code></td></tr>
+            <tr><td><code>summary</code>*</td><td>Status and labels</td><td>Title of the issue</td></tr>
+            <tr><td><code>description</code>*</td><td>List of the alerts</td><td>Description of the issue</td></tr>
+            <tr><td><code>labels</code></td><td></td><td>List of labels, which are templates. bealerted adds its own, to find the issue again: do not remove it</td></tr>
+            <tr><td><code>priority</code>*</td><td><code>High</code>, <code>Medium</code> or <code>Low</code></td><td>Priority. By default, it comes from the label <code>severity</code>: <code>critical</code>, <code>warning</code> or <code>info</code></td></tr>
+            <tr><td><code>resolve_transition</code></td><td></td><td>Transition that closes the issue. Without it, the issue stays open</td></tr>
+            <tr><td><code>reopen_transition</code></td><td></td><td>Transition that opens a closed issue again. Without it, there is a new issue</td></tr>
+            <tr><td><code>reopen_duration</code></td><td></td><td>How long after its end an issue can be opened again. Needed with <code>reopen_transition</code></td></tr>
+            <tr><td><code>wont_fix_resolution</code></td><td></td><td>Leave the issues that have this resolution closed</td></tr>
+            <tr><td><code>fields</code></td><td></td><td>Other fields of the issue, by name or as <code>customfield_10001</code>. Their texts are templates</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The default that starts with <code>jira_</code> is a setting of <code>global</code>.</li>
+        <li>The names of the transitions are those of your workflow, in English if Jira translates them.</li>
+        <li>To write <code>summary</code> or <code>description</code> only when the issue is created, use <code>{template: '…', enable_update: false}</code>.</li>
+        <li>With the version 3 of the API, <code>description</code> must be in the <a href="https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/">JSON format of Atlassian</a>. The version 2 accepts plain text.</li>
+        <li><code>summary</code> is cut at 255 characters, and <code>description</code> at 32,767.</li>
+      </ul>
+      <h2 id="mattermost">Mattermost</h2>
+      <p>In Mattermost, open Integrations and <a href="https://docs.mattermost.com/developers/integrate/webhooks/incoming">create an incoming webhook</a>. Its address is the only thing to give.</p>
+      <pre tabindex="0" aria-label="Example for Mattermost"><code>receivers:
+  - name: ops
+    mattermost_configs:
+      - webhook_url_file: /etc/bealerted/mattermost
+        channel: alerts</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Mattermost">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>webhook_url</code> or <code>webhook_url_file</code></td><td><code>mattermost_webhook_url</code>, <code>mattermost_webhook_url_file</code>, or required</td><td>Address of the webhook</td></tr>
+            <tr><td><code>channel</code>*</td><td>Channel of the webhook</td><td>Name of the channel in its address, or <code>@name</code> for a user</td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the message</td></tr>
+            <tr><td><code>title_link</code>*</td><td>Address of bealerted</td><td>Page opened by a click on the title</td></tr>
+            <tr><td><code>text</code>*</td><td>List of the alerts</td><td>Text of the message, in Markdown</td></tr>
+            <tr><td><code>pretext</code>*</td><td></td><td>Text above the message</td></tr>
+            <tr><td><code>fallback</code>*</td><td>Title and its link</td><td>Text for the clients that cannot show the message</td></tr>
+            <tr><td><code>color</code>*</td><td><code>danger</code>, or <code>good</code> once resolved</td><td>Color of the message</td></tr>
+            <tr><td><code>username</code>*</td><td><code>Alertmanager</code></td><td>Name of the sender, if the server allows to change it</td></tr>
+            <tr><td><code>icon_url</code>*, <code>icon_emoji</code>*</td><td></td><td>Image or emoji of the sender</td></tr>
+            <tr><td><code>author_name</code>*, <code>author_link</code>*, <code>author_icon</code>*</td><td></td><td>Author, shown above the title</td></tr>
+            <tr><td><code>image_url</code>*, <code>thumb_url</code>*</td><td></td><td>Image or thumbnail in the message</td></tr>
+            <tr><td><code>footer</code>*, <code>footer_icon</code>*</td><td></td><td>Text and image below the message</td></tr>
+            <tr><td><code>fields</code></td><td></td><td>Small table: list of <code>title</code>* and <code>value</code>*, both required, and <code>short</code>, to put two of them side by side</td></tr>
+            <tr><td><code>attachments</code></td><td></td><td>List of blocks, each with its own texts, images and <code>fields</code>. They replace the message above, and <code>text</code> is then written before them</td></tr>
+            <tr><td><code>priority</code></td><td></td><td><code>priority</code>*, either <code>urgent</code>, <code>important</code> or <code>standard</code>, <code>requested_ack</code> to ask for an acknowledgment, and <code>persistent_notifications</code> to repeat an urgent message</td></tr>
+            <tr><td><code>props</code></td><td></td><td><code>card</code>*, a text in Markdown shown on the side</td></tr>
+            <tr><td><code>type</code>*</td><td></td><td>Type of the message, for the plugins of Mattermost</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>mattermost_</code> are settings of <code>global</code>.</li>
+        <li>With <code>attachments</code>, <code>text</code> is cut at 16,383 characters.</li>
+      </ul>
       <h2 id="msteams">Microsoft Teams</h2>
       <p>In Teams, open the menu of the channel, then Workflows, and choose the model that <a href="https://support.microsoft.com/en-us/workflows/send-messages-in-teams-using-incoming-webhooks">sends the alerts of a webhook to a channel</a>. Teams gives the address at the end.</p>
       <pre tabindex="0" aria-label="Example for Microsoft Teams"><code>receivers:
@@ -307,6 +461,108 @@ receivers:
         <li>The defaults that start with <code>ntfy_</code> are settings of <code>global</code>.</li>
         <li><code>message</code> is cut at 4,096 bytes, as ntfy turns longer ones into a file.</li>
         <li>For a server with a user name and a password, use <code>basic_auth</code> in the <a href="#http">HTTP settings</a> instead of a token.</li>
+      </ul>
+      <h2 id="opsgenie">Opsgenie</h2>
+      <p>In Opsgenie, <a href="https://support.atlassian.com/opsgenie/docs/create-a-default-api-integration/">create an API integration</a> to get a key. Atlassian <a href="https://www.atlassian.com/software/opsgenie/migration">stops Opsgenie in April 2027</a>: choose another channel for a new installation.</p>
+      <pre tabindex="0" aria-label="Example for Opsgenie"><code>receivers:
+  - name: ops
+    opsgenie_configs:
+      - api_key_file: /etc/bealerted/opsgenie-key
+        priority: '{{ if eq .CommonLabels.severity "critical" }}P1{{ else }}P3{{ end }}'
+        responders:
+          - name: Operations
+            type: team</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Opsgenie">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>api_key</code>* or <code>api_key_file</code></td><td><code>opsgenie_api_key</code>, <code>opsgenie_api_key_file</code>, or required</td><td>Key of the integration</td></tr>
+            <tr><td><code>api_url</code></td><td><code>opsgenie_api_url</code>, or <code>https://api.opsgenie.com/</code></td><td>Address of the server. In Europe, <code>https://api.eu.opsgenie.com/</code></td></tr>
+            <tr><td><code>message</code>*</td><td>Status and labels</td><td>Title of the alert</td></tr>
+            <tr><td><code>description</code>*</td><td>List of the alerts</td><td>Description of the alert</td></tr>
+            <tr><td><code>responders</code></td><td></td><td>Who handles the alert: list of <code>type</code>*, either <code>team</code>, <code>teams</code>, <code>user</code>, <code>escalation</code> or <code>schedule</code>, and <code>id</code>*, <code>name</code>* or <code>username</code>*. With <code>teams</code>, <code>name</code> has several teams separated by commas</td></tr>
+            <tr><td><code>priority</code>*</td><td></td><td><code>P1</code> to <code>P5</code></td></tr>
+            <tr><td><code>tags</code>*, <code>actions</code>*</td><td></td><td>Tags and actions, separated by commas</td></tr>
+            <tr><td><code>details</code></td><td>Common labels</td><td>Names and texts to add. The texts are templates</td></tr>
+            <tr><td><code>source</code>*</td><td>Address of bealerted</td><td>Source of the alert</td></tr>
+            <tr><td><code>entity</code>*, <code>note</code>*</td><td></td><td>What the alert is about, and a note</td></tr>
+            <tr><td><code>update_alerts</code></td><td><code>false</code></td><td>Also change the message and the description of an alert that is already open</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>opsgenie_</code> are settings of <code>global</code>.</li>
+        <li><code>message</code> is cut at 130 characters, and <code>description</code> at 15,000.</li>
+      </ul>
+      <h2 id="pagerduty">PagerDuty</h2>
+      <p>In PagerDuty, open the service, then <a href="https://docs.pagerduty.com/incident-management/services/services-and-integrations">Integrations</a>, and add the Events API v2. Its integration key is the <code>routing_key</code>.</p>
+      <pre tabindex="0" aria-label="Example for PagerDuty"><code>receivers:
+  - name: ops
+    pagerduty_configs:
+      - routing_key_file: /etc/bealerted/pagerduty-key
+        severity: '{{ or .CommonLabels.severity "error" }}'</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of PagerDuty">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>routing_key</code>* or <code>routing_key_file</code></td><td>required</td><td>Key of the integration, for the Events API v2</td></tr>
+            <tr><td><code>service_key</code>* or <code>service_key_file</code></td><td></td><td>Key of an older integration, of the type Prometheus or Events API v1. It replaces <code>routing_key</code></td></tr>
+            <tr><td><code>url</code></td><td><code>pagerduty_url</code>, or the address of PagerDuty</td><td>Address of the Events API v2</td></tr>
+            <tr><td><code>description</code>*</td><td>Status and labels</td><td>Title of the incident</td></tr>
+            <tr><td><code>severity</code>*</td><td><code>error</code></td><td><code>critical</code>, <code>error</code>, <code>warning</code> or <code>info</code></td></tr>
+            <tr><td><code>details</code></td><td>List and number of the alerts</td><td>Names and values to add. Their texts are templates. The defaults are <code>firing</code>, <code>resolved</code>, <code>num_firing</code> and <code>num_resolved</code></td></tr>
+            <tr><td><code>client</code>*, <code>client_url</code>*</td><td><code>Alertmanager</code>, address of bealerted</td><td>Name and address of the sender</td></tr>
+            <tr><td><code>source</code>*</td><td>Value of <code>client</code></td><td>What has the problem</td></tr>
+            <tr><td><code>component</code>*, <code>group</code>*, <code>class</code>*</td><td></td><td>Part of the source, group and type of the problem</td></tr>
+            <tr><td><code>images</code></td><td></td><td>List of <code>src</code>*, <code>alt</code>* and <code>href</code>*</td></tr>
+            <tr><td><code>links</code></td><td></td><td>List of <code>href</code>* and <code>text</code>*</td></tr>
+            <tr><td><code>timeout</code></td><td><code>30s</code></td><td>Maximum duration of an attempt</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The default that starts with <code>pagerduty_</code> is a setting of <code>global</code>.</li>
+        <li>With <code>service_key</code>, only <code>description</code>, <code>client</code>, <code>client_url</code> and <code>details</code> are sent.</li>
+        <li><code>description</code> is cut at 1,024 characters. If the event is larger than 512 kB, the details are not sent.</li>
+      </ul>
+      <h2 id="pushover">Pushover</h2>
+      <p>Install the <a href="https://pushover.net/">Pushover</a> application on your phone. The site shows your user key. Then <a href="https://pushover.net/apps/build">create an application</a> to get its token.</p>
+      <pre tabindex="0" aria-label="Example for Pushover"><code>receivers:
+  - name: ops
+    pushover_configs:
+      - user_key_file: /etc/bealerted/pushover-user
+        token_file: /etc/bealerted/pushover-token
+        priority: '{{ if eq .CommonLabels.severity "critical" }}2{{ else }}0{{ end }}'</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Pushover">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>user_key</code>* or <code>user_key_file</code></td><td>required</td><td>Key of the user or of the group</td></tr>
+            <tr><td><code>token</code>* or <code>token_file</code></td><td>required</td><td>Token of the application</td></tr>
+            <tr><td><code>title</code>*</td><td>Status and labels</td><td>Title of the notification</td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the notification</td></tr>
+            <tr><td><code>priority</code>*</td><td><code>2</code>, or <code>0</code> once resolved</td><td><code>-2</code> to <code>2</code>. With <code>2</code>, the phone rings again until someone acknowledges the message</td></tr>
+            <tr><td><code>retry</code></td><td><code>1m</code></td><td>With the priority 2, time between two rings, at least <code>30s</code></td></tr>
+            <tr><td><code>expire</code></td><td><code>1h</code></td><td>With the priority 2, stop ringing after this time, at most <code>3h</code></td></tr>
+            <tr><td><code>ttl</code></td><td></td><td>Delete the message from the phones after this time</td></tr>
+            <tr><td><code>url</code>*, <code>url_title</code>*</td><td>Address of bealerted</td><td>Link below the message, and its text</td></tr>
+            <tr><td><code>device</code>*</td><td>All the devices</td><td>Name of the device</td></tr>
+            <tr><td><code>sound</code>*</td><td>Sound of the user</td><td>Name of a <a href="https://pushover.net/api#sounds">sound</a></td></tr>
+            <tr><td><code>html</code></td><td><code>false</code></td><td><code>true</code> if <code>message</code> is in HTML</td></tr>
+            <tr><td><code>monospace</code></td><td><code>false</code></td><td>Use characters of the same width. Not with <code>html</code></td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>By default, an alert rings every minute for one hour: use <code>priority</code> to keep this for the important ones, as in the example.</li>
+        <li><code>title</code> is cut at 250 characters, <code>message</code> at 1,024 and <code>url</code> at 512.</li>
+        <li>If the messages of the month are used up, Pushover refuses the next ones and bealerted does not insist.</li>
       </ul>
       <h2 id="rocketchat">Rocket.Chat</h2>
       <p>In Rocket.Chat, open your account, then Personal Access Tokens, and <a href="https://docs.rocket.chat/docs/manage-personal-access-tokens">create a token</a>. You get the token and the identifier of the user. This user must be able to write in the channel.</p>
@@ -404,6 +660,34 @@ receivers:
       - channel: '#alerts'
         update_message: true
         send_resolved: true</code></pre>
+      <h2 id="victorops">Splunk On-Call</h2>
+      <p>Splunk On-Call is the new name of VictorOps. In its settings, open Integrations, then the REST endpoint. The address that it shows ends with your key and a routing key.</p>
+      <pre tabindex="0" aria-label="Example for Splunk On-Call"><code>receivers:
+  - name: ops
+    victorops_configs:
+      - api_key_file: /etc/bealerted/victorops-key
+        routing_key: operations</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Splunk On-Call">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>api_key</code> or <code>api_key_file</code></td><td><code>victorops_api_key</code>, <code>victorops_api_key_file</code>, or required</td><td>Key of the integration</td></tr>
+            <tr><td><code>routing_key</code>*</td><td>required</td><td>Routing key, which chooses the team</td></tr>
+            <tr><td><code>api_url</code></td><td><code>victorops_api_url</code>, or the address of VictorOps</td><td>Address of the server, without the keys</td></tr>
+            <tr><td><code>message_type</code>*</td><td><code>CRITICAL</code></td><td><code>CRITICAL</code>, <code>WARNING</code> or <code>INFO</code>. It is always <code>RECOVERY</code> once the alerts are resolved</td></tr>
+            <tr><td><code>entity_display_name</code>*</td><td>Status and labels</td><td>Title of the incident</td></tr>
+            <tr><td><code>state_message</code>*</td><td>List of the alerts</td><td>Description of the incident</td></tr>
+            <tr><td><code>monitoring_tool</code>*</td><td><code>Alertmanager</code></td><td>Name of the sender</td></tr>
+            <tr><td><code>custom_fields</code></td><td></td><td>Names and texts to add. The texts are templates</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The defaults that start with <code>victorops_</code> are settings of <code>global</code>.</li>
+        <li><code>state_message</code> is cut at 20,480 characters.</li>
+      </ul>
       <h2 id="telegram">Telegram</h2>
       <p>Write to <a href="https://core.telegram.org/bots/features#botfather">@BotFather</a> to create a bot: it gives you a token. Send a message to the bot, or add it to a group, then open <code>https://api.telegram.org/bot&lt;token&gt;/getUpdates</code> to read the identifier of the chat. The one of a group is negative.</p>
       <pre tabindex="0" aria-label="Example for Telegram"><code>receivers:
@@ -432,6 +716,31 @@ receivers:
         <li>The defaults that start with <code>telegram_</code> are settings of <code>global</code>.</li>
         <li>A message has 4,096 characters at most. A longer one is replaced with its subject in HTML, and cut in the other formats.</li>
         <li>In HTML, the values of the alerts are escaped. In Markdown, they are not: a label with a <code>_</code> can make Telegram refuse the message.</li>
+      </ul>
+      <h2 id="webex">Webex</h2>
+      <p><a href="https://developer.webex.com/messaging/docs/bots">Create a bot</a> in Webex to get its token, and add the bot to the space. The API of Webex gives the identifiers of the spaces.</p>
+      <pre tabindex="0" aria-label="Example for Webex"><code>receivers:
+  - name: ops
+    webex_configs:
+      - room_id: Y2lzY29zcGFyazovL3VzL1JPT00vZXhhbXBsZQ
+        http_config:
+          authorization:
+            credentials_file: /etc/bealerted/webex-token</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Webex">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>room_id</code>*</td><td>required</td><td>Identifier of the space</td></tr>
+            <tr><td><code>http_config</code></td><td>required</td><td><a href="#http">HTTP settings</a>, with the token of the bot in <code>authorization</code></td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the message, in Markdown</td></tr>
+            <tr><td><code>api_url</code></td><td><code>webex_api_url</code>, or <code>https://webexapis.com/v1/messages</code></td><td>Address of the server</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The default that starts with <code>webex_</code> is a setting of <code>global</code>.</li>
+        <li><code>message</code> is cut at 7,439 bytes.</li>
       </ul>
       <h2 id="webhook">Webhook</h2>
       <p>Use it for your own programs, or for any tool that accepts the webhooks of Alertmanager. The server receives a <code>POST</code> request with JSON, and must answer with a status 2xx.</p>
@@ -489,6 +798,33 @@ receivers:
           subject: '{{ .CommonLabels.alertname }}'
           urgent: '{{ eq .Status "firing" }}'
           tags: [monitoring, '{{ .CommonLabels.severity }}']</code></pre>
+      <h2 id="wechat">WeChat</h2>
+      <p>This channel uses WeChat Work (WeCom). In its administration, <a href="https://developer.work.weixin.qq.com/document/path/90665">create an application</a>: it has an identifier and a secret. The page of the company gives <code>corp_id</code>.</p>
+      <pre tabindex="0" aria-label="Example for WeChat"><code>receivers:
+  - name: ops
+    wechat_configs:
+      - corp_id: ww0123456789abcdef
+        agent_id: '1000002'
+        api_secret_file: /etc/bealerted/wechat-secret
+        to_party: '2'
+        send_resolved: true</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of WeChat">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>corp_id</code>*</td><td><code>wechat_api_corp_id</code>, or required</td><td>Identifier of the company</td></tr>
+            <tr><td><code>api_secret</code>* or <code>api_secret_file</code></td><td><code>wechat_api_secret</code>, <code>wechat_api_secret_file</code>, or required</td><td>Secret of the application</td></tr>
+            <tr><td><code>agent_id</code>*</td><td></td><td>Identifier of the application. WeChat needs it</td></tr>
+            <tr><td><code>to_user</code>*, <code>to_party</code>*, <code>to_tag</code>*</td><td></td><td>Users, departments or tags that receive the message, separated by <code>|</code>. WeChat needs at least one, and <code>@all</code> is everyone</td></tr>
+            <tr><td><code>message</code>*</td><td>List of the alerts</td><td>Text of the message</td></tr>
+            <tr><td><code>message_type</code></td><td><code>text</code></td><td><code>text</code> or <code>markdown</code></td></tr>
+            <tr><td><code>api_url</code></td><td><code>wechat_api_url</code>, or the address of WeChat</td><td>Address of the server</td></tr>
+            <tr><td><code>send_resolved</code></td><td><code>false</code></td><td>Also notify the end of the alerts</td></tr>
+            <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The defaults that start with <code>wechat_</code> are settings of <code>global</code>.</p>
       <h2 id="sending">Sending and failures</h2>
       <ul>
         <li>If a server does not answer, is overloaded or has an internal error, bealerted tries again after 0.5 seconds, then waits longer, up to one minute. It respects the delay asked by the server.</li>
