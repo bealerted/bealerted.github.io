@@ -111,7 +111,7 @@
           <dt><code>type</code> <span>required</span></dt>
           <dd><code>victoriametrics</code>, <code>victorialogs</code> or <code>prometheus</code>.</dd>
           <dt><code>url</code> <span>required</span></dt>
-          <dd>Address of the server, starting with <code>http://</code> or <code>https://</code>. It can have a path prefix, but not credentials.</dd>
+          <dd>Address of the server, starting with <code>http://</code> or <code>https://</code>. It can have a path prefix, but not credentials. A <a href="#discovery">service discovery</a> can replace it.</dd>
           <dt><code>timeout</code> <span>default: 30s</span></dt>
           <dd>Maximum duration of a query.</dd>
           <dt><code>headers</code></dt>
@@ -159,9 +159,106 @@
     url: http://alertmanager-1:9093
   - name: main-2
     url: http://alertmanager-2:9093</code></pre>
-      <p>Each alert is sent to every Alertmanager. For a cluster, list all its members and not a load balancer, as with Prometheus.</p>
+      <p>Each alert is sent to every Alertmanager. For a cluster, list all its members and not a load balancer, as with Prometheus. A <a href="#discovery">service discovery</a> can find them.</p>
       <p>The settings are those of a <a href="#datasources">data source</a>, except <code>type</code>: <code>name</code> and <code>url</code> are required, and <code>timeout</code> is <code>10s</code> by default. The path <code>/api/v2/alerts</code> is added to the address.</p>
       <p>An Alertmanager can also have its own <a href="#relabeling"><code>alert_relabel_configs</code></a>.</p>
+
+      <h2 id="discovery">Service discovery</h2>
+      <p>Instead of an <code>url</code>, a data source or an item of <code>alertmanagers</code> can look for its servers. The settings are those of Prometheus:</p>
+      <pre tabindex="0" aria-label="Discovery of servers"><code>datasources:
+  - name: metrics
+    type: victoriametrics
+    path_prefix: /select/0/prometheus
+    dns_sd_configs:
+      - names: [vmselect.monitoring.svc.cluster.local]
+        type: A
+        port: 8481
+
+alertmanagers:
+  - name: main
+    consul_sd_configs:
+      - server: consul:8500
+        services: [alertmanager]
+        tags: [production]</code></pre>
+      <ul>
+        <li><strong>Alertmanagers</strong>: each one that is found receives all the alerts. A new one receives the current alerts at once.</li>
+        <li><strong>Data sources</strong>: the servers must have the same data, such as replicas. The queries go to one of them. If it does not answer, or answers 502, 503 or 504, the next one is used.</li>
+      </ul>
+      <p>If the discovery fails, the servers already found are kept, and it is tried again within 5 seconds. A failure is logged, and visible in <a href="web-interface.html#pages">ba-ui</a> and in the <a href="api.html#metrics">metrics</a>.</p>
+      <p>The authentication, <code>tls</code>, <code>headers</code> and <code>timeout</code> of the item are used for each server found. These settings are only for a discovery:</p>
+        <dl class="fields">
+          <dt><code>scheme</code> <span>default: http</span></dt>
+          <dd><code>http</code> or <code>https</code>.</dd>
+          <dt><code>path_prefix</code></dt>
+          <dd>Path added to the address of each server.</dd>
+          <dt><code>relabel_configs</code></dt>
+          <dd>Rules that choose the servers or change their address, see <a href="#discovery-relabeling">below</a>.</dd>
+          <dt><code>static_configs</code></dt>
+          <dd>Servers written here, in <code>targets</code>, with optional <code>labels</code>.</dd>
+          <dt><code>file_sd_configs</code></dt>
+          <dd>Servers read in JSON or YAML files: <code>files</code> is a list of patterns.</dd>
+          <dt><code>http_sd_configs</code></dt>
+          <dd>Servers given by another server in JSON, at <code>url</code>. The authentication, <code>tls</code>, <code>headers</code> and <code>timeout</code> can be set here too.</dd>
+          <dt><code>dns_sd_configs</code></dt>
+          <dd>Servers given by DNS records, see below.</dd>
+          <dt><code>consul_sd_configs</code></dt>
+          <dd>Instances of the services of Consul, see below.</dd>
+        </dl>
+      <p>You can use several mechanisms together. Except <code>static_configs</code>, each one has a <code>refresh_interval</code>, <code>30s</code> by default and at least <code>1s</code>. The files and the answers of <code>http_sd_configs</code> have the format of Prometheus:</p>
+      <pre tabindex="0" aria-label="File of servers"><code>[{"targets": ["alertmanager-1:9093", "alertmanager-2:9093"], "labels": {"zone": "a"}}]</code></pre>
+
+      <h3 id="dns"><code>dns_sd_configs</code></h3>
+        <dl class="fields">
+          <dt><code>names</code> <span>required</span></dt>
+          <dd>Names to ask for.</dd>
+          <dt><code>type</code> <span>default: SRV</span></dt>
+          <dd><code>SRV</code>, <code>A</code> or <code>AAAA</code>.</dd>
+          <dt><code>port</code></dt>
+          <dd>Port of the servers. Required for <code>A</code> and <code>AAAA</code>, and refused for <code>SRV</code>, whose records have it.</dd>
+        </dl>
+      <p>In Kubernetes, use the name of a headless service, as in the example above: DNS gives the address of each pod. There is no <code>kubernetes_sd_configs</code>.</p>
+
+      <h3 id="consul"><code>consul_sd_configs</code></h3>
+        <dl class="fields">
+          <dt><code>server</code> <span>default: localhost:8500</span></dt>
+          <dd>Address of the Consul agent. <code>scheme</code> and <code>path_prefix</code> can be set here too.</dd>
+          <dt><code>services</code></dt>
+          <dd>Names of the services. All of them by default.</dd>
+          <dt><code>tags</code></dt>
+          <dd>Tags that an instance must all have.</dd>
+          <dt><code>datacenter, namespace, partition</code></dt>
+          <dd>Where to look, instead of those of the agent.</dd>
+          <dt><code>node_meta</code></dt>
+          <dd>Metadata that the node must have.</dd>
+          <dt><code>filter, health_filter</code></dt>
+          <dd><a href="https://developer.hashicorp.com/consul/api-docs/features/filtering">Filters</a> of Consul, for the list of services and for the instances.</dd>
+          <dt><code>token</code></dt>
+          <dd>Token of Consul. <code>username</code> and <code>password</code>, <code>basic_auth</code>, <code>bearer_token</code> and <code>tls</code> are also accepted.</dd>
+          <dt><code>allow_stale</code> <span>default: true</span></dt>
+          <dd>Accept the answer of any Consul server, not only of the leader.</dd>
+          <dt><code>tag_separator</code> <span>default: ,</span></dt>
+          <dd>Text between the tags in <code>__meta_consul_tags</code>.</dd>
+        </dl>
+      <p>As with Prometheus, an instance is kept even if its health check fails. To drop it, use the label <code>__meta_consul_health</code>:</p>
+      <pre tabindex="0" aria-label="Only healthy instances"><code>relabel_configs:
+  - source_labels: [__meta_consul_health]
+    regex: critical
+    action: drop</code></pre>
+
+      <h3 id="discovery-relabeling">Labels of the servers</h3>
+      <p><code>relabel_configs</code> accepts the same rules as the <a href="#relabeling">relabeling of alerts</a>. It can use the labels of the files and these ones:</p>
+        <dl class="fields">
+          <dt><code>__address__</code></dt>
+          <dd>Host and port. The server is dropped if it is empty.</dd>
+          <dt><code>__scheme__</code></dt>
+          <dd><code>http</code> or <code>https</code>.</dd>
+          <dt><code>__alerts_path__</code></dt>
+          <dd>For an Alertmanager, its whole path, such as <code>/api/v2/alerts</code>.</dd>
+          <dt><code>__path_prefix__</code></dt>
+          <dd>For a data source, the path before the one of the query.</dd>
+          <dt><code>__meta_*</code></dt>
+          <dd>What the mechanism knows, with the names of Prometheus: <code>__meta_filepath</code>, <code>__meta_url</code>, <code>__meta_dns_*</code>, <code>__meta_consul_*</code>.</dd>
+        </dl>
 
       <h2 id="relabeling">Relabeling</h2>
       <p><code>alert_relabel_configs</code> changes the labels of the alerts before they are sent, or drops some. It accepts the rules of <a href="https://prometheus.io/docs/prometheus/latest/configuration/configuration/#relabel_config">Prometheus</a> and vmalert: copy yours. This needs bealerted 0.3.0 or later.</p>

@@ -55,9 +55,6 @@
       <h1>Migration</h1>
       <p>bealerted reads your existing files, so you can try it next to your current tools, then switch. You can replace vmalert, Alertmanager, or both, in any order.</p>
 
-      <h2 id="limits">Before you start</h2>
-      <p>bealerted cannot discover the Alertmanagers with Consul or DNS, as vmalert and Prometheus do: their addresses must be in its configuration.</p>
-
       <h2 id="alertmanager">From Alertmanager</h2>
       <ol>
         <li>Check your file. An error tells what is not supported:
@@ -105,6 +102,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>-rule</code></td><td>The files at the end of the command, with the same patterns</td></tr>
             <tr><td><code>-datasource.url</code></td><td><a href="configuration.html#datasources"><code>datasources</code></a>, with a name and a type</td></tr>
             <tr><td><code>-notifier.url</code></td><td><code>alertmanagers</code>, or <code>--alertmanager-config</code> to replace Alertmanager too</td></tr>
+            <tr><td>Addresses with <code>srv+</code></td><td><a href="configuration.html#dns"><code>dns_sd_configs</code></a></td></tr>
             <tr><td><code>-remoteWrite.url</code></td><td><code>remote_write</code>, with the full address: add <code>/api/v1/write</code></td></tr>
             <tr><td><code>-remoteRead.url</code></td><td><code>restore_from</code>, the name of a data source. Often not needed</td></tr>
             <tr><td><code>-evaluationInterval</code></td><td><code>evaluation_interval</code></td></tr>
@@ -114,7 +112,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>-httpListenAddr</code></td><td><code>--listen</code></td></tr>
             <tr><td><code>-dryRun</code></td><td>The command <code>check</code></td></tr>
             <tr><td><code>-configCheckInterval</code></td><td>None: <a href="command-line.html#reload">ask for a reload</a> after a change</td></tr>
-            <tr><td><code>-notifier.config</code></td><td><code>alertmanagers</code>, with a name and the full address of each target, and <a href="configuration.html#relabeling"><code>alert_relabel_configs</code></a>. No discovery</td></tr>
+            <tr><td><code>-notifier.config</code></td><td><code>alertmanagers</code>, with a name for each item. The <a href="configuration.html#discovery">discovery</a> with Consul, DNS or a list has the same settings, and <a href="configuration.html#relabeling"><code>alert_relabel_configs</code></a> too</td></tr>
             <tr><td><code>-rule.templates</code></td><td><a href="templates.html#files"><code>--templates</code></a>, with the same files</td></tr>
             <tr><td><code>-replay.*</code></td><td>The command <a href="replay.html"><code>replay</code></a></td></tr>
           </tbody>
@@ -122,7 +120,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
       </div>
 
       <h2 id="prometheus">From the rules of Prometheus</h2>
-      <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
+      <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. The mechanisms of <code>alerting</code> with static addresses, files, HTTP, DNS or Consul can be <a href="configuration.html#discovery">copied</a>; the others, such as <code>kubernetes_sd_configs</code>, do not exist in bealerted. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
       <ul>
         <li>Copy <code>alert_relabel_configs</code> to the <a href="configuration.html#relabeling">configuration</a> of bealerted.</li>
         <li>Recording rules need a server that accepts <a href="configuration.html#remote-write">remote write</a>.</li>

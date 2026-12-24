@@ -136,6 +136,8 @@
             <tr><td><code>bealerted_datasource_queries_total</code></td><td>Queries of the rules, failures included</td></tr>
             <tr><td><code>bealerted_datasource_query_failures_total</code></td><td>Queries of the rules that failed</td></tr>
             <tr><td><code>bealerted_datasource_partial_results_total</code></td><td>Queries of the rules with a partial result</td></tr>
+            <tr><td><code>bealerted_discovery_servers</code></td><td>Servers found by a <a href="configuration.html#discovery">discovery</a>, by <code>kind</code> (<code>datasource</code> or <code>alertmanager</code>) and <code>name</code></td></tr>
+            <tr><td><code>bealerted_discovery_failures_total</code></td><td>Requests of the discovery that failed, with the same labels</td></tr>
             <tr><td><code>bealerted_alerts</code></td><td>Active alerts, by <code>state</code>: <code>pending</code> or <code>firing</code></td></tr>
           </tbody>
         </table>
@@ -160,7 +162,7 @@
           </tbody>
         </table>
       </div>
-      <p>The next metrics exist for each Alertmanager with the prefix <code>bealerted_notifications</code>, where they count alerts, and for each remote write server with <code>bealerted_remote_write</code>, where they count samples:</p>
+      <p>The next metrics exist for each Alertmanager, named <code>name/host:port</code> if a discovery finds it, with the prefix <code>bealerted_notifications</code>, where they count alerts, and for each remote write server with <code>bealerted_remote_write</code>, where they count samples:</p>
       <div class="table" tabindex="0" role="region" aria-label="Metrics of the deliveries">
         <table>
           <thead><tr><th scope="col">Suffix</th><th scope="col">Meaning</th></tr></thead>

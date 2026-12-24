@@ -76,7 +76,7 @@ level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value
       <p>Alertmanager resolves a firing alert by itself if it has no news for four times the longest of <code>resend_delay</code> and the interval of the group. This is what happens if bealerted stops for longer.</p>
 
       <h2 id="failures">When a query fails</h2>
-      <p>An unavailable server does not mean that the problem is solved. If a query fails, alerts stay as they are and the error is logged. bealerted keeps sending the firing ones, so that Alertmanager does not resolve them. If the server says that its answer is partial, new alerts can start, but the missing ones are not resolved.</p>
+      <p>If a <a href="configuration.html#discovery">discovery</a> finds several servers for the data source, another one is used when the first one is down. An unavailable server does not mean that the problem is solved. If a query fails, alerts stay as they are and the error is logged. bealerted keeps sending the firing ones, so that Alertmanager does not resolve them. If the server says that its answer is partial, new alerts can start, but the missing ones are not resolved.</p>
       <p>When a rule gives more alerts than the <code>limit</code> of its group, alerts also stay as they are. Prometheus and vmalert drop all of them instead.</p>
 
       <h3 id="health">Health of the data sources</h3>
