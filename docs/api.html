@@ -160,6 +160,10 @@
             <tr><td><code>bealerted_receiver_notifications_total</code></td><td>Notifications sent, by <code>receiver</code> and <code>channel</code>, such as <code>slack[0]</code></td></tr>
             <tr><td><code>bealerted_receiver_notifications_failed_total</code></td><td>Notifications that failed after all the attempts, with the same labels</td></tr>
             <tr><td><code>bealerted_receiver_failed_requests_total</code></td><td>Attempts that failed, with the same labels</td></tr>
+            <tr><td><code>bealerted_receiver_in_error</code></td><td>1 if the last attempt of the channel failed, with the same labels. A restart keeps it</td></tr>
+            <tr><td><code>bealerted_receiver_recent_notifications</code></td><td>Notifications of the last 30 days, or of the time of <a href="command-line.html#run"><code>--notifier-retention</code></a>, with the same labels and <code>result</code>, <code>sent</code> or <code>failed</code>. A restart keeps it. It also decreases, so do not use <code>rate</code> on it</td></tr>
+            <tr><td><code>bealerted_receiver_last_success_timestamp_seconds</code></td><td>When the channel last sent a notification</td></tr>
+            <tr><td><code>bealerted_receiver_last_failure_timestamp_seconds</code></td><td>When an attempt of the channel last failed, as far as it is kept</td></tr>
           </tbody>
         </table>
       </div>
