@@ -51,7 +51,7 @@
 
     <main id="main">
       <h1>Alertmanager configuration</h1>
-      <p class="status"><strong>bealerted is young.</strong> It applies your whole configuration and <a href="#restart">keeps its state after a restart</a>, but it has no release yet. <a href="#try">Try it next to your Alertmanager</a> first.</p>
+      <p class="status"><strong>bealerted is young.</strong> It applies your whole configuration and <a href="#restart">keeps its state after a restart</a>. <a href="#try">Try it next to your Alertmanager</a> first.</p>
       <p>With the configuration file of an Alertmanager, bealerted does its work: it receives the alerts, groups them, mutes those of your silences, and notifies people. If you do not have such a file, <a href="#new">write one</a>. Otherwise, check yours:</p>
       <pre tabindex="0" aria-label="Check command and its output"><code>$ bealerted check --alertmanager-config alertmanager.yml
 alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></pre>

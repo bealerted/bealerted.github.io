@@ -86,9 +86,6 @@ code { font: inherit; }
 .states .s-resolved { border-color: var(--resolved); }
 figcaption { margin-top: 1rem; color: var(--muted); font-size: 0.9375rem; }
 
-.road { display: grid; gap: 1.75rem 3rem; margin: 2rem 0 0; padding-left: 1.5rem; }
-.road li::marker { color: var(--muted); font-weight: 600; }
-.road p { margin: 0; color: var(--muted); }
 
 footer { padding-block: 2rem 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; }
 footer p { margin-bottom: 0.4rem; }
@@ -129,7 +126,7 @@ th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line);
   .docs-nav { position: sticky; top: 1.5rem; align-self: start; margin: 0; padding: 0; border: 0; }
   .docs .docs-nav ul { flex-direction: column; margin-bottom: 1.25rem; }
   .life { grid-template-columns: 5fr 7fr; align-items: start; }
-  .road, .features { grid-template-columns: 1fr 1fr; }
+  .features { grid-template-columns: 1fr 1fr; }
 }
 
 .docs img { display: block; max-width: 100%; height: auto; margin: 1.5rem 0; border: 1px solid var(--line); border-radius: 6px; }
