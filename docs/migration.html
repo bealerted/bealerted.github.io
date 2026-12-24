@@ -57,7 +57,7 @@
       <h2 id="limits">Before you start</h2>
       <p>Keep your current tools if you need one of these, which bealerted does not have yet:</p>
       <ul>
-        <li>From vmalert: template files, relabeling of the alerts, replay of the past, and discovery of the Alertmanagers.</li>
+        <li>From vmalert: template files, replay of the past, and discovery of the Alertmanagers.</li>
       </ul>
 
       <h2 id="alertmanager">From Alertmanager</h2>
@@ -116,7 +116,8 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>-httpListenAddr</code></td><td><code>--listen</code></td></tr>
             <tr><td><code>-dryRun</code></td><td>The command <code>check</code></td></tr>
             <tr><td><code>-configCheckInterval</code></td><td>None: <a href="command-line.html#reload">ask for a reload</a> after a change</td></tr>
-            <tr><td><code>-rule.templates</code>, <code>-notifier.config</code>, <code>-replay.*</code></td><td>Not available</td></tr>
+            <tr><td><code>-notifier.config</code></td><td><code>alertmanagers</code>, with a name and the full address of each target, and <a href="configuration.html#relabeling"><code>alert_relabel_configs</code></a>. No discovery</td></tr>
+            <tr><td><code>-rule.templates</code>, <code>-replay.*</code></td><td>Not available</td></tr>
           </tbody>
         </table>
       </div>
@@ -124,6 +125,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
       <h2 id="prometheus">From the rules of Prometheus</h2>
       <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
       <ul>
+        <li>Copy <code>alert_relabel_configs</code> to the <a href="configuration.html#relabeling">configuration</a> of bealerted.</li>
         <li>Recording rules need a server that accepts <a href="configuration.html#remote-write">remote write</a>.</li>
         <li>Each alert has one more label, <code>alertgroup</code>, the name of its group. Check the routes that group by all labels.</li>
       </ul>

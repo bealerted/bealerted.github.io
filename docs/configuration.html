@@ -81,6 +81,8 @@
           <dd>List of data sources, at least one.</dd>
           <dt><code>alertmanagers</code></dt>
           <dd>List of <a href="#alertmanagers">Alertmanagers</a> that receive the alerts. Not needed if bealerted notifies people itself, with <code>--alertmanager-config</code>. Without either, alerts are only logged.</dd>
+          <dt><code>alert_relabel_configs</code></dt>
+          <dd>Rules that <a href="#relabeling">change the labels of the alerts</a>, or drop some, before they are sent.</dd>
           <dt><code>remote_write</code></dt>
           <dd>List of <a href="#remote-write">servers</a> that receive the recorded series and the state of the alerts. Required for recording rules.</dd>
           <dt><code>restore_from</code></dt>
@@ -158,6 +160,45 @@
     url: http://alertmanager-2:9093</code></pre>
       <p>Each alert is sent to every Alertmanager. For a cluster, list all its members and not a load balancer, as with Prometheus.</p>
       <p>The settings are those of a <a href="#datasources">data source</a>, except <code>type</code>: <code>name</code> and <code>url</code> are required, and <code>timeout</code> is <code>10s</code> by default. The path <code>/api/v2/alerts</code> is added to the address.</p>
+      <p>An Alertmanager can also have its own <a href="#relabeling"><code>alert_relabel_configs</code></a>.</p>
+
+      <h2 id="relabeling">Relabeling</h2>
+      <p><code>alert_relabel_configs</code> changes the labels of the alerts before they are sent, or drops some. It accepts the rules of <a href="https://prometheus.io/docs/prometheus/latest/configuration/configuration/#relabel_config">Prometheus</a> and vmalert: copy yours. This needs bealerted 0.3.0 or later.</p>
+      <pre tabindex="0" aria-label="Relabeling"><code>alert_relabel_configs:
+  # Two Prometheus with the same data: only one alert.
+  - action: labeldrop
+    regex: replica
+  - action: drop
+    source_labels: [env]
+    regex: test|dev
+alertmanagers:
+  - name: main
+    url: http://alertmanager:9093
+  - name: database-team
+    url: http://alertmanager-db:9093
+    alert_relabel_configs:
+      - action: keep
+        source_labels: [team]
+        regex: db</code></pre>
+      <p>The rules at the top are for all the alerts, also with <code>--alertmanager-config</code>. Those of an Alertmanager come next, only for it. They see the external labels.</p>
+      <ul>
+        <li>The labels do not change in the rules of ba-ui, the API nor <code>remote_write</code>, where a dropped alert remains.</li>
+        <li>If several alerts become identical, those who receive them see a single one. Its end is only sent when all of them ended.</li>
+        <li>After a reload that changes the rules, the alerts are sent again. Those with the old labels end by themselves, after 4 times the interval of the group or <code>resend_delay</code>, whichever is longer.</li>
+      </ul>
+      <h3 id="relabeling-victoriametrics">Additions of VictoriaMetrics</h3>
+      <p>These also work, whatever the type of the data source:</p>
+      <dl class="fields">
+        <dt><code>if</code></dt>
+        <dd>A selector such as <code>'{team="db"}'</code>, or a list. The rule only applies to the alerts that match one of them. With <code>keep</code>, the others are dropped.</dd>
+        <dt><code>regex</code> as a list</dt>
+        <dd>The value must match one of them.</dd>
+        <dt><code>{{name}}</code> in <code>replacement</code></dt>
+        <dd>The value of a label, such as <code>{{host}}</code>.</dd>
+        <dt>More actions</dt>
+        <dd><code>replace_all</code>, <code>labelmap_all</code>, <code>keep_if_equal</code>, <code>drop_if_equal</code>, <code>keep_if_contains</code> and <code>drop_if_contains</code>. Those about metric names are refused, as alerts have none.</dd>
+      </dl>
+      <p>With <code>hashmod</code>, the result is the one of Prometheus, which differs from vmalert.</p>
 
       <h2 id="remote-write">Remote write</h2>
       <pre tabindex="0" aria-label="Remote write"><code>remote_write:
