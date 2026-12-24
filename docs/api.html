@@ -37,7 +37,7 @@
     <main id="main">
       <h1>HTTP API and metrics</h1>
       <p><code>bealerted run</code> listens on <code>localhost:8880</code>, unless <a href="command-line.html#run"><code>--listen</code></a> gives another address.</p>
-      <p>There is no authentication or TLS: anyone who can reach this address can read the rules and alerts, and reload the configuration. To open it to other machines, put a reverse proxy in front of it. The configuration itself is never shown.</p>
+      <p>There is no authentication or TLS: anyone who can reach this address can read the rules and alerts, send alerts if there is an Alertmanager configuration, and reload the configuration. To open it to other machines, put a reverse proxy in front of it. The configuration itself is never shown.</p>
 
       <h2 id="rules">Rules and alerts</h2>
       <p>The answers have the format of the <a href="https://prometheus.io/docs/prometheus/latest/querying/api/#rules">Prometheus API</a>, so that tools written for it can read them.</p>
@@ -65,6 +65,22 @@
       </div>
       <p><code>match[]</code>, <code>group_limit</code> and <code>group_next_token</code> are not supported and give an error.</p>
       <pre tabindex="0" aria-label="Example of a filter"><code>curl 'http://localhost:8880/api/v1/rules?type=alert&amp;exclude_alerts=true'</code></pre>
+
+      <h2 id="alertmanager">Alertmanager API</h2>
+      <p>With <a href="alertmanager.html#receive"><code>--alertmanager-config</code></a>, bealerted has the <a href="https://github.com/prometheus/alertmanager/blob/main/api/v2/openapi.yaml">API of Alertmanager</a>, version 2. Without it, these requests answer <code>404</code>.</p>
+      <div class="table" tabindex="0" role="region" aria-label="Alertmanager API">
+        <table>
+          <thead><tr><th scope="col">Request</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>POST /api/v2/alerts</code></td><td>Receive alerts, 32 MiB at most. If some are invalid, the answer is <code>400</code> and the others are kept</td></tr>
+            <tr><td><code>GET /api/v2/alerts</code></td><td>Active alerts and their receivers. Filters: <code>filter</code>, <code>receiver</code>, <code>receiver_matchers</code></td></tr>
+            <tr><td><code>GET /api/v2/receivers</code></td><td>Receivers of the configuration</td></tr>
+            <tr><td><code>GET /api/v2/status</code></td><td>Version and start time. The configuration is not shown, as it may hold secrets</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Silences and groups of alerts are not supported yet and answer <code>501</code>.</p>
+      <pre tabindex="0" aria-label="Example of a filter on the alerts"><code>curl -G http://localhost:8880/api/v2/alerts --data-urlencode 'filter=severity="critical"'</code></pre>
 
       <h2 id="reload">Reload</h2>
       <pre tabindex="0" aria-label="Reload command"><code>curl -X POST http://localhost:8880/-/reload</code></pre>
@@ -94,7 +110,18 @@
           </tbody>
         </table>
       </div>
-      <p>Rules of a group that have the same name are added up. The next metrics exist for each Alertmanager with the prefix <code>bealerted_notifications</code>, where they count alerts, and for each remote write server with <code>bealerted_remote_write</code>, where they count samples:</p>
+      <p>Rules of a group that have the same name are added up. With <code>--alertmanager-config</code>, there are also:</p>
+      <div class="table" tabindex="0" role="region" aria-label="Metrics of the received alerts">
+        <table>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>bealerted_active_alerts</code></td><td>Alerts of the rules and of other servers that are not resolved</td></tr>
+            <tr><td><code>bealerted_received_alerts_total</code></td><td>Alerts received by the API, by <code>status</code>: <code>firing</code> or <code>resolved</code></td></tr>
+            <tr><td><code>bealerted_received_alerts_invalid_total</code></td><td>Received alerts that are invalid</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The next metrics exist for each Alertmanager with the prefix <code>bealerted_notifications</code>, where they count alerts, and for each remote write server with <code>bealerted_remote_write</code>, where they count samples:</p>
       <div class="table" tabindex="0" role="region" aria-label="Metrics of the deliveries">
         <table>
           <thead><tr><th scope="col">Suffix</th><th scope="col">Meaning</th></tr></thead>

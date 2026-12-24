@@ -41,16 +41,17 @@
       <p>Checks the configuration, rule files and the file of an Alertmanager, together or not. It does not contact any server. Patterns are accepted, in quotes so that the shell does not expand them:</p>
       <pre tabindex="0" aria-label="Check with a pattern"><code>bealerted check --config bealerted.yml 'rules/*.yml'</code></pre>
       <p>With <code>--config</code>, each expression is checked in the language of its data source. Without it, metrics are checked as MetricsQL, which accepts nearly all of PromQL.</p>
-      <p><code>--alertmanager-config</code> checks an <a href="alertmanager.html">Alertmanager configuration</a>. <code>run</code> does not use it yet.</p>
+      <p><code>--alertmanager-config</code> checks an <a href="alertmanager.html">Alertmanager configuration</a>.</p>
       <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
 
       <h2 id="run"><code>run</code></h2>
-      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run --config &lt;file&gt; [--listen &lt;address&gt;] &lt;rule file&gt;...</code></pre>
+      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run [--config &lt;file&gt; &lt;rule file&gt;...] [--alertmanager-config &lt;file&gt;] [--listen &lt;address&gt;]</code></pre>
       <p>Evaluates the rules, and sends the alerts and the recorded series, until it receives <code>SIGINT</code> or <code>SIGTERM</code>. Logs go to the standard error. See <a href="evaluation.html">Evaluation</a>.</p>
-      <p><code>--listen</code> is the address of the <a href="api.html">HTTP API and metrics</a>, <code>localhost:8880</code> by default. Use <code>--listen :8880</code> to accept connections from other machines, or <code>--listen ''</code> to disable it.</p>
+      <p><code>--alertmanager-config</code> also <a href="alertmanager.html#receive">receives the alerts of other servers</a>, with or without rules. Notifications are not sent yet.</p>
+      <p><code>--listen</code> is the address of the <a href="api.html">HTTP API and metrics</a>, <code>localhost:8880</code> by default. Use <code>--listen :8880</code> to accept connections from other machines, or <code>--listen ''</code> to disable it, which is only possible with rules.</p>
 
       <h3 id="reload">Reload</h3>
-      <p>bealerted reads the configuration and the rule files again when it receives <code>SIGHUP</code>, or a <a href="api.html#reload">request</a>. Patterns between quotes also find new files. It does not detect changes by itself.</p>
+      <p>bealerted reads the configurations and the rule files again when it receives <code>SIGHUP</code>, or a <a href="api.html#reload">request</a>. Patterns between quotes also find new files. It does not detect changes by itself.</p>
       <ul>
         <li>If a file is invalid, the error is logged and nothing changes.</li>
         <li>Alerts keep their state, even if the expression of the rule changes. A rule is recognized by its name and the name of its group.</li>

@@ -36,7 +36,7 @@
 
     <main id="main">
       <h1>Alertmanager configuration</h1>
-      <p class="status"><strong>Not used yet.</strong> bealerted can check this file, but does not send notifications itself. Keep your Alertmanager, and <a href="configuration.html#alertmanagers">send the alerts to it</a>.</p>
+      <p class="status"><strong>No notifications yet.</strong> bealerted can check this file and receive alerts, but does not send notifications itself. Keep your Alertmanager, and <a href="configuration.html#alertmanagers">send the alerts to it</a>.</p>
       <p>bealerted will replace Alertmanager with the same configuration file. You can already check yours:</p>
       <pre tabindex="0" aria-label="Check command and its output"><code>$ bealerted check --alertmanager-config alertmanager.yml
 alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></pre>
@@ -48,8 +48,63 @@ alertmanager.yml: valid, routes: 12, receivers: 5, inhibition rules: 2</code></p
         <li>The routes and their matchers, in the current and the old format.</li>
         <li>Inhibition rules, time intervals and template files.</li>
         <li>The channels Discord, email, Microsoft Teams (<code>msteams_configs</code> and <code>msteamsv2_configs</code>), Rocket.Chat, Slack, Telegram and webhook, with all their settings.</li>
+        <li>The channels <a href="#own">Google Chat, Gotify and ntfy</a>, which Alertmanager does not have.</li>
       </ul>
       <p>The <a href="https://prometheus.io/docs/alerting/latest/configuration/">documentation of Alertmanager</a> describes each setting. The reference is version 0.35.</p>
+
+      <h2 id="own">Google Chat, Gotify and ntfy</h2>
+      <p>These channels have the same form as the others. Alertmanager refuses a file that has them.</p>
+      <pre tabindex="0" aria-label="Example of the channels of bealerted"><code>receivers:
+  - name: ops
+    googlechat_configs:
+      - webhook_url_file: /etc/bealerted/google-chat
+    gotify_configs:
+      - url: https://gotify.example.com
+        token_file: /etc/bealerted/gotify-token
+        priority: 8
+    ntfy_configs:
+      - topic: my-alerts
+        priority: '{{ if eq .Status "firing" }}high{{ else }}low{{ end }}'</code></pre>
+      <p>All have <code>send_resolved</code>, <code>true</code> by default, and <code>http_config</code>. Settings with a star are <a href="https://prometheus.io/docs/alerting/latest/notifications/">templates</a>.</p>
+      <div class="table" tabindex="0" role="region" aria-label="Settings of Google Chat, Gotify and ntfy">
+        <table>
+          <thead><tr><th scope="col">Channel</th><th scope="col">Setting</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Google Chat</td><td><code>webhook_url</code> or <code>webhook_url_file</code></td><td>Webhook of the space, required</td></tr>
+            <tr><td></td><td><code>text</code>*</td><td>Message</td></tr>
+            <tr><td></td><td><code>thread_key</code>*</td><td>Messages with the same key are in the same thread. Empty by default: no thread</td></tr>
+            <tr><td>Gotify</td><td><code>url</code></td><td>Server, required here or as <code>gotify_url</code> in <code>global</code></td></tr>
+            <tr><td></td><td><code>token</code> or <code>token_file</code></td><td>Token of the application, required here or as <code>gotify_token</code> or <code>gotify_token_file</code> in <code>global</code></td></tr>
+            <tr><td></td><td><code>title</code>*, <code>message</code>*</td><td>Content</td></tr>
+            <tr><td></td><td><code>priority</code>*</td><td>Number, <code>5</code> by default</td></tr>
+            <tr><td></td><td><code>click_url</code>*</td><td>Page opened by the notification</td></tr>
+            <tr><td></td><td><code>markdown</code></td><td><code>true</code> if the message is in Markdown</td></tr>
+            <tr><td>ntfy</td><td><code>topic</code>*</td><td>Required</td></tr>
+            <tr><td></td><td><code>url</code></td><td>Server: <code>ntfy_url</code> of <code>global</code>, or <code>https://ntfy.sh</code>. Anyone who knows the name of a topic of this public server can read it</td></tr>
+            <tr><td></td><td><code>token</code> or <code>token_file</code></td><td>Access token. Those of <code>global</code>, <code>ntfy_token</code> and <code>ntfy_token_file</code>, are only sent to the global server</td></tr>
+            <tr><td></td><td><code>title</code>*, <code>message</code>*</td><td>Content</td></tr>
+            <tr><td></td><td><code>priority</code>*</td><td><code>1</code> to <code>5</code>, or <code>min</code>, <code>low</code>, <code>default</code>, <code>high</code>, <code>max</code></td></tr>
+            <tr><td></td><td><code>tags</code>*</td><td>Tags or <a href="https://docs.ntfy.sh/emojis/">emojis</a>, separated by commas</td></tr>
+            <tr><td></td><td><code>click_url</code>*, <code>icon_url</code>*</td><td>Page opened by the notification, and its image</td></tr>
+            <tr><td></td><td><code>markdown</code></td><td><code>true</code> if the message is in Markdown</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="receive">Receive alerts</h2>
+      <p>With this file, bealerted receives alerts like Alertmanager does, from Prometheus, vmalert or any other client:</p>
+      <pre tabindex="0" aria-label="Command that receives alerts"><code>bealerted run --alertmanager-config alertmanager.yml --listen :8880</code></pre>
+      <p>To try it, add bealerted next to your Alertmanager in Prometheus. For vmalert, add <code>-notifier.url=http://bealerted:8880</code>.</p>
+      <pre tabindex="0" aria-label="Configuration of Prometheus"><code>alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093', 'bealerted:8880']</code></pre>
+      <p>Then <a href="api.html#alertmanager">list the alerts</a>, with the receivers that your routes give them. This also works with <code>amtool alert query</code>. If bealerted evaluates rules too, their alerts are in the list.</p>
+      <ul>
+        <li>An alert received without an end is resolved after <code>resolve_timeout</code>, unless it is received again.</li>
+        <li>Alerts are kept in memory: a reload keeps them, a restart does not.</li>
+        <li><code>--listen :8880</code> opens the API to other machines, <a href="api.html">without authentication</a>.</li>
+      </ul>
 
       <h2 id="unsupported">What is not supported</h2>
       <p>These give an error, as your notifications would be lost otherwise:</p>
