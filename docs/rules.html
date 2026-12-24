@@ -34,6 +34,7 @@
         <li><a href="rules.html" aria-current="page">Rule files</a></li>
         <li><a href="templates.html">Templates</a></li>
         <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="unit-tests.html">Unit tests</a></li>
         <li><a href="replay.html">Replay</a></li>
       </ul>
       <p>Notifications</p>
@@ -112,7 +113,7 @@
           <dt><code>eval_alignment</code></dt>
           <dd>Round the time of the query down to a multiple of the interval.</dd>
           <dt><code>params</code></dt>
-          <dd>URL parameters added to every query, as lists: <code>nocache: ["1"]</code>.</dd>
+          <dd>URL parameters added to every query, as lists: <code>nocache: ["1"]</code>. With VictoriaMetrics, <code>step</code> is how far to look back for the last sample, <code>5m</code> by default as in vmalert.</dd>
           <dt><code>headers</code></dt>
           <dd>HTTP headers added to every query. They replace those of the data source with the same name.</dd>
           <dt><code>notifier_headers</code></dt>

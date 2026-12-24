@@ -34,6 +34,7 @@
         <li><a href="rules.html">Rule files</a></li>
         <li><a href="templates.html">Templates</a></li>
         <li><a href="evaluation.html">Evaluation</a></li>
+        <li><a href="unit-tests.html">Unit tests</a></li>
         <li><a href="replay.html">Replay</a></li>
       </ul>
       <p>Notifications</p>
@@ -88,6 +89,10 @@
       <h2 id="replay"><code>replay</code></h2>
       <pre tabindex="0" aria-label="Syntax of replay"><code>bealerted replay --config &lt;file&gt; --from &lt;time&gt; [--to &lt;time&gt;] [--templates &lt;file&gt;] [--rules-delay &lt;duration&gt;] [--max-points &lt;number&gt;] &lt;rule file&gt;...</code></pre>
       <p>Evaluates the rules in the past and writes their series, without sending any alert. See <a href="replay.html">Replay</a>.</p>
+
+      <h2 id="test-rules"><code>test-rules</code></h2>
+      <pre tabindex="0" aria-label="Syntax of test-rules"><code>bealerted test-rules [--config &lt;file&gt;] [--templates &lt;file&gt;] [--run &lt;regexp&gt;] &lt;test file&gt;...</code></pre>
+      <p>Runs the <a href="unit-tests.html">unit tests</a> of rules, without any server. The exit code is <code>1</code> if a test fails.</p>
 
       <h2 id="test-receiver"><code>test-receiver</code></h2>
       <pre tabindex="0" aria-label="Syntax of test-receiver"><code>bealerted test-receiver --alertmanager-config &lt;file&gt; [--channel &lt;name&gt;] [--label &lt;name&gt;=&lt;value&gt;...] [--annotation &lt;name&gt;=&lt;value&gt;...] [--external-url &lt;address&gt;] &lt;receiver&gt;</code></pre>
