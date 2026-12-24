@@ -131,7 +131,7 @@ receivers:
       </ul>
 
       <h2 id="restart">After a restart</h2>
-      <p>Silences, alerts and what was notified are stored in the directory <code>data</code>, or the one of <a href="command-line.html#run"><code>--storage-path</code></a>. A restart repeats no notification, and the end of an alert is notified even if it came just before the stop.</p>
+      <p>Silences, alerts, what was notified, the <a href="web-interface.html#notifiers">results of the notifications</a> and the <a href="web-interface.html#history">history</a> are stored in the directory <code>data</code>, or the one of <a href="command-line.html#run"><code>--storage-path</code></a>. A restart repeats no notification, and the end of an alert is notified even if it came just before the stop.</p>
       <ul>
         <li>A silence is stored at once, what was notified within 5 seconds, and the alerts every minute. A normal stop stores everything. After a crash, the last notifications may be repeated.</li>
         <li>An alert that expired while bealerted was stopped may still fire, as its source could not say so. It is resolved only if there is no news of it for 5 minutes, or longer if its source rarely sends it, up to an hour.</li>

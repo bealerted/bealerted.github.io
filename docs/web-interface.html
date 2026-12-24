@@ -60,8 +60,12 @@
 
       <h2 id="pages">Pages</h2>
       <dl class="fields">
+        <dt>Home</dt>
+        <dd>The current state in a few numbers, and the alerts of the last days. <a href="#home">What it counts</a>.</dd>
         <dt>Alerts</dt>
         <dd>Active alerts, in the groups of your routes, with what mutes them. Without <code>--alertmanager-config</code>, they are in the groups of the rules, and the pending ones are there too.</dd>
+        <dt>History</dt>
+        <dd>Alerts that are over, and those that fire. <a href="#history">How long they are kept</a>.</dd>
         <dt>Rules</dt>
         <dd>Groups and rules, with their state, query, last evaluation, last error and alerts.</dd>
         <dt>Silences</dt>
@@ -69,16 +73,56 @@
         <dt>Data sources</dt>
         <dd>Whether each server is up, like the targets of Prometheus, with the last check, the error, and the queries of the rules that failed. <a href="evaluation.html#health">How it is checked</a>.</dd>
         <dt>Notifiers</dt>
-        <dd>What was sent and what failed, for each channel of each receiver, and for each Alertmanager. <b>Send a test</b> tells whether the <a href="channels.html#test">channels of a receiver</a> work. The <a href="configuration.html#discovery">discovery</a> of the Alertmanagers is also there.</dd>
+        <dd>Receivers, which open to show their channels, and Alertmanagers, with what was sent and what failed. A channel is in error, in red, if its last attempt failed: its error is there until a notification is sent, or until you change its settings. <b>Send a test</b> tells whether the <a href="channels.html#test">channels of a receiver</a> work. The <a href="configuration.html#discovery">discovery</a> of the Alertmanagers is also there.</dd>
         <dt>Status</dt>
         <dd>Version, <a href="command-line.html#reload">reload</a> of the files, <a href="alertmanager.html#restart">storage</a>, <a href="high-availability.html">cluster</a> and remote write.</dd>
       </dl>
       <p>The address of a page keeps its filters, so you can share it. The gear button has the theme and the time zone, which stay in your browser.</p>
 
+      <h2 id="home">Home page</h2>
+      <p>Select a number, a day or a data source to open the page with the details.</p>
+      <dl class="fields">
+        <dt>Firing alerts</dt>
+        <dd>Those that no silence mutes, then all of them. Without <code>--alertmanager-config</code>, there are no silences, so there is only the total.</dd>
+        <dt>Firing rules</dt>
+        <dd>Rules with at least one firing alert, then all the rules, recording rules included.</dd>
+        <dt>Levels</dt>
+        <dd>Firing alerts, silenced or not, whose label <code>level</code> is <code>critical</code>, <code>high</code>, <code>medium</code> or <code>low</code>, in upper or lower case. They are only there if a rule or a firing alert has this label.</dd>
+        <dt>Alerts by day</dt>
+        <dd>How many alerts started each day, in the time zone of the settings. The period goes up to 365 days, but not beyond what the <a href="#history">history</a> keeps.</dd>
+        <dt>Alerts sent by receiver</dt>
+        <dd>How many alerts of the same period each receiver was notified of. An alert counts once for a receiver, even if it has several channels or if the notification is repeated. Only with <code>--alertmanager-config</code>.</dd>
+        <dt>Notifications by receiver</dt>
+        <dd>How many notifications all the channels of each receiver sent, and how many were lost, over the same period or the time that the <a href="#notifiers">results are kept</a>. One notification may have several alerts, and a repeated one counts again. Only with <code>--alertmanager-config</code>.</dd>
+        <dt>Data sources</dt>
+        <dd>Share of each data source in the firing alerts of the rules, and in the rules. Only with at least two data sources.</dd>
+      </dl>
+      <p>The days and the receivers come from the history: they are not there if it is disabled. The receivers are counted from the version that brought this page.</p>
+
       <h2 id="filter">Filter the alerts</h2>
       <p>The filter takes matchers, words, or both. An alert must match all of them:</p>
       <pre tabindex="0" aria-label="Example of a filter"><code>team="db", severity=~"page|high" disk</code></pre>
       <p>Words are searched in the labels and annotations. Select a label of an alert to add it to the filter. Regular expressions are those of the browser here, which differ from those of a silence in rare cases.</p>
+
+      <h2 id="history">History of the alerts</h2>
+      <p>The page History has each occurrence of each alert: when it started, when it ended, its labels and its annotations. The alerts that fire come first, then the last ones that ended.</p>
+      <ul>
+        <li>It loads 50 alerts at a time: <b>Older</b> shows the next ones.</li>
+        <li>Choose a period, a state, or a <a href="#filter">filter</a>. The server searches the whole history, not only the page that is shown. A period has the alerts that fired at some time of it.</li>
+        <li>An alert is kept for 90 days after its end, or for the time given by <a href="command-line.html#run"><code>--history-retention</code></a>. The history takes 1 GB at most, then the oldest alerts are removed. A million alerts take about 500 MB.</li>
+        <li>It is in the directory of <code>--storage-path</code>. If you only evaluate rules, without <code>--alertmanager-config</code>, there is none by default: the history is in memory, limited to 16 MB, and a restart clears it. Give <code>--storage-path</code> to keep it.</li>
+        <li>In a <a href="high-availability.html">cluster</a>, each instance has its own history: one that was stopped does not have the alerts of this time.</li>
+      </ul>
+
+      <h2 id="notifiers">Results of the notifications</h2>
+      <p>bealerted keeps what each channel sent and lost, for the home page, the page Notifiers and the <a href="api.html">metrics</a>.</p>
+      <ul>
+        <li>In Notifiers, open a receiver, then a channel, to see its recent failures: when, the error, the group and the number of alerts. <b>Lost</b> means that nobody got the notification, <b>sent later</b> that another attempt succeeded.</li>
+        <li>The successes and the losses are counted by hour. The details are only kept for the last 100 failures of each channel.</li>
+        <li>They are kept for 30 days: <a href="command-line.html#run"><code>--notifier-retention</code></a> changes it.</li>
+        <li>They are in the directory of <code>--storage-path</code>, with the alerts: after a restart, a channel in error is still in red. If you restart to repair it, it remains in error until it sends a notification. A crash may lose the count of the last minute.</li>
+        <li>In a <a href="high-availability.html">cluster</a>, each instance only has the notifications that it sent.</li>
+      </ul>
 
       <h2 id="silence">Silence an alert</h2>
       <ol>
@@ -91,6 +135,9 @@
 
       <h2 id="links">Links of the notifications</h2>
       <p>The links to Alertmanager in the messages open the same page in ba-ui. The source of an alert opens its rule, if the configuration has an <a href="configuration.html#global"><code>external_url</code></a>. Set it to the address that people use.</p>
+
+      <h2 id="disable">Disable a part of it</h2>
+      <p>The home page, the history, the tests of the receivers, or the whole interface can be <a href="configuration.html#features">disabled in the configuration</a>.</p>
 
       <h2 id="access">Open it to other machines</h2>
       <p>Anyone who can open ba-ui can silence your alerts and reload the configuration. By default, only the machine of bealerted can. For the others, <a href="security.html">set passwords and HTTPS</a>, or put a reverse proxy in front of <code>localhost:8880</code>. The proxy may add a path, such as <code>https://example.com/alerts/</code>, and must remove it from the requests that it passes on.</p>
