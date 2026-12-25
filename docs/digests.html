@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Recaps - BeAlerted documentation</title>
+  <title>Digests - BeAlerted documentation</title>
   <meta name="description" content="Send the alerts of the last days to a receiver, at the times of a cron expression.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -41,7 +41,7 @@
       <ul>
         <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
-        <li><a href="recaps.html" aria-current="page">Recaps</a></li>
+        <li><a href="digests.html" aria-current="page">Digests</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -55,9 +55,9 @@
     </nav>
 
     <main id="main">
-      <h1>Recaps</h1>
-      <p>A recap sends the alerts of the last hours or days to one of your receivers, at the times that you choose: the alerts of the night each morning, or those of the week on Monday. Add <code>recaps</code> to the <a href="configuration.html">configuration</a>, which must have a <code>route</code> and <code>receivers</code>:</p>
-      <pre tabindex="0" aria-label="Two recaps"><code>recaps:
+      <h1>Digests</h1>
+      <p>A digest sends the alerts of the last hours or days to one of your receivers, at the times that you choose: the alerts of the night each morning, or those of the week on Monday. Add <code>digests</code> to the <a href="configuration.html">configuration</a>, which must have a <code>route</code> and <code>receivers</code>:</p>
+      <pre tabindex="0" aria-label="Two digests"><code>digests:
   - name: night
     schedule: "0 8 * * 1-5"
     timezone: Europe/Paris
@@ -71,16 +71,16 @@
     period: 7d
     group_by: [alertname, team]</code></pre>
       <p>The first one sends the critical alerts of the night on working days, and nothing if there was none. The second one is always sent, even to say that there is nothing to report.</p>
-      <p>The page <b>Recaps</b> of the <a href="web-interface.html">web interface</a> shows when each one is next, and how the last one went. <b>Preview</b> shows its text with the alerts of now, and <b>Send now</b> sends it at once.</p>
+      <p>The page <b>Digests</b> of the <a href="web-interface.html">web interface</a> shows when each one is next, and how the last one went. <b>Preview</b> shows its text with the alerts of now, and <b>Send now</b> sends it at once.</p>
 
       <h2 id="settings">Settings</h2>
       <dl class="fields">
         <dt><code>name</code> <span>required</span></dt>
-        <dd>Unique name, which is in the title of the recap.</dd>
+        <dd>Unique name, which is in the title of the digest.</dd>
         <dt><code>schedule</code> <span>required</span></dt>
         <dd>When to send it, as a <a href="#schedule">cron expression</a>.</dd>
         <dt><code>receiver</code> <span>required</span></dt>
-        <dd>Name of one of the <code>receivers</code>. All its <a href="#channels">channels</a> get the recap.</dd>
+        <dd>Name of one of the <code>receivers</code>. All its <a href="#channels">channels</a> get the digest.</dd>
         <dt><code>period</code> <span>required</span></dt>
         <dd>How far to look back, such as <code>90m</code>, <code>24h</code>, <code>7d</code> or <code>2w</code>. At least one minute, and not longer than the <a href="web-interface.html#history">history</a> is kept.</dd>
         <dt><code>timezone</code> <span>default: that of the server</span></dt>
@@ -88,13 +88,13 @@
         <dt><code>matchers</code> <span>default: all the alerts</span></dt>
         <dd>Only report the alerts whose labels match all of them, as in a <a href="alertmanager.html">route</a>.</dd>
         <dt><code>group_by</code> <span>default: [alertname]</span></dt>
-        <dd>Labels that make the lines of the recap. Each line has its number of alerts.</dd>
+        <dd>Labels that make the lines of the digest. Each line has its number of alerts.</dd>
         <dt><code>send_empty</code> <span>default: true</span></dt>
-        <dd>Whether to send a recap that says that there is nothing to report. With <code>false</code>, nothing is sent if there was no alert.</dd>
+        <dd>Whether to send a digest that says that there is nothing to report. With <code>false</code>, nothing is sent if there was no alert.</dd>
         <dt><code>title</code>, <code>text</code>, <code>html</code></dt>
-        <dd><a href="#templates">Templates</a> of the recap.</dd>
+        <dd><a href="#templates">Templates</a> of the digest.</dd>
       </dl>
-      <p>A recap counts the alerts that fired at some time of the period, even if they started before it. It says how many still fired at its end. Silenced alerts are there too, as in the history.</p>
+      <p>A digest counts the alerts that fired at some time of the period, even if they started before it. It says how many still fired at its end. Silenced alerts are there too, as in the history.</p>
 
       <h2 id="schedule">Schedule</h2>
       <p>The five fields are the minute, the hour, the day of the month, the month and the day of the week:</p>
@@ -113,8 +113,8 @@
       <p>As with cron, if both the day of the month and the day of the week are given, one of them is enough. When the clocks change, a time that does not exist is moved to one hour later, and a time that exists twice is used once.</p>
 
       <h2 id="templates">Templates</h2>
-      <p>A recap does not use the texts of the channels, but its own. You can change them for one recap:</p>
-      <pre tabindex="0" aria-label="Texts of a recap"><code>recaps:
+      <p>A digest does not use the texts of the channels, but its own. You can change them for one digest:</p>
+      <pre tabindex="0" aria-label="Texts of a digest"><code>digests:
   - name: weekly
     schedule: "@weekly"
     receiver: team
@@ -125,14 +125,14 @@
       {{ else }}Nothing to report.
       {{ end }}</code></pre>
       <p>The channels that send HTML, such as the emails, use <code>html</code>. If you only give <code>text</code>, they show it.</p>
-      <p>To change all the recaps, define <code>recap.default.title</code>, <code>recap.default.text</code> or <code>recap.default.html</code> in the files of <a href="configuration.html#notifications"><code>templates</code></a>. The functions are those of the notifications, and the variables are:</p>
+      <p>To change all the digests, define <code>digest.default.title</code>, <code>digest.default.text</code> or <code>digest.default.html</code> in the files of <a href="configuration.html#notifications"><code>templates</code></a>. The functions are those of the notifications, and the variables are:</p>
       <dl class="fields">
         <dt><code>.Name</code>, <code>.From</code>, <code>.To</code></dt>
-        <dd>Name of the recap, start and end of its period: <code>{{ .To.Format "2 Jan 15:04" }}</code>.</dd>
+        <dd>Name of the digest, start and end of its period: <code>{{ .To.Format "2 Jan 15:04" }}</code>.</dd>
         <dt><code>.Total</code>, <code>.Firing</code></dt>
         <dd>Number of alerts, and of those that still fired at the end of the period.</dd>
         <dt><code>.Groups</code></dt>
-        <dd>The lines of the recap, the largest first. Each has <code>.Name</code>, <code>.Labels</code>, <code>.Count</code> and <code>.Firing</code>. <code>.Top 5</code> has the first five, and <code>.Others 5</code> is the number of the remaining ones.</dd>
+        <dd>The lines of the digest, the largest first. Each has <code>.Name</code>, <code>.Labels</code>, <code>.Count</code> and <code>.Firing</code>. <code>.Top 5</code> has the first five, and <code>.Others 5</code> is the number of the remaining ones.</dd>
         <dt><code>.Alerts</code></dt>
         <dd>The last 1000 alerts, the most recent first. Each has <code>.Status</code>, <code>.Labels</code>, <code>.Annotations</code>, <code>.StartsAt</code>, <code>.EndsAt</code>, <code>.GeneratorURL</code> and <code>.Receivers</code>, those that were notified.</dd>
         <dt><code>.URL</code>, <code>.ExternalURL</code></dt>
@@ -142,19 +142,19 @@
 
       <h2 id="channels">Channels</h2>
       <ul>
-        <li>The channels that open incidents never get a recap: incident.io, Jira, Opsgenie, PagerDuty and Splunk On-Call. If a receiver only has these, the configuration is refused.</li>
+        <li>The channels that open incidents never get a digest: incident.io, Jira, Opsgenie, PagerDuty and Splunk On-Call. If a receiver only has these, the configuration is refused.</li>
         <li>The others send it to their usual destination, with the priority of a resolved alert. If the destination is a template that uses the labels of an alert, it is empty: choose another receiver.</li>
-        <li>A webhook gets a JSON object, whose <code>type</code> is <code>recap</code>, with <code>title</code>, <code>text</code> and the variables of the templates. A custom <code>payload</code> is not used.</li>
-        <li>The silences and the time intervals of the routes do not apply to the recaps.</li>
+        <li>A webhook gets a JSON object, whose <code>type</code> is <code>digest</code>, with <code>title</code>, <code>text</code> and the variables of the templates. A custom <code>payload</code> is not used.</li>
+        <li>The silences and the time intervals of the routes do not apply to the digests.</li>
       </ul>
 
       <h2 id="failures">Failures and restarts</h2>
       <ul>
-        <li>If a channel fails, bealerted tries again for 5 minutes. The error is then on the page Recaps, in the logs and in the <a href="api.html#metrics">metric</a> <code>bealerted_recap_last_run_successful</code>.</li>
-        <li>If bealerted was stopped at the time of a recap, it sends it when it starts, with the period that was planned. If several were missed, it only sends the last one. This needs the <a href="configuration.html#storage">storage</a>.</li>
-        <li>In a <a href="high-availability.html">cluster</a>, one instance sends the recap, with its own history, and another one replaces it if it fails. All the instances must have the same recaps.</li>
-        <li>A <a href="command-line.html#reload">reload</a> applies the changes. <code>recaps: false</code> in <a href="configuration.html#features"><code>features</code></a> disables all the recaps and their page.</li>
-        <li>With <code>log_notifications</code>, the recaps are only logged.</li>
+        <li>If a channel fails, bealerted tries again for 5 minutes. The error is then on the page Digests, in the logs and in the <a href="api.html#metrics">metric</a> <code>bealerted_digest_last_run_successful</code>.</li>
+        <li>If bealerted was stopped at the time of a digest, it sends it when it starts, with the period that was planned. If several were missed, it only sends the last one. This needs the <a href="configuration.html#storage">storage</a>.</li>
+        <li>In a <a href="high-availability.html">cluster</a>, one instance sends the digest, with its own history, and another one replaces it if it fails. All the instances must have the same digests.</li>
+        <li>A <a href="command-line.html#reload">reload</a> applies the changes. <code>digests: false</code> in <a href="configuration.html#features"><code>features</code></a> disables all the digests and their page.</li>
+        <li>With <code>log_notifications</code>, the digests are only logged.</li>
       </ul>
       <p class="next">Next: <a href="high-availability.html">High availability</a></p>
     </main>

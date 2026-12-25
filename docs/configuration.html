@@ -41,7 +41,7 @@
       <ul>
         <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
-        <li><a href="recaps.html">Recaps</a></li>
+        <li><a href="digests.html">Digests</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -132,8 +132,8 @@ storage:
         <dd>Template files of the notifications.</dd>
         <dt><code>global</code></dt>
         <dd>Default settings of the channels, such as the mail server, and <code>resolve_timeout</code>.</dd>
-        <dt><code>recaps</code></dt>
-        <dd>When to send the alerts of the last days to a receiver. See <a href="recaps.html">Recaps</a>.</dd>
+        <dt><code>digests</code></dt>
+        <dd>When to send the alerts of the last days to a receiver. See <a href="digests.html">Digests</a>.</dd>
         <dt><code>log_notifications</code> <span>default: false</span></dt>
         <dd>Log the notifications <a href="alertmanager.html#try">instead of sending them</a>.</dd>
       </dl>
@@ -212,13 +212,13 @@ storage:
         <dt><code>home_page</code></dt>
         <dd>The <a href="web-interface.html#home">home page</a> of the web interface, which then opens on the alerts.</dd>
         <dt><code>history</code></dt>
-        <dd>The <a href="web-interface.html#history">history of the alerts</a>, as <code>history_retention: 0</code>, and the recaps, which need it. The files already written remain. This one needs a restart.</dd>
+        <dd>The <a href="web-interface.html#history">history of the alerts</a>, as <code>history_retention: 0</code>, and the digests, which need it. The files already written remain. This one needs a restart.</dd>
         <dt><code>notifier_history</code></dt>
         <dd>The <a href="web-interface.html#notifiers">results of the notifications</a>, as <code>notifier_retention: 0</code>. The last error of a channel is still shown, until a restart. This one needs a restart too.</dd>
         <dt><code>receiver_tests</code></dt>
         <dd>The <a href="channels.html#test">test of a receiver</a> from the web interface. The command <code>test-receiver</code> remains.</dd>
-        <dt><code>recaps</code></dt>
-        <dd>The <a href="recaps.html">recaps</a> and their page.</dd>
+        <dt><code>digests</code></dt>
+        <dd>The <a href="digests.html">digests</a> and their page.</dd>
         <dt><code>datasource_checks</code></dt>
         <dd>The <a href="evaluation.html#health">checks of the data sources</a>, every 30 seconds. Without them, <code>bealerted_datasource_up</code> does not exist.</dd>
         <dt><code>metrics</code></dt>
