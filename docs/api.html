@@ -82,10 +82,10 @@
       <p><code>bealerted run</code> listens on <code>localhost:8880</code>, unless <code>listen</code> in <a href="configuration.html#web"><code>web</code></a>, or <a href="command-line.html#run"><code>--listen</code></a>, gives another address.</p>
       <p>The <a href="api-reference.html">API reference</a> has each request in detail, with its parameters, its answers and a command to copy.</p>
       <p>The <a href="web-interface.html">web interface</a> is at the same address, in <code>/ba-ui/</code>, where <code>/</code> leads.</p>
-      <p>Without <a href="security.html">passwords</a>, anyone who can reach this address can read the rules and alerts, send alerts and create silences if there is a <code>route</code>, and reload the configuration. Set them before you open it to other machines. The configuration itself is never shown.</p>
+      <p>Without <a href="security.html">passwords</a>, anyone who can reach this address can read the rules and alerts, send alerts, create silences and send <a href="#messages">messages</a> if there is a <code>route</code>, and reload the configuration. Set them before you open it to other machines. The configuration itself is never shown.</p>
       <p>Some answers can come from any request, except those about the <a href="#health">health</a>: <code>401</code> without the right password, <code>403</code> for a name that is not in <a href="security.html#hosts"><code>allowed_hosts</code></a> or for a change asked by the page of another site, and <code>429</code> over the <a href="security.html#rate"><code>rate_limit</code></a>.</p>
 
-      <p>The <a href="programs.html">other programs</a> of the project will use this API too: what they can do, yours can.</p>
+      <p>The <a href="programs.html">other programs</a> of the project use this API too: what they can do, yours can.</p>
 
       <h2 id="rules">Rules and alerts</h2>
       <p>The answers have the format of the <a href="https://prometheus.io/docs/prometheus/latest/querying/api/#rules">Prometheus API</a>, so that tools written for it can read them.</p>
@@ -143,10 +143,23 @@
             <tr><td><code>GET /api/bealerted/v1/route</code></td><td>Who would be notified of an alert with each <code>label</code>, such as <code>team="db"</code>, and what mutes it. <code>at</code> is another time than now. Nothing is sent</td></tr>
             <tr><td><code>GET /api/bealerted/v1/status</code></td><td>Version, last reload, receivers, servers, storage and cluster, without their addresses</td></tr>
             <tr><td><code>GET /api/bealerted/v1/datasources</code></td><td><a href="evaluation.html#health">Health of the data sources</a></td></tr>
+            <tr><td><code>GET /api/bealerted/v1/receivers</code></td><td>Receivers, with their channels that can send a message</td></tr>
+            <tr><td><code>POST /api/bealerted/v1/messages</code></td><td><a href="#messages">Send a message</a> with a receiver</td></tr>
           </tbody>
         </table>
       </div>
       <pre tabindex="0" aria-label="Ask who is notified"><code>curl -G http://localhost:8880/api/bealerted/v1/route --data-urlencode 'label=alertname="HighLatency"' --data-urlencode 'label=team="db"'</code></pre>
+
+      <h3 id="messages">Send a message</h3>
+      <p>From version 0.10.0, a program can send its own text with a receiver, without any alert. <a href="ba-incident.html#public">ba-incident</a> does it for its public messages.</p>
+      <pre tabindex="0" aria-label="Send a message"><code>curl http://localhost:8880/api/bealerted/v1/messages -H 'Content-Type: application/json' \
+  -d '{"receiver": "customers", "title": "Slow payments", "text": "We are looking at it."}'</code></pre>
+      <ul>
+        <li>The answer comes after 25 seconds at most, with the result of each channel.</li>
+        <li>The silences and the time intervals do not apply.</li>
+        <li>The channels that open incidents, such as PagerDuty, are left out.</li>
+        <li>To forbid it, disable the feature <a href="configuration.html#features"><code>messages</code></a>.</li>
+      </ul>
 
       <h2 id="status">Web interface</h2>
       <p><code>GET /api/ui/v1/home</code> has the numbers of the <a href="web-interface.html#home">home page</a>, for the last <code>days</code> in a time <code>zone</code>. <code>GET /api/ui/v1/history</code> has a page of the <a href="web-interface.html#history">history</a>, with <code>filter</code>, <code>word</code>, <code>state</code>, <code>from</code>, <code>to</code> and <code>limit</code>; its <code>next</code> is the <code>cursor</code> of the next page. <code>POST /api/ui/v1/receivers/test</code> sends a <a href="channels.html#test">test</a>. <code>GET /api/ui/v1/digests</code> has the <a href="digests.html">digests</a>, <code>GET /api/ui/v1/digests/preview?name=</code> the text of one, <code>POST /api/ui/v1/digests/send</code> sends it, and <code>POST /api/ui/v1/digests/test</code> sends it as a test. They may change with any version, so use the metrics and the <a href="ba-tool-files.html#test-receiver">command</a> in your own tools.</p>

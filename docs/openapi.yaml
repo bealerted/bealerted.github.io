@@ -486,6 +486,68 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
+  /api/bealerted/v1/receivers:
+    get:
+      tags: [bealerted]
+      operationId: getMessageReceivers
+      summary: Receivers that can send a message
+      description: |
+        The channels that open incidents, such as PagerDuty, are left out. The list is empty without
+        a `route`.
+
+        ```sh
+        curl http://localhost:8880/api/bealerted/v1/receivers
+        ```
+      responses:
+        '200':
+          description: The receivers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/MessageReceiver'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NoMessages'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+  /api/bealerted/v1/messages:
+    post:
+      tags: [bealerted]
+      operationId: postMessage
+      summary: Send a message with a receiver
+      description: |
+        The text is yours, without any alert: the silences and the time intervals do not apply. The
+        answer comes after 25 seconds at most, once each channel has succeeded or failed.
+
+        ```sh
+        curl http://localhost:8880/api/bealerted/v1/messages \
+          -H 'Content-Type: application/json' \
+          -d '{"receiver": "customers", "title": "Slow payments", "text": "We are looking at it."}'
+        ```
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Message'}
+      responses:
+        '200':
+          description: The result of each channel. Some of them, or all, may have failed
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/MessageResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NoMessages'}
+        '409':
+          description: This bealerted has no `route`, or only logs the notifications
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: this bealerted does not send notifications
+        '429': {$ref: '#/components/responses/TooManyRequests'}
   /api/bealerted/v1/datasources:
     get:
       tags: [bealerted]
@@ -649,6 +711,12 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
           example: "this bealerted only evaluates rules: to receive alerts, its configuration needs route and receivers, or --alertmanager-config a file that has them"
+    NoMessages:
+      description: The configuration disables the feature `messages`
+      content:
+        text/plain:
+          schema: {type: string}
+          example: the feature messages is disabled in the configuration
     NoSilence:
       description: No silence has this identifier, or the configuration has no `route`
       content:
@@ -811,6 +879,29 @@ components:
         history: {$ref: '#/components/schemas/Retention'}
         notifierHistory: {$ref: '#/components/schemas/Retention'}
         disabled: {type: array, description: Features that the configuration disables, items: {type: string}}
+    MessageReceiver:
+      type: object
+      required: [name, channels]
+      properties:
+        name: {type: string, example: customers}
+        channels: {type: array, description: Its channels that can send a message, items: {type: string, example: 'webhook[0]'}}
+    Message:
+      type: object
+      required: [receiver, title, text]
+      properties:
+        receiver: {type: string, example: customers}
+        channels: {type: array, description: Only use these channels of the receiver. All of them by default, items: {type: string, example: 'webhook[0]'}}
+        title: {type: string, example: Slow payments}
+        text: {type: string, example: We are looking at it.}
+        url: {type: string, description: Page that the message links to, example: 'https://status.example.com/'}
+        details: {type: object, description: Names and values that only the webhooks get, additionalProperties: {type: string}, example: {Status: Investigating}}
+    MessageResult:
+      type: object
+      required: [channel, sent, error]
+      properties:
+        channel: {type: string, example: 'webhook[0]'}
+        sent: {type: boolean}
+        error: {type: string, description: 'Why it is not sent, or why some of the recipients do not have it', example: ''}
     Datasource:
       type: object
       required: [name, type, language, address, discovery, state, checkDuration, lastError, groups, rules, queries, failures, partial, lastFailure]
