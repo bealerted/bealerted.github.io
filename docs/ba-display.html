@@ -30,13 +30,18 @@
     <nav class="docs-nav" aria-label="Documentation">
       <details>
         <summary>Menu</summary>
-        <p>Programs</p>
+        <p>ba-display</p>
+        <ul>
+          <li><a href="ba-display.html" aria-current="page">Screens, widgets and images</a></li>
+          <li><a href="ba-display-configuration.html">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
         <ul>
           <li><a href="./">All programs</a></li>
           <li><a href="get-started.html">bealerted</a></li>
           <li><a href="ba-tool.html">ba-tool</a></li>
           <li><a href="ba-dashboard.html">ba-dashboard</a></li>
-          <li><a href="ba-display.html" aria-current="page">ba-display</a></li>
+          <li><a href="ba-display.html" aria-current="true">ba-display</a></li>
           <li><a href="ba-incident.html">ba-incident</a></li>
           <li><a href="ba-status.html">ba-status</a></li>
           <li><a href="ba-inventory.html">ba-inventory</a></li>
@@ -48,18 +53,68 @@
 
     <main id="main">
       <h1>ba-display</h1>
-      <p class="status"><strong>ba-display does not exist yet.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
-      <p>The alerts for the places where nobody can click or scroll.</p>
-      <h2 id="goal">What it will do</h2>
+      <p>ba-display shows the alerts of one or several bealerted where nobody can click or scroll: on a wall screen, in another web page, or in a README. To follow and silence the alerts, use <a href="ba-dashboard.html">ba-dashboard</a>.</p>
+      <p>It exists from version 0.9.0. It only needs bealerted, and also accepts an Alertmanager.</p>
+      <img src="ba-display.png" width="1200" height="700" alt="A screen of ba-display: the number of alerts of each level, the time, and large cards, the most serious first.">
+
+      <h2 id="start">Try it</h2>
+      <ol>
+        <li>Install <code>ba-utils</code>, the package or the archive: see <a href="ba-display-configuration.html#install">Installation</a>.</li>
+        <li>Write the address of your bealerted in <code>ba-display.yml</code>:
+          <pre tabindex="0" aria-label="Smallest configuration of ba-display"><code>servers:
+  - name: main
+    url: http://localhost:8880</code></pre></li>
+        <li>Start it, then open <a href="http://localhost:8882/">localhost:8882</a>, a screen with all the alerts:
+          <pre tabindex="0" aria-label="Start ba-display"><code>ba-display run --config ba-display.yml</code></pre></li>
+      </ol>
+
+      <h2 id="screens">Screens</h2>
+      <p>Each screen has a name, and its address is <code>/ba-display/<em>name</em></code>. This one only has the alerts of a team:</p>
+      <pre tabindex="0" aria-label="A screen of ba-display"><code>screens:
+  - name: web
+    title: Web team
+    matchers: ['team="web"']
+    min_level: medium
+    turn_pages: 20s</code></pre>
       <ul>
-        <li><strong>Screens</strong>, for example on the wall of an office. Everything fits without scrolling. If there are too many alerts, the most serious ones stay and a number tells how many others there are. Pages that turn are an option.</li>
-        <li><strong>Widgets</strong>, to show one or several alerts in another web page, in an <code>iframe</code>.</li>
-        <li><strong>Images</strong> that follow the state of an alert, for example in a README on GitHub.</li>
-        <li><strong>Nothing public by accident:</strong> only the widgets and images that you declare in its configuration can be reached.</li>
+        <li><strong>The cards are as large as they can be</strong> while all of them fit, on any size of screen.</li>
+        <li><strong>If there are too many</strong>, the most serious ones stay and a number tells how many others there are. With <code>turn_pages</code>, all of them appear, one page after the other.</li>
+        <li><strong>Muted alerts</strong> are only counted, at the bottom.</li>
+        <li><strong>Nobody has to touch it:</strong> after an upgrade of ba-display, the screen loads its new version by itself.</li>
       </ul>
-      <h2 id="needs">What it needs</h2>
-      <p>ba-display only needs bealerted, never another program. Everything works with bealerted alone.</p>
-      <p class="next">Next: <a href="ba-incident.html">ba-incident</a></p>
+
+      <h2 id="widgets">Widgets</h2>
+      <p>A widget is a small page for the <code>iframe</code> of another one, such as a wiki. It chooses its alerts like a screen, and shows as many cards as it has room for.</p>
+      <img src="ba-display-widget.png" width="700" height="460" alt="A page of a wiki with two images of ba-display, one with 2 alerts and one ok, then a widget with three alerts.">
+      <pre tabindex="0" aria-label="A widget of ba-display"><code>widgets:
+  - name: shop
+    title: Shop
+    matchers: ['service=~"shop|payment"']
+    sites: [https://wiki.example.com]</code></pre>
+      <pre tabindex="0" aria-label="Show a widget in a page"><code>&lt;iframe src="https://display.example.com/ba-display/widgets/shop"
+        width="480" height="290"&gt;&lt;/iframe&gt;</code></pre>
+      <p>Only the pages of <code>sites</code> can show it. Without this setting, all of them can.</p>
+
+      <h2 id="images">Images</h2>
+      <p>An image tells whether some alerts fire. It has the color of the most serious one.</p>
+      <pre tabindex="0" aria-label="An image of ba-display"><code>images:
+  - name: shop
+    label: shop
+    matchers: ['service="shop"']
+    public: true</code></pre>
+      <pre tabindex="0" aria-label="Show an image in a README"><code>![State of the shop](https://display.example.com/ba-display/images/shop.svg)</code></pre>
+      <ul>
+        <li>It says <code>ok</code>, <code>2 alerts</code>, or <code>unknown</code> if nothing fires but a server does not answer. <code>ok_text</code> and <code>firing_text</code> replace the first two.</li>
+        <li>GitHub loads the images from its own servers: it can only show one that is <a href="#public">public</a>, on an address that the internet can reach.</li>
+      </ul>
+
+      <h2 id="public">Who can see them</h2>
+      <p>Only the screens, widgets and images of the configuration can be reached. If you set <a href="ba-display-configuration.html#web">passwords</a>, all of them ask for one, except the widgets and images that have <code>public: true</code>. A screen cannot be public.</p>
+      <p>Everyone can read what a public widget shows: the names of the servers, and the labels and summaries of its alerts. A public image only shows its texts and the number of alerts.</p>
+
+      <h2 id="outage">If a server no longer answers</h2>
+      <p>Screens and widgets say it, and keep its last alerts, marked as outdated. They also say when ba-display itself no longer answers. So an outage never looks like a quiet day.</p>
+      <p class="next">Next: <a href="ba-display-configuration.html">Installation and settings</a></p>
     </main>
   </div>
 

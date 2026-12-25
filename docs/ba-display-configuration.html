@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installation and settings of ba-display - BeAlerted documentation</title>
+  <meta name="description" content="Install ba-display as a service or with Docker, declare its screens, widgets and images, and protect them.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Installation and settings of ba-display - BeAlerted documentation">
+  <meta property="og:description" content="Install ba-display as a service or with Docker, declare its screens, widgets and images, and protect them.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-display</p>
+        <ul>
+          <li><a href="ba-display.html">Screens, widgets and images</a></li>
+          <li><a href="ba-display-configuration.html" aria-current="page">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html" aria-current="true">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Installation and settings</h1>
+      <p>ba-display is a single program with a single YAML file. It stores nothing.</p>
+
+      <h2 id="install">Installation</h2>
+      <h3 id="package">Debian and RPM packages</h3>
+      <p>The package <code>ba-utils</code> has the service. It can be on another machine than bealerted. Install it as in <a href="installation.html#packages">Installation</a>, then:</p>
+      <ol>
+        <li>Install your file. Only the group <code>ba-display</code> can read it, as it may have passwords:
+          <pre tabindex="0" aria-label="Install the configuration of ba-display"><code>sudo install -m 0640 -g ba-display ba-display.yml /etc/ba-display/</code></pre></li>
+        <li>Start the service, now and at each boot:
+          <pre tabindex="0" aria-label="Start the service of ba-display"><code>sudo systemctl enable --now ba-display
+journalctl -u ba-display</code></pre></li>
+      </ol>
+      <p>After a change of the file, use <code>sudo systemctl reload ba-display</code>.</p>
+
+      <h3 id="docker">Docker</h3>
+      <p>The image is <code>ghcr.io/bealerted/ba-display</code>. Put <code>ba-display.yml</code> in a directory, readable by the user <code>65532</code>, with <code>listen: ":8882"</code> in <code>web</code>: the default address is only open inside the container.</p>
+      <pre tabindex="0" aria-label="Run the image of ba-display"><code>docker run -d --name ba-display -p 127.0.0.1:8882:8882 \
+  -v "$PWD/display:/etc/ba-display:ro" \
+  ghcr.io/bealerted/ba-display:latest</code></pre>
+      <p>For screens on other machines, open the port to them: <code>-p 8882:8882</code>. In a container, <code>localhost</code> is the container itself: use the name or address of your bealerted. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-display.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-display</code>.</p>
+
+      <h2 id="example">A complete example</h2>
+      <pre tabindex="0" aria-label="Configuration of ba-display"><code>servers:
+  - name: paris
+    url: http://localhost:8880
+refresh_interval: 15s
+screens:
+  - name: office
+    title: Office
+  - name: web
+    title: Web team
+    matchers: ['team="web"']
+    min_level: medium
+    group_by: [alertname, service]
+    turn_pages: 20s
+    theme: light
+widgets:
+  - name: shop
+    title: Shop
+    matchers: ['service=~"shop|payment"']
+    sites: [https://wiki.example.com]
+images:
+  - name: shop
+    label: shop
+    matchers: ['service="shop"']
+    ok_text: up
+    public: true
+web:
+  listen: localhost:8882</code></pre>
+      <p>Check a file before you use it. This does not connect to the servers:</p>
+      <pre tabindex="0" aria-label="Check the configuration of ba-display"><code>ba-display check --config ba-display.yml</code></pre>
+      <p>Relative paths start from the directory of the file. As in bealerted, <a href="configuration.html#secrets">environment variables</a> can hold the passwords.</p>
+
+      <h2 id="settings">Settings</h2>
+      <dl class="fields">
+        <dt><code>servers</code> <span>required</span></dt>
+        <dd>The bealerted to show, at least one, with the <a href="ba-dashboard-configuration.html#servers">same settings</a> as in ba-dashboard. To use the Unix socket of the package of bealerted, the user to add to its group is <code>ba-display</code>.</dd>
+        <dt><code>refresh_interval</code> <span>default: 15s</span></dt>
+        <dd>How often each server is read, at least <code>1s</code>. The number of screens changes nothing for the servers.</dd>
+        <dt><code>screens</code>, <code>widgets</code>, <code>images</code></dt>
+        <dd>What ba-display shows. Without any of them, there is a single screen, <code>main</code>, with all the alerts.</dd>
+        <dt><code>web</code></dt>
+        <dd>Address and protection. See <a href="#web">Protect them</a>.</dd>
+      </dl>
+
+      <h3 id="common">Screens, widgets and images</h3>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Part of the address: lowercase letters, digits, <code>-</code> and <code>_</code>.</dd>
+        <dt><code>matchers</code> <span>default: all the alerts</span></dt>
+        <dd>Labels that the alerts must have, such as <code>['team="web"', 'env!="test"']</code>. All of them must match.</dd>
+        <dt><code>min_level</code></dt>
+        <dd>Hide the alerts below this level, and those without a level: <code>critical</code>, <code>high</code>, <code>medium</code> or <code>low</code>. The level comes from the <a href="ba-dashboard.html#alerts">same labels</a> as in ba-dashboard.</dd>
+      </dl>
+
+      <h3 id="screen">Screens and widgets</h3>
+      <dl class="fields">
+        <dt><code>title</code> <span>default: Alerts</span></dt>
+        <dd>Text at the top.</dd>
+        <dt><code>group_by</code> <span>default: [alertname]</span></dt>
+        <dd>Labels that make a card.</dd>
+        <dt><code>theme</code> <span>default: dark, or light for a widget</span></dt>
+        <dd><code>dark</code>, <code>light</code>, or <code>system</code> to follow the browser.</dd>
+        <dt><code>turn_pages</code> <span>only for a screen</span></dt>
+        <dd>How long each page stays, at least <code>5s</code>. By default, there is only one page.</dd>
+      </dl>
+
+      <h3 id="widget">Widgets only</h3>
+      <dl class="fields">
+        <dt><code>sites</code> <span>default: all</span></dt>
+        <dd>Sites whose pages can show it, without a path: <code>https://wiki.example.com</code> or <code>https://*.example.com</code>.</dd>
+      </dl>
+
+      <h3 id="image">Images only</h3>
+      <dl class="fields">
+        <dt><code>label</code> <span>default: its name</span></dt>
+        <dd>Text on the left.</dd>
+        <dt><code>ok_text</code> <span>default: ok</span></dt>
+        <dd>Text on the right if no alert fires.</dd>
+        <dt><code>firing_text</code> <span>default: the number of alerts</span></dt>
+        <dd>Text on the right if at least one fires.</dd>
+      </dl>
+
+      <h3 id="public">Widgets and images</h3>
+      <dl class="fields">
+        <dt><code>public</code> <span>default: false</span></dt>
+        <dd>Show it without a password. See <a href="ba-display.html#public">who can see them</a>.</dd>
+      </dl>
+
+      <h2 id="web">Protect them</h2>
+      <p>By default, only the machine of ba-display can open its pages. Before you open them to other machines, ask for a password and use HTTPS:</p>
+      <pre tabindex="0" aria-label="Passwords and HTTPS of ba-display"><code>web:
+  listen: :8882
+  tls_server_config:
+    cert_file: server.crt
+    key_file: server.key
+  basic_auth_users:
+    office: HASH_OF_OFFICE</code></pre>
+      <p><code>web</code> has the <a href="configuration.html#web">same settings</a> as in bealerted, with <code>localhost:8882</code> as default address, and <a href="security.html">Passwords and HTTPS</a> explains them.</p>
+      <p>A page on HTTPS can only show a widget or an image that is also on HTTPS.</p>
+
+      <h2 id="reload">Reload</h2>
+      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. Only a change of the address in <code>web</code> needs a restart, as does starting or stopping to use passwords or HTTPS.</p>
+
+      <h2 id="metrics">Metrics</h2>
+      <p><code>/metrics</code> has the <a href="ba-dashboard-configuration.html#metrics">same metrics</a> as ba-dashboard, with names that start with <code>ba_display_</code>, such as <code>ba_display_server_up</code>. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
+      <p class="next">Next: <a href="ba-incident.html">ba-incident</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

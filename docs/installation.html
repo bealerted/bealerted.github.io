@@ -82,7 +82,7 @@
       <p>Choose the package of your system, the Docker image or a binary, then check it with <code>bealerted --version</code>. The <a href="https://github.com/bealerted/bealerted/blob/main/CHANGELOG.md">changelog</a> tells what is in each version: read it before an upgrade.</p>
 
       <h2 id="packages">Debian and RPM packages</h2>
-      <p>Each <a href="https://github.com/bealerted/bealerted/releases">release</a> has packages for Debian, Ubuntu, Fedora and similar systems, for the processors <code>amd64</code>, <code>arm64</code>, <code>armv7</code> and <code>386</code>. Download the two of your system, then install them: <code>bealerted</code> is the service, and <code>ba-utils</code> has <a href="ba-tool.html"><code>ba-tool</code></a>, to check and test your files, and <a href="ba-dashboard-configuration.html#package"><code>ba-dashboard</code></a>, a page with the alerts.</p>
+      <p>Each <a href="https://github.com/bealerted/bealerted/releases">release</a> has packages for Debian, Ubuntu, Fedora and similar systems, for the processors <code>amd64</code>, <code>arm64</code>, <code>armv7</code> and <code>386</code>. Download the two of your system, then install them: <code>bealerted</code> is the service, and <code>ba-utils</code> has <a href="ba-tool.html"><code>ba-tool</code></a>, to check and test your files, <a href="ba-dashboard-configuration.html#package"><code>ba-dashboard</code></a>, a page with the alerts, and <a href="ba-display-configuration.html#package"><code>ba-display</code></a>, for the screens.</p>
       <pre tabindex="0" aria-label="Install a package"><code>sudo apt install ./bealerted_*_amd64.deb ./ba-utils_*_amd64.deb       # Debian, Ubuntu
 sudo dnf install ./bealerted-*.x86_64.rpm ./ba-utils-*.x86_64.rpm     # Fedora</code></pre>
       <p>The service does not start by itself, as it needs a configuration first:</p>
@@ -111,10 +111,10 @@ journalctl -u bealerted</code></pre></li>
         <li>The image also has <a href="ba-tool.html"><code>ba-tool</code></a>. For example, check your files before a reload with <code>docker exec bealerted ba-tool check --config /etc/bealerted/bealerted.yml</code>.</li>
         <li>In a container, <code>localhost</code> is the container itself: use the name or address of your other servers.</li>
       </ul>
-      <p>There is also an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/compose.yml">Docker Compose</a>. ba-dashboard has <a href="ba-dashboard-configuration.html#docker">its own image</a>.</p>
+      <p>There is also an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/compose.yml">Docker Compose</a>. <a href="ba-dashboard-configuration.html#docker">ba-dashboard</a> and <a href="ba-display-configuration.html#docker">ba-display</a> have their own images.</p>
 
       <h2 id="binaries">Binaries</h2>
-      <p>Each release has archives for Linux, macOS, FreeBSD, NetBSD and OpenBSD: <code>bealerted</code>, and <code>ba-utils</code> for <a href="ba-tool.html"><code>ba-tool</code></a> and <a href="ba-dashboard.html"><code>ba-dashboard</code></a>. The binaries need nothing else.</p>
+      <p>Each release has archives for Linux, macOS, FreeBSD, NetBSD and OpenBSD: <code>bealerted</code>, and <code>ba-utils</code> for <a href="ba-tool.html"><code>ba-tool</code></a>, <a href="ba-dashboard.html"><code>ba-dashboard</code></a> and <a href="ba-display.html"><code>ba-display</code></a>. The binaries need nothing else.</p>
       <p>Check what you downloaded with <code>sha256sums.txt</code>, or check that it was built from the code of the release:</p>
       <pre tabindex="0" aria-label="Check a download"><code>sha256sum --check --ignore-missing sha256sums.txt
 gh attestation verify bealerted_*.tar.gz --repo bealerted/bealerted</code></pre>
