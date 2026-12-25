@@ -129,8 +129,10 @@ receivers:
           <dd>Authentication, one of them at most. Mostly for <a href="#webhook">webhooks</a>.</dd>
           <dt><code>http_headers</code></dt>
           <dd>Headers to add to the requests.</dd>
-          <dt><code>follow_redirects</code>, <code>enable_http2</code> <span>default: true</span></dt>
-          <dd>Behavior of the client.</dd>
+          <dt><code>follow_redirects</code> <span>default: true</span></dt>
+          <dd>Follow the redirects that keep the message, with the status 307 or 308. After the others, for example from HTTP to HTTPS with the status 301, the message would be lost: the notification fails, and you must use the final address. A webhook also accepts 302 and 303, the answers of some programs that already have the message.</dd>
+          <dt><code>enable_http2</code> <span>default: true</span></dt>
+          <dd>Use HTTP/2 if the server has it.</dd>
         </dl>
       <p><code>http_config</code> in <code>global</code> is for all the channels. A channel that has its own does not use any setting of the global one, except the proxy for Microsoft Teams. The documentation of Alertmanager has <a href="https://prometheus.io/docs/alerting/latest/configuration/#http_config">more details</a>.</p>
       <h2 id="texts">Write your own messages</h2>
@@ -379,7 +381,7 @@ receivers:
           </tbody>
         </table>
       </div>
-      <p>The defaults that start with <code>gotify_</code> are settings of <code>global</code>.</p>
+      <p>The defaults that start with <code>gotify_</code> are settings of <code>global</code>. The token of <code>global</code> is only used with the server of <code>global</code>.</p>
       <h2 id="incidentio">incident.io</h2>
       <p>In incident.io, open Alerts, then add a source of the type Alertmanager. It gives you an address and a token.</p>
       <pre tabindex="0" aria-label="Example for incident.io"><code>receivers:

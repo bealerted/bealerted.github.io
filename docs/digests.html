@@ -152,7 +152,7 @@
       <ul>
         <li>If a channel fails, bealerted tries again for 5 minutes. The error is then on the page Digests, in the logs and in the <a href="api.html#metrics">metric</a> <code>bealerted_digest_last_run_successful</code>.</li>
         <li>If bealerted was stopped at the time of a digest, it sends it when it starts, with the period that was planned. If several were missed, it only sends the last one. This needs the <a href="configuration.html#storage">storage</a>.</li>
-        <li>In a <a href="high-availability.html">cluster</a>, one instance sends the digest, with its own history, and another one replaces it if it fails. All the instances must have the same digests.</li>
+        <li>In a <a href="high-availability.html">cluster</a>, one instance sends the digest, with its own history, and another one replaces it if it fails. With <code>send_empty: false</code>, an instance that has no alert in its history leaves the digest to the others. All the instances must have the same digests.</li>
         <li>A <a href="command-line.html#reload">reload</a> applies the changes. <code>digests: false</code> in <a href="configuration.html#features"><code>features</code></a> disables all the digests and their page.</li>
         <li>With <code>log_notifications</code>, the digests are only logged.</li>
       </ul>
