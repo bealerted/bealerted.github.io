@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installation and settings - ba-status - BeAlerted documentation</title>
+  <meta name="description" content="Install ba-status, choose the alerts of each product, translate the page and run several instances.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Installation and settings - ba-status - BeAlerted documentation">
+  <meta property="og:description" content="Install ba-status, choose the alerts of each product, translate the page and run several instances.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-status</p>
+        <ul>
+          <li><a href="ba-status.html">The status page</a></li>
+          <li><a href="ba-status-subscriptions.html">Subscriptions</a></li>
+          <li><a href="ba-status-configuration.html" aria-current="page">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html" aria-current="true">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Installation and settings</h1>
+      <p>ba-status is a single program with a single YAML file.</p>
+
+      <h2 id="install">Installation</h2>
+      <h3 id="package">Debian and RPM packages</h3>
+      <p>The package <code>ba-utils</code> has the service. It can be on another machine than bealerted. Install it as in <a href="installation.html#packages">Installation</a>, then:</p>
+      <ol>
+        <li>Install your file. Only the group <code>ba-status</code> can read it, as it may have passwords:
+          <pre tabindex="0" aria-label="Install the configuration of ba-status"><code>sudo install -m 0640 -g ba-status ba-status.yml /etc/ba-status/</code></pre></li>
+        <li>Start the service, now and at each boot:
+          <pre tabindex="0" aria-label="Start the service of ba-status"><code>sudo systemctl enable --now ba-status
+journalctl -u ba-status</code></pre></li>
+      </ol>
+      <p>The service can only write in <code>/var/lib/ba-status</code>. After a change of the file, use <code>sudo systemctl reload ba-status</code>.</p>
+
+      <h3 id="docker">Docker</h3>
+      <p>The image is <code>ghcr.io/bealerted/ba-status</code>. Put <code>ba-status.yml</code> in a directory, readable by the user <code>65532</code>, with <code>listen: ":8884"</code> in <code>web</code>: the default address is only open inside the container.</p>
+      <pre tabindex="0" aria-label="Run the image of ba-status"><code>docker run -d --name ba-status -p 127.0.0.1:8884:8884 \
+  -v "$PWD/status:/etc/ba-status:ro" \
+  -v status:/var/lib/ba-status \
+  ghcr.io/bealerted/ba-status:latest</code></pre>
+      <p>The volume <code>status</code> has the corrections and the subscriptions. In a container, <code>localhost</code> is the container itself: use the name or address of your bealerted. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-status.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-status</code>.</p>
+
+      <h3 id="internet">On the internet</h3>
+      <p>Put a proxy with HTTPS in front of ba-status. The customers only need <code>/ba-status/</code>, <code>/api/ba-status/v1/status</code> and, with <a href="ba-status-subscriptions.html">subscriptions</a>, to send to <code>/ba-status/subscriptions</code>. Keep the rest for your own network: <code>/ba-status/team</code>, the other addresses of <code>/api/</code>, and <code>/metrics</code>, which has the names of your servers.</p>
+
+      <h2 id="example">A complete example</h2>
+      <pre tabindex="0" aria-label="Configuration of ba-status"><code>servers:
+  - name: paris
+    url: http://localhost:8880
+products:
+  - name: shop
+    title: Online shop
+    description: Orders and payments
+    delay: 5m
+    unavailable:
+      - matchers: [alertname="ShopDown"]
+      - matchers: [alertname="NetworkDown", 'site=~"paris|lyon"']
+    degraded:
+      - matchers: [alertname="ShopSlow"]
+page:
+  title: Example status
+incidents:
+  url: http://localhost:8883
+  basic_auth:
+    username: ba-status
+    password_file: ba-incident-password
+subscriptions:
+  url: https://status.example.com/
+  browser: true
+accounts:
+  users:
+    - name: alice
+      password_hash: HASH_OF_ALICE
+      role: editor
+web:
+  listen: localhost:8884</code></pre>
+      <p>Check a file before you use it. This does not connect to anything:</p>
+      <pre tabindex="0" aria-label="Check the configuration of ba-status"><code>ba-status check --config ba-status.yml</code></pre>
+      <p>Relative paths start from the directory of the file. As in bealerted, <a href="configuration.html#secrets">environment variables</a> can hold the passwords.</p>
+
+      <h2 id="settings">Settings</h2>
+      <dl class="fields">
+        <dt><code>servers</code> <span>required</span></dt>
+        <dd>The bealerted that have the alerts, at least one, with the <a href="ba-dashboard-configuration.html#servers">same settings</a> as in ba-dashboard. To use the Unix socket of the package of bealerted, the user to add to its group is <code>ba-status</code>.</dd>
+        <dt><code>refresh_interval</code> <span>default: 15s</span></dt>
+        <dd>How often each server is read, at least <code>1s</code>.</dd>
+        <dt><code>products</code> <span>required</span></dt>
+        <dd>What the customers use. See <a href="#products">Products</a>.</dd>
+        <dt><code>page</code></dt>
+        <dd>Title, language and texts. See <a href="#page">Page and translation</a>.</dd>
+        <dt><code>incidents</code></dt>
+        <dd>The ba-incident to show. See <a href="#incidents">Incidents</a>.</dd>
+        <dt><code>subscriptions</code></dt>
+        <dd>Who can ask to be told, and how. See <a href="ba-status-subscriptions.html">Subscriptions</a>.</dd>
+        <dt><code>accounts</code></dt>
+        <dd>Who can correct the page. See <a href="#accounts">Accounts</a>.</dd>
+        <dt><code>cluster</code></dt>
+        <dd>The other instances. See <a href="#cluster">Several instances</a>.</dd>
+        <dt><code>storage_path</code> <span>default: ba-status-data</span></dt>
+        <dd>Directory for the corrections and the subscriptions. By default, it is next to the configuration, or <code>/var/lib/ba-status</code> for the service and the image.</dd>
+        <dt><code>web</code></dt>
+        <dd>Address and protection of the page, with the <a href="configuration.html#web">same settings</a> as in bealerted. The default address is <code>localhost:8884</code>.</dd>
+      </dl>
+
+      <h2 id="products">Products</h2>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>For the API and the log: lowercase letters, digits, <code>-</code> and <code>_</code>.</dd>
+        <dt><code>title</code> <span>default: the name</span></dt>
+        <dd>Name for the customers.</dd>
+        <dt><code>description</code></dt>
+        <dd>A few words under the title.</dd>
+        <dt><code>unavailable</code>, <code>degraded</code> <span>at least one of them</span></dt>
+        <dd>The alerts that give this state. Each element of the list has <code>matchers</code>, as in the <a href="alertmanager.html">routes</a>, that must all match. One element is enough.</dd>
+        <dt><code>delay</code> <span>default: 5m</span></dt>
+        <dd>How long an alert must last before the page changes, or a server must be silent before the product is <em>Unknown</em>.</dd>
+        <dt><code>servers</code> <span>default: all</span></dt>
+        <dd>Names of the servers that know this product.</dd>
+      </dl>
+
+      <h2 id="page">Page and translation</h2>
+      <p>ba-status is the only program whose texts can be translated. The texts that you do not give stay in English, and <code>ba-status check</code> counts them.</p>
+      <pre tabindex="0" aria-label="A page in French"><code>page:
+  title: État des services
+  language: fr
+  texts:
+    operational: Opérationnel
+    all_operational: Tous les services fonctionnent
+    since: depuis le {time}</code></pre>
+      <dl class="fields">
+        <dt><code>title</code> <span>default: Status</span></dt>
+        <dd>Title of the page.</dd>
+        <dt><code>language</code> <span>default: en</span></dt>
+        <dd>A code such as <code>fr</code> or <code>pt-BR</code>. The dates follow it.</dd>
+        <dt><code>public</code> <span>default: true</span></dt>
+        <dd>Opens the page without a password, even if <code>web</code> or <code>accounts</code> have some. With <code>false</code>, it asks for one.</dd>
+        <dt><code>texts</code></dt>
+        <dd>The texts to replace, in the table below. Keep <code>{time}</code> and <code>{product}</code> where they are.</dd>
+      </dl>
+      <div class="table" tabindex="0" role="region" aria-label="Texts of the page">
+        <table>
+          <thead><tr><th scope="col">Name</th><th scope="col">Default</th></tr></thead>
+          <tbody>
+            <tr><td><code>operational</code></td><td>Operational</td></tr>
+            <tr><td><code>degraded</code></td><td>Degraded</td></tr>
+            <tr><td><code>unavailable</code></td><td>Unavailable</td></tr>
+            <tr><td><code>unknown</code></td><td>Unknown</td></tr>
+            <tr><td><code>all_operational</code></td><td>All products are operational</td></tr>
+            <tr><td><code>some_degraded</code></td><td>Some products are degraded</td></tr>
+            <tr><td><code>some_unavailable</code></td><td>Some products are unavailable</td></tr>
+            <tr><td><code>some_unknown</code></td><td>The state of some products is unknown</td></tr>
+            <tr><td><code>since</code></td><td>since {time}</td></tr>
+            <tr><td><code>outdated</code></td><td>This page is not up to date since {time}.</td></tr>
+            <tr><td><code>incidents</code></td><td>Incidents</td></tr>
+            <tr><td><code>maintenances</code></td><td>Planned maintenances</td></tr>
+            <tr><td><code>history</code></td><td>Resolved incidents</td></tr>
+            <tr><td><code>investigating</code></td><td>Investigating</td></tr>
+            <tr><td><code>identified</code></td><td>Identified</td></tr>
+            <tr><td><code>monitoring</code></td><td>Monitoring</td></tr>
+            <tr><td><code>resolved</code></td><td>Resolved</td></tr>
+            <tr><td><code>in_progress</code></td><td>In progress</td></tr>
+            <tr><td><code>incidents_unknown</code></td><td>The incidents and the maintenances cannot be shown now.</td></tr>
+            <tr><td><code>subscribe</code></td><td>Tell me when it works again</td></tr>
+            <tr><td><code>subscribe_email</code></td><td>Email address</td></tr>
+            <tr><td><code>subscribe_send</code></td><td>Send me an email</td></tr>
+            <tr><td><code>subscribe_browser</code></td><td>Notify me in this browser</td></tr>
+            <tr><td><code>subscribe_privacy</code></td><td>You receive one message, then we forget you.</td></tr>
+            <tr><td><code>subscribed</code></td><td>You will know when {product} works again.</td></tr>
+            <tr><td><code>subscribe_failed</code></td><td>This does not work now, try again later.</td></tr>
+            <tr><td><code>subscribe_refused</code></td><td>Your browser refuses the notifications of this site.</td></tr>
+            <tr><td><code>close</code></td><td>Close</td></tr>
+            <tr><td><code>works_again</code></td><td>{product} works again</td></tr>
+            <tr><td><code>message</code></td><td>You asked for this message on our status page. Your address is now deleted.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="incidents">Incidents</h2>
+      <p>The section <code>incidents</code> has the address of <a href="ba-incident.html">ba-incident</a>, version 0.11.0 or later.</p>
+      <dl class="fields">
+        <dt><code>url</code> <span>required</span></dt>
+        <dd>Its address, such as <code>http://localhost:8883</code>.</dd>
+        <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>headers</code>, <code>tls</code>, <code>timeout</code></dt>
+        <dd>How to connect to it. If it has accounts, a <code>viewer</code> is enough.</dd>
+        <dt><code>history</code> <span>default: 7d</span></dt>
+        <dd>How long a resolved incident stays on the page, <code>365d</code> at most.</dd>
+      </dl>
+
+      <h2 id="accounts">Accounts</h2>
+      <p>They are for the team, never for the customers. The <a href="ba-dashboard-configuration.html#accounts">settings</a> are the same as in ba-dashboard. An <code>editor</code> corrects the page, a <code>viewer</code> only sees the page of the team.</p>
+
+      <h2 id="cluster">Several instances</h2>
+      <p>The page is most useful when something breaks. Run several instances behind a load balancer, on different machines, with the same configuration:</p>
+      <pre tabindex="0" aria-label="Instances of ba-status"><code>cluster:
+  peers: [https://status-1.internal:8884, https://status-2.internal:8884]
+  token_file: cluster-token</code></pre>
+      <ul>
+        <li>Each instance reads the servers by itself. They share the corrections and the subscriptions.</li>
+        <li>Only one instance tells a subscriber. If it stops or fails, the next one does it. If the instances cannot talk to each other, a subscriber may be told twice rather than never.</li>
+        <li>What they share has the addresses of the subscribers. Use HTTPS or a private network between them, and never open <code>/api/cluster/</code> to the internet.</li>
+        <li>The team logs in to one instance: the load balancer must keep each person on the same one.</li>
+      </ul>
+      <dl class="fields">
+        <dt><code>peers</code> <span>required</span></dt>
+        <dd>Addresses of the instances. This one can be in the list, so that the file is the same everywhere.</dd>
+        <dt><code>token_file</code> <span>required</span></dt>
+        <dd>File with a long secret, the same for all.</dd>
+        <dt><code>peer_timeout</code> <span>default: 15s</span></dt>
+        <dd>Time without news before an instance is considered stopped.</dd>
+        <dt><code>tls</code></dt>
+        <dd><code>ca_file</code>, <code>cert_file</code> and <code>key_file</code> to reach the others.</dd>
+      </dl>
+
+      <h2 id="reload">Reload</h2>
+      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. Only a change of <code>storage_path</code>, of <code>cluster</code> or of the address in <code>web</code> needs a restart, as does starting or stopping to use accounts, passwords or HTTPS.</p>
+
+      <h2 id="metrics">Metrics</h2>
+      <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
+      <dl class="fields">
+        <dt><code>ba_status_incidents_up</code></dt>
+        <dd>1 if ba-incident answered to the last request, else 0. Only with <code>incidents</code>.</dd>
+        <dt><code>ba_status_subscriptions</code></dt>
+        <dd>People who wait, by <code>product</code>.</dd>
+        <dt><code>ba_status_subscription_messages_total</code></dt>
+        <dd>Messages to them, by <code>result</code>: <code>sent</code> or <code>failed</code>. One that failed is sent again later.</dd>
+        <dt><code>ba_status_cluster_peer_up</code></dt>
+        <dd>1 if the instance <code>peer</code> answers, else 0.</dd>
+        <dt><code>ba_status_cluster_position</code></dt>
+        <dd>Rank of this instance to tell the subscribers, from 0.</dd>
+        <dt><code>ba_status_server_up</code></dt>
+        <dd>1 if the <code>server</code> answered to the last request, else 0.</dd>
+        <dt><code>ba_status_server_last_success_timestamp_seconds</code></dt>
+        <dd>When its alerts were read.</dd>
+        <dt><code>ba_status_server_failures_total</code></dt>
+        <dd>Reads that failed.</dd>
+        <dt><code>ba_status_server_alerts</code></dt>
+        <dd>Its alerts, muted ones included.</dd>
+        <dt><code>ba_status_config_last_reload_successful</code></dt>
+        <dd>0 if the last reload failed.</dd>
+        <dt><code>ba_status_build_info</code></dt>
+        <dd>The <code>version</code>.</dd>
+      </dl>
+      <p class="next">Next: <a href="ba-inventory.html">ba-inventory</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

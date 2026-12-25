@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subscriptions - ba-status - BeAlerted documentation</title>
+  <meta name="description" content="Tell the customers who ask for it, by email or in their browser, that a product works again.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Subscriptions - ba-status - BeAlerted documentation">
+  <meta property="og:description" content="Tell the customers who ask for it, by email or in their browser, that a product works again.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-status</p>
+        <ul>
+          <li><a href="ba-status.html">The status page</a></li>
+          <li><a href="ba-status-subscriptions.html" aria-current="page">Subscriptions</a></li>
+          <li><a href="ba-status-configuration.html">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html" aria-current="true">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Subscriptions</h1>
+      <p>When a product does not work, your customers can ask to know when it works again, by email or with a notification of their browser. Without the section <code>subscriptions</code>, the page does not offer it.</p>
+
+      <h2 id="customer">What the customer sees</h2>
+      <ol>
+        <li>Next to a product that does not work, a button <em>Tell me when it works again</em>.</li>
+        <li>A choice: an email address, a notification in this browser, or both if you offer them.</li>
+        <li>One message, once the product works again. Nothing else is ever sent.</li>
+      </ol>
+      <p>The person is then removed from the list. To know about the next problem, they ask again.</p>
+
+      <h2 id="when">When the message leaves</h2>
+      <p>Nothing must point to a problem during the delay of the product: neither a recent alert nor a server that does not answer. A <a href="ba-status.html#team">correction</a> to <em>Operational</em> counts too, after the same delay. If the product breaks again before, everyone waits for the next end.</p>
+      <p>A message that fails is sent again for 24 hours, less and less often. An address that the mail server does not know is removed at once.</p>
+
+      <h2 id="email">By email</h2>
+      <pre tabindex="0" aria-label="Subscriptions by email"><code>subscriptions:
+  url: https://status.example.com/
+  email:
+    smarthost: mail.example.com:587
+    from: Example &lt;status@example.com&gt;
+    username: status
+    password_file: smtp-password</code></pre>
+      <dl class="fields">
+        <dt><code>smarthost</code> <span>required</span></dt>
+        <dd>Your mail server, with its port. The port <code>465</code> uses TLS from the start, the others STARTTLS.</dd>
+        <dt><code>from</code> <span>required</span></dt>
+        <dd>Address of the sender, with a name if you want.</dd>
+        <dt><code>username</code>, <code>password</code>, <code>password_file</code></dt>
+        <dd>How to log in to the server. The file is better than the password in the configuration.</dd>
+        <dt><code>require_tls</code> <span>default: true</span></dt>
+        <dd>Refuses to send without encryption.</dd>
+        <dt><code>hello</code> <span>default: localhost</span></dt>
+        <dd>Name to give to the server.</dd>
+        <dt><code>tls</code></dt>
+        <dd><code>ca_file</code>, <code>cert_file</code>, <code>key_file</code>, <code>server_name</code> and <code>insecure_skip_verify</code>.</dd>
+      </dl>
+
+      <h2 id="browser">In the browser</h2>
+      <pre tabindex="0" aria-label="Subscriptions in the browser"><code>subscriptions:
+  url: https://status.example.com/
+  browser: true</code></pre>
+      <ul>
+        <li>The notification comes even if the page is closed.</li>
+        <li>Browsers need HTTPS for this, except on <code>localhost</code>. Those that do not have these notifications do not show the choice.</li>
+        <li>ba-status sends the notifications to the services of Google, Mozilla, Microsoft and Apple: it must be able to connect to them. They cannot read the content, which is encrypted for the browser.</li>
+        <li>ba-status creates a key at the first start, in <code>subscriptions.json</code>. If you lose it, those who wait in their browser are not told.</li>
+      </ul>
+
+      <h2 id="settings">Common settings</h2>
+      <dl class="fields">
+        <dt><code>url</code> <span>required</span></dt>
+        <dd>Address of the page for the customers. It is in the messages.</dd>
+        <dt><code>max</code> <span>default: 1000</span></dt>
+        <dd>How many people can wait for each product, <code>10000</code> at most.</dd>
+      </dl>
+
+      <h2 id="privacy">Privacy and abuse</h2>
+      <ul>
+        <li>The addresses are in the <a href="ba-status-configuration.html#settings">storage</a> of ba-status, that only its user can read, until the message is sent. They are never in the log, and the page never tells whether an address is in the list.</li>
+        <li>There is no confirmation email. Someone can write the address of another person, who gets one message for each product chosen. On the internet, limit the number of requests to <code>/ba-status/subscriptions</code> in your proxy.</li>
+      </ul>
+      <p class="next">Next: <a href="ba-status-configuration.html">Installation and settings</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

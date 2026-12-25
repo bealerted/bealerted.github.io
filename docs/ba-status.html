@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ba-status - BeAlerted documentation</title>
-  <meta name="description" content="A status page for your customers, on the internet or on your own network, that follows your alerts.">
+  <meta name="description" content="A status page for your customers, that follows your alerts without ever showing them.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="ba-status - BeAlerted documentation">
-  <meta property="og:description" content="A status page for your customers, on the internet or on your own network, that follows your alerts.">
+  <meta property="og:description" content="A status page for your customers, that follows your alerts without ever showing them.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
@@ -30,7 +30,13 @@
     <nav class="docs-nav" aria-label="Documentation">
       <details>
         <summary>Menu</summary>
-        <p>Programs</p>
+        <p>ba-status</p>
+        <ul>
+          <li><a href="ba-status.html" aria-current="page">The status page</a></li>
+          <li><a href="ba-status-subscriptions.html">Subscriptions</a></li>
+          <li><a href="ba-status-configuration.html">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
         <ul>
           <li><a href="./">All programs</a></li>
           <li><a href="get-started.html">bealerted</a></li>
@@ -38,7 +44,7 @@
           <li><a href="ba-dashboard.html">ba-dashboard</a></li>
           <li><a href="ba-display.html">ba-display</a></li>
           <li><a href="ba-incident.html">ba-incident</a></li>
-          <li><a href="ba-status.html" aria-current="page">ba-status</a></li>
+          <li><a href="ba-status.html" aria-current="true">ba-status</a></li>
           <li><a href="ba-inventory.html">ba-inventory</a></li>
           <li><a href="ba-action.html">ba-action</a></li>
           <li><a href="programs.html">Programs together</a></li>
@@ -48,23 +54,58 @@
 
     <main id="main">
       <h1>ba-status</h1>
-      <p class="status"><strong>ba-status does not exist yet.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
-      <p>A status page for your customers, on the internet or on your own network. They see the state of your products, never your alerts.</p>
-      <h2 id="goal">What it will do</h2>
+      <p>ba-status is a page for your customers, on the internet or on your own network. It tells whether your products work. It follows your alerts, but never shows them.</p>
+      <p>It exists from version 0.11.0. It only needs bealerted, and also accepts an Alertmanager.</p>
+      <img src="ba-status.png" width="1200" height="970" alt="A page of ba-status: some products are degraded, an incident with its public messages, the state of three products, and a button to be told when one of them works again.">
+
+      <h2 id="start">Try it</h2>
+      <ol>
+        <li>Install <code>ba-utils</code>, the package or the archive: see <a href="ba-status-configuration.html#install">Installation</a>.</li>
+        <li>Write your products in <code>ba-status.yml</code>, with the alerts that change their state:
+          <pre tabindex="0" aria-label="Small configuration of ba-status"><code>servers:
+  - name: main
+    url: http://localhost:8880
+products:
+  - name: shop
+    title: Online shop
+    unavailable:
+      - matchers: [alertname="ShopDown"]
+    degraded:
+      - matchers: [alertname="ShopSlow"]</code></pre></li>
+        <li>Start it, then open <a href="http://localhost:8884/">localhost:8884</a>:
+          <pre tabindex="0" aria-label="Start ba-status"><code>ba-status run --config ba-status.yml</code></pre></li>
+      </ol>
+
+      <h2 id="states">The state of a product</h2>
+      <p>A product is <em>Operational</em>, <em>Degraded</em>, <em>Unavailable</em> or <em>Unknown</em>. The worst state of the products is at the top of the page.</p>
       <ul>
-        <li><strong>You choose which alerts matter:</strong> those that mean that a product is degraded, and those that mean that it is unavailable.</li>
-        <li><strong>No false alarm:</strong> an alert must last for some time, set for each product, before the page changes. You can also correct the page by hand.</li>
-        <li><strong>Subscriptions:</strong> a customer can ask to know, by email or in the browser, when a product works again. The list of the people who asked is deleted once they are told.</li>
-        <li><strong>Your language:</strong> it is the only program whose texts can be translated.</li>
-        <li><strong>Several instances</strong>, so that the page remains when you need it most.</li>
+        <li><strong>No false alarm:</strong> an alert only changes the page after a delay, <code>5m</code> by default, that you set for each product.</li>
+        <li><strong>A silence hides nothing.</strong> It stops the notifications of your team, not the problem of the customers.</li>
+        <li><strong>The page never pretends.</strong> If a server no longer answers for longer than the delay, the products are <em>Unknown</em>, not <em>Operational</em>. If ba-status itself stops, an open page says since when it is not up to date.</li>
+        <li><strong>Nothing internal is visible:</strong> no alert, label, name of server or error. The log of ba-status tells which alert changed a state.</li>
       </ul>
-      <h2 id="needs">What it needs</h2>
-      <p>ba-status only needs bealerted, never another program. The state of the products and the subscriptions work with bealerted alone.</p>
-      <p>If you also have these programs, they add something to it:</p>
+      <p>The page works without JavaScript. With it, the page follows the changes by itself, and shows the times of the customer. Programs can read the same content in <code>/api/ba-status/v1/status</code>, as JSON.</p>
+
+      <h2 id="team">Correct the page</h2>
+      <p>Your team has its own page, <code>/ba-status/team</code>. It shows the alert behind each state, and an <code>editor</code> can choose another state than the one of the alerts.</p>
       <ul>
-        <li><a href="ba-incident.html">ba-incident</a>: the page also shows the public messages of an incident, and the planned maintenances.</li>
+        <li>The comment of a correction is for the team only.</li>
+        <li>A correction lasts until the time that you choose, or until someone removes it.</li>
+        <li>A correction to <em>Operational</em> always has an end. Otherwise, one that is forgotten would hide the next problem.</li>
       </ul>
-      <p class="next">Next: <a href="ba-inventory.html">ba-inventory</a></p>
+      <p>This needs <a href="ba-status-configuration.html#accounts">accounts</a>. Without any, nobody can correct the page.</p>
+
+      <h2 id="incidents">Incidents and maintenances</h2>
+      <p>If you also have <a href="ba-incident.html">ba-incident</a>, the page shows what your team wrote for the customers:</p>
+      <ul>
+        <li><strong>The incidents</strong> that have a <a href="ba-incident.html#public">public message</a>, with their messages and their status. The resolved ones stay for 7 days by default.</li>
+        <li><strong>The maintenances</strong> that have a <a href="ba-incident.html#maintenances">title for the customers</a>, before and during the work.</li>
+      </ul>
+      <p>What is only for the team never leaves ba-incident. If ba-incident does not answer, its last messages remain, and the page says it after 5 minutes. This needs ba-incident 0.11.0 or later, and its <a href="ba-status-configuration.html#incidents">address</a>.</p>
+
+      <h2 id="needs">With the other programs</h2>
+      <p>ba-status never needs another program than bealerted. Without ba-incident, only the incidents and the maintenances are missing.</p>
+      <p class="next">Next: <a href="ba-status-subscriptions.html">Subscriptions</a></p>
     </main>
   </div>
 
