@@ -41,6 +41,7 @@
       <ul>
         <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="recaps.html">Recaps</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -75,6 +76,8 @@
         <dd>Whether each server is up, like the targets of Prometheus, with the last check, the error, and the queries of the rules that failed. <a href="evaluation.html#health">How it is checked</a>.</dd>
         <dt>Notifiers</dt>
         <dd>Receivers, which open to show their channels, and Alertmanagers, with what was sent and what failed. A channel is in error, in red, if its last attempt failed: its error is there until a notification is sent, or until you change its settings. <b>Send a test</b> tells whether the <a href="channels.html#test">channels of a receiver</a> work. The <a href="configuration.html#discovery">discovery</a> of the Alertmanagers is also there.</dd>
+        <dt>Recaps</dt>
+        <dd>The <a href="recaps.html">recaps</a>, with the next time and the last result of each one. <b>Preview</b> shows the text, and <b>Send now</b> sends it. Only with a <code>route</code> and the history.</dd>
         <dt>Status</dt>
         <dd>Version, <a href="command-line.html#reload">reload</a> of the files, <a href="alertmanager.html#restart">storage</a>, <a href="high-availability.html">cluster</a> and remote write.</dd>
       </dl>
