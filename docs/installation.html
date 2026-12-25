@@ -6,6 +6,12 @@
   <title>Installation - BeAlerted documentation</title>
   <meta name="description" content="Install bealerted with a Debian or RPM package, Docker or a binary, and run it as a service.">
   <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Installation - BeAlerted documentation">
+  <meta property="og:description" content="Install bealerted with a Debian or RPM package, Docker or a binary, and run it as a service.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -22,36 +28,39 @@
 
   <div class="docs wrap">
     <nav class="docs-nav" aria-label="Documentation">
-      <p>Start</p>
-      <ul>
-        <li><a href="./">Get started</a></li>
-        <li><a href="installation.html" aria-current="page">Installation</a></li>
-        <li><a href="migration.html">Migration</a></li>
-      </ul>
-      <p>Rules</p>
-      <ul>
-        <li><a href="configuration.html">Configuration</a></li>
-        <li><a href="rules.html">Rule files</a></li>
-        <li><a href="templates.html">Templates</a></li>
-        <li><a href="evaluation.html">Evaluation</a></li>
-        <li><a href="unit-tests.html">Unit tests</a></li>
-        <li><a href="replay.html">Replay</a></li>
-      </ul>
-      <p>Notifications</p>
-      <ul>
-        <li><a href="alertmanager.html">Routes and silences</a></li>
-        <li><a href="channels.html">Notification channels</a></li>
-        <li><a href="digests.html">Digests</a></li>
-        <li><a href="high-availability.html">High availability</a></li>
-      </ul>
-      <p>Reference</p>
-      <ul>
-        <li><a href="web-interface.html">Web interface</a></li>
-        <li><a href="security.html">Passwords and HTTPS</a></li>
-        <li><a href="command-line.html">Command line</a></li>
-        <li><a href="api.html">HTTP API and metrics</a></li>
-        <li><a href="api-reference.html">API reference</a></li>
-      </ul>
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html" aria-current="page">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+      </details>
     </nav>
 
     <main id="main">
@@ -71,7 +80,7 @@ sudo dnf install ./bealerted-*.x86_64.rpm    # Fedora</code></pre>
           <pre tabindex="0" aria-label="Start the service"><code>sudo systemctl enable --now bealerted
 journalctl -u bealerted</code></pre></li>
       </ol>
-      <p>After a change of the files, use <code>sudo systemctl reload bealerted</code>. An upgrade of the package restarts the service. The <a href="alertmanager.html#restart">state</a> is in <code>/var/lib/bealerted</code>, and remains if you remove the package.</p>
+      <p>After a change of the files, use <code>sudo systemctl reload bealerted</code>. Only a change of <code>/etc/default/bealerted</code> needs <code>sudo systemctl restart bealerted</code>. An upgrade of the package restarts the service. The <a href="alertmanager.html#restart">state</a> is in <code>/var/lib/bealerted</code>, and remains if you remove the package.</p>
       <p>The service runs as its own user, without any privilege, and can only write its state.</p>
 
       <h2 id="docker">Docker</h2>

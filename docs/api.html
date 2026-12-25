@@ -6,6 +6,12 @@
   <title>HTTP API and metrics - BeAlerted documentation</title>
   <meta name="description" content="Rules, alerts, health, reload and metrics of bealerted over HTTP.">
   <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="HTTP API and metrics - BeAlerted documentation">
+  <meta property="og:description" content="Rules, alerts, health, reload and metrics of bealerted over HTTP.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -22,44 +28,48 @@
 
   <div class="docs wrap">
     <nav class="docs-nav" aria-label="Documentation">
-      <p>Start</p>
-      <ul>
-        <li><a href="./">Get started</a></li>
-        <li><a href="installation.html">Installation</a></li>
-        <li><a href="migration.html">Migration</a></li>
-      </ul>
-      <p>Rules</p>
-      <ul>
-        <li><a href="configuration.html">Configuration</a></li>
-        <li><a href="rules.html">Rule files</a></li>
-        <li><a href="templates.html">Templates</a></li>
-        <li><a href="evaluation.html">Evaluation</a></li>
-        <li><a href="unit-tests.html">Unit tests</a></li>
-        <li><a href="replay.html">Replay</a></li>
-      </ul>
-      <p>Notifications</p>
-      <ul>
-        <li><a href="alertmanager.html">Routes and silences</a></li>
-        <li><a href="channels.html">Notification channels</a></li>
-        <li><a href="digests.html">Digests</a></li>
-        <li><a href="high-availability.html">High availability</a></li>
-      </ul>
-      <p>Reference</p>
-      <ul>
-        <li><a href="web-interface.html">Web interface</a></li>
-        <li><a href="security.html">Passwords and HTTPS</a></li>
-        <li><a href="command-line.html">Command line</a></li>
-        <li><a href="api.html" aria-current="page">HTTP API and metrics</a></li>
-        <li><a href="api-reference.html">API reference</a></li>
-      </ul>
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html" aria-current="page">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+      </details>
     </nav>
 
     <main id="main">
       <h1>HTTP API and metrics</h1>
-      <p><code>bealerted run</code> listens on <code>localhost:8880</code>, unless <a href="command-line.html#run"><code>--listen</code></a> gives another address.</p>
+      <p><code>bealerted run</code> listens on <code>localhost:8880</code>, unless <code>listen</code> in <a href="configuration.html#web"><code>web</code></a>, or <a href="command-line.html#run"><code>--listen</code></a>, gives another address.</p>
       <p>The <a href="api-reference.html">API reference</a> has each request in detail, with its parameters, its answers and a command to copy.</p>
       <p>The <a href="web-interface.html">web interface</a> is at the same address, in <code>/ba-ui/</code>, where <code>/</code> leads.</p>
       <p>Without <a href="security.html">passwords</a>, anyone who can reach this address can read the rules and alerts, send alerts and create silences if there is a <code>route</code>, and reload the configuration. Set them before you open it to other machines. The configuration itself is never shown.</p>
+      <p>Some answers can come from any request, except those about the <a href="#health">health</a>: <code>401</code> without the right password, <code>403</code> for a name that is not in <a href="security.html#hosts"><code>allowed_hosts</code></a> or for a change asked by the page of another site, and <code>429</code> over the <a href="security.html#rate"><code>rate_limit</code></a>.</p>
 
       <h2 id="rules">Rules and alerts</h2>
       <p>The answers have the format of the <a href="https://prometheus.io/docs/prometheus/latest/querying/api/#rules">Prometheus API</a>, so that tools written for it can read them.</p>
@@ -109,7 +119,7 @@
       <pre tabindex="0" aria-label="Example of a filter on the alerts"><code>curl -G http://localhost:8880/api/v2/alerts --data-urlencode 'filter=severity="critical"'</code></pre>
 
       <h2 id="status">Status</h2>
-      <p><code>GET /api/ui/v1/status</code> has what the web interface shows and the other requests do not: version, last reload, receivers, servers and storage. <code>GET /api/ui/v1/home</code> has the numbers of the <a href="web-interface.html#home">home page</a>, for the last <code>days</code> in a time <code>zone</code>. <code>GET /api/ui/v1/history</code> has a page of the <a href="web-interface.html#history">history</a>, with <code>filter</code>, <code>word</code>, <code>state</code>, <code>from</code>, <code>to</code> and <code>limit</code>; its <code>next</code> is the <code>cursor</code> of the next page. <code>GET /api/ui/v1/datasources</code> has the <a href="evaluation.html#health">health of the data sources</a>. <code>POST /api/ui/v1/receivers/test</code> sends a <a href="channels.html#test">test</a>. <code>GET /api/ui/v1/digests</code> has the <a href="digests.html">digests</a>, <code>GET /api/ui/v1/digests/preview?name=</code> the text of one, and <code>POST /api/ui/v1/digests/send</code> sends it. They may change with any version, so use the metrics and the <a href="command-line.html#test-receiver">command</a> in your own tools.</p>
+      <p><code>GET /api/ui/v1/status</code> has what the web interface shows and the other requests do not: version, last reload, receivers, servers and storage. <code>GET /api/ui/v1/home</code> has the numbers of the <a href="web-interface.html#home">home page</a>, for the last <code>days</code> in a time <code>zone</code>. <code>GET /api/ui/v1/history</code> has a page of the <a href="web-interface.html#history">history</a>, with <code>filter</code>, <code>word</code>, <code>state</code>, <code>from</code>, <code>to</code> and <code>limit</code>; its <code>next</code> is the <code>cursor</code> of the next page. <code>GET /api/ui/v1/datasources</code> has the <a href="evaluation.html#health">health of the data sources</a>. <code>POST /api/ui/v1/receivers/test</code> sends a <a href="channels.html#test">test</a>. <code>GET /api/ui/v1/digests</code> has the <a href="digests.html">digests</a>, <code>GET /api/ui/v1/digests/preview?name=</code> the text of one, <code>POST /api/ui/v1/digests/send</code> sends it, and <code>POST /api/ui/v1/digests/test</code> sends it as a test. They may change with any version, so use the metrics and the <a href="command-line.html#test-receiver">command</a> in your own tools.</p>
 
       <h2 id="reload">Reload</h2>
       <pre tabindex="0" aria-label="Reload command"><code>curl -X POST http://localhost:8880/-/reload</code></pre>
@@ -142,11 +152,11 @@
             <tr><td><code>bealerted_datasource_partial_results_total</code></td><td>Queries of the rules with a partial result</td></tr>
             <tr><td><code>bealerted_discovery_servers</code></td><td>Servers found by a <a href="configuration.html#discovery">discovery</a>, by <code>kind</code> (<code>datasource</code> or <code>alertmanager</code>) and <code>name</code></td></tr>
             <tr><td><code>bealerted_discovery_failures_total</code></td><td>Requests of the discovery that failed, with the same labels</td></tr>
-            <tr><td><code>bealerted_alerts</code></td><td>Active alerts, by <code>state</code>: <code>pending</code> or <code>firing</code></td></tr>
+            <tr><td><code>bealerted_alerts</code></td><td>Active alerts of the rule, by <code>state</code>: <code>pending</code> or <code>firing</code>. For the total, use <code>sum by (state) (bealerted_alerts)</code></td></tr>
           </tbody>
         </table>
       </div>
-      <p>Rules of a group that have the same name are added up. With a <code>route</code>, there are also:</p>
+      <p>The metrics of a group have the labels <code>file</code> and <code>group</code>, and those of a rule also have <code>rule</code>. Rules of a group that have the same name are added up. With a <code>route</code>, there are also:</p>
       <div class="table" tabindex="0" role="region" aria-label="Metrics of the received alerts">
         <table>
           <thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
@@ -156,7 +166,7 @@
             <tr><td><code>bealerted_received_alerts_total</code></td><td>Alerts received by the API, by <code>status</code>: <code>firing</code> or <code>resolved</code></td></tr>
             <tr><td><code>bealerted_received_alerts_invalid_total</code></td><td>Received alerts that are invalid</td></tr>
             <tr><td><code>bealerted_silences</code></td><td>Silences, by <code>state</code>: <code>active</code>, <code>pending</code> or <code>expired</code></td></tr>
-            <tr><td><code>bealerted_storage_last_save_successful</code></td><td>1 if the <a href="alertmanager.html#restart">state</a> is saved, by <code>file</code>: <code>silences</code> or <code>alerts</code></td></tr>
+            <tr><td><code>bealerted_storage_last_save_successful</code></td><td>1 if the <a href="alertmanager.html#restart">state</a> is saved, by <code>file</code>: <code>alerts</code>, <code>silences</code>, <code>notifiers</code>, <code>digests</code> or <code>history</code>, which also exists without a <code>route</code></td></tr>
             <tr><td><code>bealerted_storage_last_save_success_timestamp_seconds</code></td><td>Time of the last save, with the same label</td></tr>
             <tr><td><code>bealerted_cluster_peer_up</code></td><td>1 if the other instance of the <a href="high-availability.html">cluster</a> answers, by <code>peer</code></td></tr>
             <tr><td><code>bealerted_cluster_position</code></td><td>Rank of this instance to notify, from 0. Only in a cluster</td></tr>

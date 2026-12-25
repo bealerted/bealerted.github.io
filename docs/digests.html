@@ -6,6 +6,12 @@
   <title>Digests - BeAlerted documentation</title>
   <meta name="description" content="Send the alerts of the last days to a receiver, at the times of a cron expression.">
   <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Digests - BeAlerted documentation">
+  <meta property="og:description" content="Send the alerts of the last days to a receiver, at the times of a cron expression.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -22,36 +28,39 @@
 
   <div class="docs wrap">
     <nav class="docs-nav" aria-label="Documentation">
-      <p>Start</p>
-      <ul>
-        <li><a href="./">Get started</a></li>
-        <li><a href="installation.html">Installation</a></li>
-        <li><a href="migration.html">Migration</a></li>
-      </ul>
-      <p>Rules</p>
-      <ul>
-        <li><a href="configuration.html">Configuration</a></li>
-        <li><a href="rules.html">Rule files</a></li>
-        <li><a href="templates.html">Templates</a></li>
-        <li><a href="evaluation.html">Evaluation</a></li>
-        <li><a href="unit-tests.html">Unit tests</a></li>
-        <li><a href="replay.html">Replay</a></li>
-      </ul>
-      <p>Notifications</p>
-      <ul>
-        <li><a href="alertmanager.html">Routes and silences</a></li>
-        <li><a href="channels.html">Notification channels</a></li>
-        <li><a href="digests.html" aria-current="page">Digests</a></li>
-        <li><a href="high-availability.html">High availability</a></li>
-      </ul>
-      <p>Reference</p>
-      <ul>
-        <li><a href="web-interface.html">Web interface</a></li>
-        <li><a href="security.html">Passwords and HTTPS</a></li>
-        <li><a href="command-line.html">Command line</a></li>
-        <li><a href="api.html">HTTP API and metrics</a></li>
-        <li><a href="api-reference.html">API reference</a></li>
-      </ul>
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html" aria-current="page">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+      </details>
     </nav>
 
     <main id="main">
@@ -71,7 +80,7 @@
     period: 7d
     group_by: [alertname, team]</code></pre>
       <p>The first one sends the critical alerts of the night on working days, and nothing if there was none. The second one is always sent, even to say that there is nothing to report.</p>
-      <p>The page <b>Digests</b> of the <a href="web-interface.html">web interface</a> shows when each one is next, and how the last one went. <b>Preview</b> shows its text with the alerts of now, and <b>Send now</b> sends it at once.</p>
+      <p>The page <b>Digests</b> of the <a href="web-interface.html">web interface</a> shows when each one is next, and how the last one went. <b>Preview</b> shows its text with the alerts of now, <b>Send a test</b> sends it to one channel or all of them, with a title that starts with <code>[TEST]</code>, and <b>Send now</b> sends it at once as it is. Both send it even if there is no alert, and the next one is still sent.</p>
 
       <h2 id="settings">Settings</h2>
       <dl class="fields">
@@ -152,7 +161,7 @@
       <ul>
         <li>If a channel fails, bealerted tries again for 5 minutes. The error is then on the page Digests, in the logs and in the <a href="api.html#metrics">metric</a> <code>bealerted_digest_last_run_successful</code>.</li>
         <li>If bealerted was stopped at the time of a digest, it sends it when it starts, with the period that was planned. If several were missed, it only sends the last one. This needs the <a href="configuration.html#storage">storage</a>.</li>
-        <li>In a <a href="high-availability.html">cluster</a>, one instance sends the digest, with its own history, and another one replaces it if it fails. All the instances must have the same digests.</li>
+        <li>In a <a href="high-availability.html">cluster</a>, one instance sends the digest, with its own history, and another one replaces it if it fails. With <code>send_empty: false</code>, an instance that has no alert in its history leaves the digest to the others. All the instances must have the same digests.</li>
         <li>A <a href="command-line.html#reload">reload</a> applies the changes. <code>digests: false</code> in <a href="configuration.html#features"><code>features</code></a> disables all the digests and their page.</li>
         <li>With <code>log_notifications</code>, the digests are only logged.</li>
       </ul>

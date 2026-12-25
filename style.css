@@ -50,7 +50,7 @@ a:focus-visible, pre:focus-visible { outline: 3px solid var(--accent); outline-o
 .bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; align-items: center; padding-block: 1.5rem; }
 .name { display: flex; align-items: center; gap: 0.6rem; color: var(--ink); font: 700 1.25rem var(--mono); text-decoration: none; }
 .name .be { color: var(--brand); }
-nav { display: flex; gap: 1.5rem; }
+nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 nav a { color: var(--ink); }
 
 h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
@@ -101,8 +101,17 @@ footer p { margin-bottom: 0.4rem; }
 .docs li + li { margin-top: 0.35rem; }
 :not(pre) > code { font: 0.9em var(--mono); overflow-wrap: break-word; }
 .docs .next { margin-top: 3rem; }
+.docs .contents { display: block; }
+.docs .contents ul { columns: 14rem; padding: 0; list-style: none; }
+.contents a { color: var(--accent); }
+/* Stays at the bottom of the window in the long pages. */
+.to-contents { position: sticky; bottom: 1rem; width: max-content; margin: 1rem 0 0 auto; }
+.to-contents a { display: block; padding: 0.4rem 0.9rem; background: var(--bg); border: 1px solid var(--accent); border-radius: 6px; }
 
 .docs-nav { display: block; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.docs-nav summary { padding: 0.5rem 0; font-weight: 600; cursor: pointer; }
+.docs-nav summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.docs-nav details[open] summary { margin-bottom: 0.75rem; }
 .docs-nav p { margin: 0 0 0.25rem; color: var(--muted); font-size: 0.875rem; }
 .docs .docs-nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .docs .docs-nav li { margin: 0; }
@@ -125,6 +134,13 @@ th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line);
   .docs { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 3.5rem; }
   .docs-nav { position: sticky; top: 1.5rem; align-self: start; margin: 0; padding: 0; border: 0; }
   .docs .docs-nav ul { flex-direction: column; margin-bottom: 1.25rem; }
+  /* The menu scrolls if the window is lower. The padding leaves room for the outlines. */
+  .docs-nav { max-height: calc(100vh - 8rem); overflow-y: auto; margin: -6px; padding: 6px; }
+  /* Always open here. The older browsers keep the button. */
+  @supports selector(::details-content) {
+    .docs-nav summary { display: none; }
+    .docs-nav details::details-content { display: block; content-visibility: visible; }
+  }
   .life { grid-template-columns: 5fr 7fr; align-items: start; }
   .features { grid-template-columns: 1fr 1fr; }
 }

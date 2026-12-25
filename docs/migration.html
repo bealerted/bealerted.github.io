@@ -6,6 +6,12 @@
   <title>Migration - BeAlerted documentation</title>
   <meta name="description" content="Replace vmalert, Prometheus alerting rules or Alertmanager with bealerted, step by step.">
   <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Migration - BeAlerted documentation">
+  <meta property="og:description" content="Replace vmalert, Prometheus alerting rules or Alertmanager with bealerted, step by step.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -22,36 +28,39 @@
 
   <div class="docs wrap">
     <nav class="docs-nav" aria-label="Documentation">
-      <p>Start</p>
-      <ul>
-        <li><a href="./">Get started</a></li>
-        <li><a href="installation.html">Installation</a></li>
-        <li><a href="migration.html" aria-current="page">Migration</a></li>
-      </ul>
-      <p>Rules</p>
-      <ul>
-        <li><a href="configuration.html">Configuration</a></li>
-        <li><a href="rules.html">Rule files</a></li>
-        <li><a href="templates.html">Templates</a></li>
-        <li><a href="evaluation.html">Evaluation</a></li>
-        <li><a href="unit-tests.html">Unit tests</a></li>
-        <li><a href="replay.html">Replay</a></li>
-      </ul>
-      <p>Notifications</p>
-      <ul>
-        <li><a href="alertmanager.html">Routes and silences</a></li>
-        <li><a href="channels.html">Notification channels</a></li>
-        <li><a href="digests.html">Digests</a></li>
-        <li><a href="high-availability.html">High availability</a></li>
-      </ul>
-      <p>Reference</p>
-      <ul>
-        <li><a href="web-interface.html">Web interface</a></li>
-        <li><a href="security.html">Passwords and HTTPS</a></li>
-        <li><a href="command-line.html">Command line</a></li>
-        <li><a href="api.html">HTTP API and metrics</a></li>
-        <li><a href="api-reference.html">API reference</a></li>
-      </ul>
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html" aria-current="page">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+      </details>
     </nav>
 
     <main id="main">
@@ -81,7 +90,8 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>--config.file</code></td><td><code>--alertmanager-config</code>, or <code>--config</code> with the same content</td></tr>
             <tr><td><code>--storage.path</code></td><td><code>--storage-path</code>. The files have another format</td></tr>
             <tr><td><code>--web.listen-address</code></td><td><code>--listen</code>. The default is <code>localhost:8880</code>, not <code>:9093</code></td></tr>
-            <tr><td><code>--web.external-url</code></td><td><code>--external-url</code></td></tr>
+            <tr><td><code>--web.external-url</code></td><td><code>--external-url</code>, only for the links: see <a href="#path">below</a> if it has a path</td></tr>
+            <tr><td><code>--web.route-prefix</code></td><td>None</td></tr>
             <tr><td><code>--data.retention</code></td><td>None: expired silences are kept for 5 days, the default of Alertmanager</td></tr>
             <tr><td><code>--cluster.peer</code></td><td><a href="high-availability.html"><code>--cluster-peer</code></a>, with the address of the API: there is no other port</td></tr>
             <tr><td><code>--cluster.peer-timeout</code></td><td><code>--cluster-peer-timeout</code></td></tr>
@@ -89,6 +99,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
           </tbody>
         </table>
       </div>
+      <p id="path"><strong>If the address of your Alertmanager has a path</strong>, such as <code>https://example.com/alertmanager</code>, Alertmanager answers under this path, but bealerted only answers at the root. Your proxy must <a href="web-interface.html#access">remove the path</a>. If a Prometheus connects without the proxy, remove <code>path_prefix</code> from its <code>alertmanagers</code>: otherwise its alerts are lost.</p>
       <p>See also the <a href="alertmanager.html#differences">differences</a>. Once Alertmanager is removed, you can also use the <a href="channels.html">channels</a> that it does not have, such as Google Chat, Matrix or ntfy.</p>
 
       <h2 id="vmalert">From vmalert</h2>
@@ -103,7 +114,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
         <table>
           <thead><tr><th scope="col">vmalert</th><th scope="col">bealerted</th></tr></thead>
           <tbody>
-            <tr><td><code>-rule</code></td><td><code>rule_files</code>, or the files at the end of the command, with the same patterns</td></tr>
+            <tr><td><code>-rule</code></td><td><code>rule_files</code>, or the files at the end of the command, with the same patterns. Addresses in <code>http</code> are not accepted</td></tr>
             <tr><td><code>-datasource.url</code></td><td><a href="configuration.html#datasources"><code>datasources</code></a>, with a name and a type</td></tr>
             <tr><td><code>-notifier.url</code></td><td><code>alertmanagers</code>, or a <a href="alertmanager.html#new"><code>route</code></a> to replace Alertmanager too</td></tr>
             <tr><td>Addresses with <code>srv+</code></td><td><a href="configuration.html#dns"><code>dns_sd_configs</code></a></td></tr>
@@ -113,7 +124,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>-rule.resendDelay</code></td><td><code>resend_delay</code></td></tr>
             <tr><td><code>-external.label</code></td><td><code>external_labels</code></td></tr>
             <tr><td><code>-external.url</code></td><td><code>external_url</code></td></tr>
-            <tr><td><code>-httpListenAddr</code></td><td><code>--listen</code></td></tr>
+            <tr><td><code>-httpListenAddr</code></td><td><code>--listen</code>. The default is <code>localhost:8880</code>, not <code>:8880</code>: other machines cannot connect</td></tr>
             <tr><td><code>-dryRun</code></td><td>The command <code>check</code></td></tr>
             <tr><td><code>-configCheckInterval</code></td><td>None: <a href="command-line.html#reload">ask for a reload</a> after a change</td></tr>
             <tr><td><code>-notifier.config</code></td><td><code>alertmanagers</code>, with a name for each item. The <a href="configuration.html#discovery">discovery</a> with Consul, DNS or a list has the same settings, and <a href="configuration.html#relabeling"><code>alert_relabel_configs</code></a> too</td></tr>
@@ -128,6 +139,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
       <p>The files of <code>promtool test rules</code> work with <a href="unit-tests.html"><code>test-rules</code></a>.</p>
       <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. The mechanisms of <code>alerting</code> with static addresses, files, HTTP, DNS or Consul can be <a href="configuration.html#discovery">copied</a>; the others, such as <code>kubernetes_sd_configs</code>, do not exist in bealerted. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
       <ul>
+        <li>bealerted cannot read the state that Prometheus wrote: the alerts wait for their <code>for</code> again. Before you remove the rules from Prometheus, run bealerted with <code>alertmanagers</code> for longer than your longest <code>for</code>. Until then, you may receive some alerts twice.</li>
         <li>Copy <code>alert_relabel_configs</code> to the <a href="configuration.html#relabeling">configuration</a> of bealerted.</li>
         <li>Recording rules need a server that accepts <a href="configuration.html#remote-write">remote write</a>.</li>
         <li>Each alert has one more label, <code>alertgroup</code>, the name of its group. Check the routes that group by all labels.</li>
