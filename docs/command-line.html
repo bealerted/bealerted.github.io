@@ -39,8 +39,9 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="digests.html">Digests</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -57,41 +58,54 @@
       <h1>Command line</h1>
       <h2 id="check"><code>check</code></h2>
       <pre tabindex="0" aria-label="Syntax of check"><code>bealerted check [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--web-config-file &lt;file&gt;] [--templates &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
-      <p>Checks the configuration, rule files and the file of an Alertmanager, together or not. It does not contact any server. Patterns are accepted, in quotes so that the shell does not expand them:</p>
+      <p>Checks the configuration and the files that it names: rules, templates, passwords and certificates. It does not contact any server:</p>
+      <pre tabindex="0" aria-label="Check the configuration"><code>bealerted check --config bealerted.yml</code></pre>
+      <p>Rule files can also be given, instead of those of the configuration, or without any. Put the patterns in quotes, so that the shell does not expand them:</p>
       <pre tabindex="0" aria-label="Check with a pattern"><code>bealerted check --config bealerted.yml 'rules/*.yml'</code></pre>
       <p><code>*</code> matches a part of a name, <code>**</code> any number of directories, as in <code>'rules/**/*.yml'</code>, and <code>{a,b}</code> one of several texts.</p>
       <p>With <code>--config</code>, each expression is checked in the language of its data source. Without it, metrics are checked as MetricsQL, which accepts nearly all of PromQL.</p>
-      <p><code>--alertmanager-config</code> checks an <a href="alertmanager.html">Alertmanager configuration</a>, and <code>--web-config-file</code> the file of the <a href="security.html">passwords and HTTPS</a>. <code>--templates</code> gives the <a href="templates.html#files">template files</a> that the rules call.</p>
+      <p><code>--alertmanager-config</code> checks the <a href="alertmanager.html#file">file of an Alertmanager</a>. With <code>--config</code> too, it tells what the configuration replaces. <code>--web-config-file</code> checks the file of the <a href="security.html">passwords and HTTPS</a>, and <code>--templates</code> gives the <a href="templates.html#files">template files</a> that the rules call.</p>
       <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
 
       <h2 id="run"><code>run</code></h2>
-      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run [--config &lt;file&gt; [--templates &lt;file&gt;] &lt;rule file&gt;...] [--alertmanager-config &lt;file&gt;] [--external-url &lt;address&gt;] [--log-notifications] [--storage-path &lt;directory&gt;] [--history-retention &lt;duration&gt;] [--notifier-retention &lt;duration&gt;] [--cluster-peer &lt;address&gt;...] [--listen &lt;address&gt;] [--web-config-file &lt;file&gt;]</code></pre>
-      <p>Evaluates the rules, and sends the alerts and the recorded series, until it receives <code>SIGINT</code> or <code>SIGTERM</code>. Logs go to the standard error. See <a href="evaluation.html">Evaluation</a>.</p>
-      <p><code>--templates</code>, repeated for each file or pattern, gives <a href="templates.html#files">template files</a> to the rules.</p>
-      <p><code>--alertmanager-config</code> also <a href="alertmanager.html#receive">receives the alerts of other servers</a>, with or without rules, groups them with its routes and <a href="channels.html">notifies the receivers</a>. It accepts more options:</p>
-      <ul>
-        <li><code>--external-url</code> is the address of bealerted in the notifications, if the configuration has no <code>external_url</code>. By default, it is <code>http://</code> or <code>https://</code>, the name of the machine and the port of <code>--listen</code>.</li>
-        <li><code>--log-notifications</code> logs the notifications instead of sending them, to <a href="alertmanager.html#try">try bealerted safely</a>. Then only the silences are stored.</li>
-        <li><code>--storage-path</code> is the directory that <a href="alertmanager.html#restart">keeps the state after a restart</a>, <code>data</code> by default. With <code>--storage-path ''</code>, nothing is stored. Without <code>--alertmanager-config</code>, it only has the history of the alerts, and nothing is stored by default.</li>
-        <li><code>--history-retention</code> is how long the <a href="web-interface.html#history">history</a> keeps an alert after its end, <code>90d</code> by default. <code>0</code> disables the history.</li>
-        <li><code>--notifier-retention</code> is how long the <a href="web-interface.html#notifiers">results of the notifications</a> are kept, <code>30d</code> by default. <code>0</code> does not keep them.</li>
-        <li><code>--config</code> without rules can <a href="configuration.html#features">disable features</a>, if its file has nothing else.</li>
-        <li><code>--cluster-peer</code>, repeated, is the address of an instance of a <a href="high-availability.html">cluster</a>. <code>--cluster-token-file</code> is a file with the secret that the instances share, and <code>--cluster-peer-timeout</code> how long each one leaves to those before it, <code>15s</code> by default. <code>--cluster-ca-file</code>, <code>--cluster-cert-file</code> and <code>--cluster-key-file</code> are for instances that <a href="high-availability.html#security">use HTTPS</a>.</li>
-      </ul>
-      <p><code>--listen</code> is the address of the <a href="web-interface.html">web interface</a>, the <a href="api.html">HTTP API and metrics</a>, <code>localhost:8880</code> by default. Use <code>--listen :8880</code> to accept connections from other machines, or <code>--listen ''</code> to disable it, which is only possible with rules.</p>
-      <p><code>--web-config-file</code> protects it with <a href="security.html">passwords and HTTPS</a>.</p>
+      <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run --config &lt;file&gt; [--alertmanager-config &lt;file&gt;] [&lt;option&gt;...] [&lt;rule file&gt;...]</code></pre>
+      <p>Evaluates the rules, groups the alerts, notifies the receivers and writes the recorded series, until it receives <code>SIGINT</code> or <code>SIGTERM</code>. Logs go to the standard error. See <a href="evaluation.html">Evaluation</a>.</p>
+      <p>The <a href="configuration.html">configuration</a> has all the settings: no option is needed. <code>--alertmanager-config</code> takes the <a href="alertmanager.html#file">file of an Alertmanager</a>, for those who have one. It can also replace <code>--config</code>.</p>
+      <p>These options win over a setting of the configuration, for example for a trial:</p>
+      <div class="table" tabindex="0" role="region" aria-label="Options of run">
+        <table>
+          <thead><tr><th scope="col">Option</th><th scope="col">Setting</th></tr></thead>
+          <tbody>
+            <tr><td>Rule files, at the end</td><td><code>rule_files</code></td></tr>
+            <tr><td><code>--templates</code>, repeated</td><td><code>rule_templates</code></td></tr>
+            <tr><td><code>--log-notifications</code></td><td><code>log_notifications</code>. Then only the silences are stored</td></tr>
+            <tr><td><code>--listen</code></td><td><code>listen</code> in <a href="configuration.html#web"><code>web</code></a></td></tr>
+            <tr><td><code>--socket</code></td><td><code>socket</code> in <a href="configuration.html#socket"><code>web</code></a></td></tr>
+            <tr><td><code>--web-config-file</code></td><td><code>config_file</code>, and the passwords and HTTPS of <code>web</code></td></tr>
+            <tr><td><code>--storage-path</code></td><td><code>path</code> in <a href="configuration.html#storage"><code>storage</code></a></td></tr>
+            <tr><td><code>--history-retention</code></td><td><code>history_retention</code> in <code>storage</code></td></tr>
+            <tr><td><code>--notifier-retention</code></td><td><code>notifier_retention</code> in <code>storage</code></td></tr>
+            <tr><td><code>--cluster-peer</code>, repeated</td><td><code>peers</code> in <a href="configuration.html#cluster"><code>cluster</code></a></td></tr>
+            <tr><td><code>--cluster-token-file</code></td><td><code>token_file</code> in <code>cluster</code></td></tr>
+            <tr><td><code>--cluster-peer-timeout</code></td><td><code>peer_timeout</code> in <code>cluster</code></td></tr>
+            <tr><td><code>--cluster-ca-file</code>, <code>--cluster-cert-file</code>, <code>--cluster-key-file</code></td><td><code>tls</code> in <code>cluster</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code>--external-url</code> is different: it is only used if the configuration has no <code>external_url</code>. Without both, the address of bealerted in the notifications has the name of the machine and the port of <code>listen</code>.</p>
 
       <h3 id="reload">Reload</h3>
       <p>bealerted reads the configurations, the rule files and the template files again when it receives <code>SIGHUP</code>, or a <a href="api.html#reload">request</a>. Patterns between quotes also find new files. It does not detect changes by itself.</p>
       <ul>
         <li>If a file is invalid, the error is logged and nothing changes.</li>
+        <li>Changes of <code>listen</code>, <code>socket</code>, <code>config_file</code>, <code>storage</code>, <code>cluster</code> and <code>log_notifications</code> need a restart, as does adding the first rules or the first route. Such a reload is refused and nothing changes. The passwords and certificates of <code>web</code> are <a href="security.html#changes">followed without a reload</a>.</li>
         <li>Alerts keep their state, even if the expression of the rule changes. A rule is recognized by its name and the name of its group.</li>
         <li>The firing alerts of a removed rule are resolved at once.</li>
         <li>Alerts and series that wait for an unavailable server are kept.</li>
       </ul>
 
       <h2 id="replay"><code>replay</code></h2>
-      <pre tabindex="0" aria-label="Syntax of replay"><code>bealerted replay --config &lt;file&gt; --from &lt;time&gt; [--to &lt;time&gt;] [--templates &lt;file&gt;] [--rules-delay &lt;duration&gt;] [--max-points &lt;number&gt;] &lt;rule file&gt;...</code></pre>
+      <pre tabindex="0" aria-label="Syntax of replay"><code>bealerted replay --config &lt;file&gt; --from &lt;time&gt; [--to &lt;time&gt;] [--templates &lt;file&gt;] [--rules-delay &lt;duration&gt;] [--max-points &lt;number&gt;] [&lt;rule file&gt;...]</code></pre>
       <p>Evaluates the rules in the past and writes their series, without sending any alert. See <a href="replay.html">Replay</a>.</p>
 
       <h2 id="test-rules"><code>test-rules</code></h2>
@@ -99,7 +113,7 @@
       <p>Runs the <a href="unit-tests.html">unit tests</a> of rules, without any server. The exit code is <code>1</code> if a test fails.</p>
 
       <h2 id="test-receiver"><code>test-receiver</code></h2>
-      <pre tabindex="0" aria-label="Syntax of test-receiver"><code>bealerted test-receiver --alertmanager-config &lt;file&gt; [--channel &lt;name&gt;] [--label &lt;name&gt;=&lt;value&gt;...] [--annotation &lt;name&gt;=&lt;value&gt;...] [--external-url &lt;address&gt;] &lt;receiver&gt;</code></pre>
+      <pre tabindex="0" aria-label="Syntax of test-receiver"><code>bealerted test-receiver [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--channel &lt;name&gt;] [--label &lt;name&gt;=&lt;value&gt;...] [--annotation &lt;name&gt;=&lt;value&gt;...] [--external-url &lt;address&gt;] &lt;receiver&gt;</code></pre>
       <p>Sends a <a href="channels.html#test">test alert</a> to the channels of a receiver, and shows the result of each one. The exit code is <code>1</code> if one fails. bealerted does not need to run.</p>
       <ul>
         <li><code>--channel</code> only tests one channel, such as <code>'slack[0]'</code>, the first item of <code>slack_configs</code>.</li>

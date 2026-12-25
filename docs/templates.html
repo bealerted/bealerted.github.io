@@ -39,8 +39,9 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="digests.html">Digests</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -172,15 +173,16 @@
       <pre tabindex="0" aria-label="Rule that calls templates"><code>annotations:
   summary: '{{ template "usage" (args $labels.host $value) }}'
   runbook: '{{ template "runbook" $labels }}'</code></pre>
-      <p>Give the files to <code>run</code>, <code>check</code> and <code>replay</code>. Repeat the option for several files or patterns:</p>
-      <pre tabindex="0" aria-label="Use of template files"><code>bealerted run --config bealerted.yml --templates 'templates/*.tmpl' 'rules/*.yml'</code></pre>
+      <p>Give the files, or patterns, in the configuration:</p>
+      <pre tabindex="0" aria-label="Use of template files"><code>rule_templates: ['templates/*.tmpl']</code></pre>
+      <p>The option <code>--templates</code>, repeated for each file or pattern, replaces them.</p>
       <ul>
         <li>A template only receives the value after its name, as <code>.</code>: <code>$labels</code> and the other variables do not exist in it. <code>{{ template "runbook" . }}</code> gives all of them, as <code>.Labels</code>, <code>.Value</code>...</li>
         <li>It has the same functions, <code>query</code> included.</li>
         <li>If two files define the same template, the last one is used.</li>
         <li>A <a href="command-line.html#reload">reload</a> reads the files again. If one is invalid, or if a rule calls a template that does not exist, nothing changes.</li>
       </ul>
-      <p>These are not the templates of the notifications, which the <a href="channels.html">Alertmanager configuration</a> names in <code>templates</code>.</p>
+      <p>These are not the templates of the notifications, which the configuration names in <a href="configuration.html#notifications"><code>templates</code></a>.</p>
 
       <h2 id="errors">When a template fails</h2>
       <p>The alert still fires. The label or annotation holds <code>&lt;error expanding template: ...&gt;</code>, and the error is logged.</p>

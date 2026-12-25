@@ -39,8 +39,9 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="digests.html">Digests</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -67,7 +68,7 @@
 
       <h2 id="before">Before you start</h2>
       <ul>
-        <li>Only give the rules that you want to replay. If the storage already has their series for this period, it gets a second value for them.</li>
+        <li>Only give the rules that you want to replay. Without a rule file on the command line, all those of the configuration are replayed. If the storage already has their series for this period, it gets a second value for them.</li>
         <li>The storage must accept old samples. VictoriaMetrics does, within its retention. Prometheus needs <code>out_of_order_time_window</code> in its configuration, with at least the age of the period.</li>
         <li>To look at the result first, write to a test server: only change <code>remote_write</code> in a copy of the configuration. Rules that read the series of other rules need the real one.</li>
       </ul>
@@ -77,7 +78,7 @@
           <dt><code>--from</code>, <code>--to</code></dt>
           <dd>Start and end of the period, with a time zone: <code>2026-01-31T08:00:00Z</code> or <code>2026-01-31T09:00:00+01:00</code>. The end is now by default.</dd>
           <dt><code>--templates</code></dt>
-          <dd><a href="templates.html#files">Template files</a> of the rules.</dd>
+          <dd><a href="templates.html#files">Template files</a> of the rules, instead of <code>rule_templates</code>.</dd>
           <dt><code>--rules-delay</code></dt>
           <dd>Wait after each rule, <code>5s</code> by default. New series are not visible at once in the storage, and the next rules may need them. Use <code>0s</code> if no rule reads the series of another.</dd>
           <dt><code>--max-points</code></dt>
@@ -104,7 +105,7 @@
         <li><code>keep_firing_for</code>, <code>limit</code> and the function <code>query</code> in labels work as in <code>run</code>.</li>
         <li>Rules on logs can have a time filter.</li>
       </ul>
-      <p class="next">Next: <a href="alertmanager.html">Alertmanager configuration</a></p>
+      <p class="next">Next: <a href="alertmanager.html">Routes and silences</a></p>
     </main>
   </div>
 

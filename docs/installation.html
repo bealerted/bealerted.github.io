@@ -39,8 +39,9 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="digests.html">Digests</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -64,8 +65,8 @@ sudo dnf install ./bealerted-*.x86_64.rpm    # Fedora</code></pre>
       <p>The service does not start by itself, as it needs a configuration first:</p>
       <ol>
         <li>Put your files in <code>/etc/bealerted</code>. If they hold secrets, only let the group <code>bealerted</code> read them:
-          <pre tabindex="0" aria-label="Install a configuration file"><code>sudo install -m 0640 -g bealerted alertmanager.yml /etc/bealerted/</code></pre></li>
-        <li>Choose the options in <code>/etc/default/bealerted</code>. By default, bealerted receives and notifies alerts like Alertmanager, with <a href="alertmanager.html#new"><code>/etc/bealerted/alertmanager.yml</code></a>. The file has examples to evaluate rules.</li>
+          <pre tabindex="0" aria-label="Install a configuration file"><code>sudo install -m 0640 -g bealerted bealerted.yml /etc/bealerted/</code></pre></li>
+        <li>The service uses <a href="configuration.html"><code>/etc/bealerted/bealerted.yml</code></a>. To use the <a href="alertmanager.html#file">file of an Alertmanager</a>, change the options in <code>/etc/default/bealerted</code>.</li>
         <li>Start the service, now and at each boot:
           <pre tabindex="0" aria-label="Start the service"><code>sudo systemctl enable --now bealerted
 journalctl -u bealerted</code></pre></li>
@@ -78,7 +79,7 @@ journalctl -u bealerted</code></pre></li>
       <pre tabindex="0" aria-label="Run the image"><code>docker run -d --name bealerted -p 127.0.0.1:8880:8880 \
   -v "$PWD/config:/etc/bealerted:ro" -v bealerted:/var/lib/bealerted \
   ghcr.io/bealerted/bealerted:latest \
-  run --alertmanager-config /etc/bealerted/alertmanager.yml --listen :8880</code></pre>
+  run --config /etc/bealerted/bealerted.yml --listen :8880</code></pre>
       <ul>
         <li>Mount the directory of your files, not each file: otherwise a reload does not see a file that is replaced.</li>
         <li>The files must be readable by the user <code>65532</code>, who has no privilege.</li>

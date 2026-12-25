@@ -39,8 +39,9 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="digests.html">Digests</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -70,13 +71,14 @@
 amtool --alertmanager.url=http://localhost:8880 silence import --force silences.json</code></pre></li>
         <li>Stop Alertmanager, then restart bealerted without <code>--log-notifications</code>. The alerts that fire at that time are notified once more, as bealerted does not know what Alertmanager sent.</li>
         <li>Remove Alertmanager from Prometheus or vmalert.</li>
+        <li>If you want a single file, copy the content of <code>alertmanager.yml</code> to <code>bealerted.yml</code>, and replace <code>--alertmanager-config</code> with <code>--config</code>. You can also <a href="alertmanager.html#file">keep both</a>.</li>
       </ol>
-      <p>Its options have an equivalent:</p>
+      <p>Its options have an equivalent, which is also a <a href="command-line.html#run">setting of the configuration</a>:</p>
       <div class="table" tabindex="0" role="region" aria-label="Options of Alertmanager">
         <table>
           <thead><tr><th scope="col">Alertmanager</th><th scope="col">bealerted</th></tr></thead>
           <tbody>
-            <tr><td><code>--config.file</code></td><td><code>--alertmanager-config</code></td></tr>
+            <tr><td><code>--config.file</code></td><td><code>--alertmanager-config</code>, or <code>--config</code> with the same content</td></tr>
             <tr><td><code>--storage.path</code></td><td><code>--storage-path</code>. The files have another format</td></tr>
             <tr><td><code>--web.listen-address</code></td><td><code>--listen</code>. The default is <code>localhost:8880</code>, not <code>:9093</code></td></tr>
             <tr><td><code>--web.external-url</code></td><td><code>--external-url</code></td></tr>
@@ -101,9 +103,9 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
         <table>
           <thead><tr><th scope="col">vmalert</th><th scope="col">bealerted</th></tr></thead>
           <tbody>
-            <tr><td><code>-rule</code></td><td>The files at the end of the command, with the same patterns</td></tr>
+            <tr><td><code>-rule</code></td><td><code>rule_files</code>, or the files at the end of the command, with the same patterns</td></tr>
             <tr><td><code>-datasource.url</code></td><td><a href="configuration.html#datasources"><code>datasources</code></a>, with a name and a type</td></tr>
-            <tr><td><code>-notifier.url</code></td><td><code>alertmanagers</code>, or <code>--alertmanager-config</code> to replace Alertmanager too</td></tr>
+            <tr><td><code>-notifier.url</code></td><td><code>alertmanagers</code>, or a <a href="alertmanager.html#new"><code>route</code></a> to replace Alertmanager too</td></tr>
             <tr><td>Addresses with <code>srv+</code></td><td><a href="configuration.html#dns"><code>dns_sd_configs</code></a></td></tr>
             <tr><td><code>-remoteWrite.url</code></td><td><code>remote_write</code>, with the full address: add <code>/api/v1/write</code></td></tr>
             <tr><td><code>-remoteRead.url</code></td><td><code>restore_from</code>, the name of a data source. Often not needed</td></tr>
@@ -115,7 +117,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>-dryRun</code></td><td>The command <code>check</code></td></tr>
             <tr><td><code>-configCheckInterval</code></td><td>None: <a href="command-line.html#reload">ask for a reload</a> after a change</td></tr>
             <tr><td><code>-notifier.config</code></td><td><code>alertmanagers</code>, with a name for each item. The <a href="configuration.html#discovery">discovery</a> with Consul, DNS or a list has the same settings, and <a href="configuration.html#relabeling"><code>alert_relabel_configs</code></a> too</td></tr>
-            <tr><td><code>-rule.templates</code></td><td><a href="templates.html#files"><code>--templates</code></a>, with the same files</td></tr>
+            <tr><td><code>-rule.templates</code></td><td><a href="templates.html#files"><code>rule_templates</code></a>, with the same files</td></tr>
             <tr><td><code>vmalert-tool unittest</code></td><td>The command <a href="unit-tests.html"><code>test-rules</code></a>, with the same files</td></tr>
             <tr><td><code>-replay.*</code></td><td>The command <a href="replay.html"><code>replay</code></a></td></tr>
           </tbody>

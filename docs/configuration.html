@@ -39,8 +39,9 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="digests.html">Digests</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -55,13 +56,8 @@
 
     <main id="main">
       <h1>Configuration</h1>
-      <p>bealerted has two configuration files, both in YAML. You can use one or both:</p>
-      <ul>
-        <li><code>--config</code>, described here, to evaluate <a href="rules.html">rules</a>: the servers to query, and those that receive the alerts and the recorded series.</li>
-        <li><code>--alertmanager-config</code>, to notify people: the <a href="alertmanager.html">configuration of an Alertmanager</a>, with its routes and <a href="channels.html">channels</a>.</li>
-      </ul>
-      <p>Unknown settings are errors, so that a typo is never ignored.</p>
-      <pre tabindex="0" aria-label="Configuration with two data sources"><code>datasources:
+      <p>One YAML file, given with <code>--config</code>, has all the settings of bealerted: the servers to query, the rules, who to notify, the web interface and the storage.</p>
+      <pre tabindex="0" aria-label="Example of a configuration"><code>datasources:
   - name: metrics
     type: victoriametrics
     url: https://metrics.example.com:8428
@@ -70,7 +66,26 @@
       password_file: /etc/bealerted/metrics-password
   - name: logs
     type: victorialogs
-    url: http://localhost:9428</code></pre>
+    url: http://localhost:9428
+rule_files: ['rules/*.yml']
+
+route:
+  receiver: team
+  group_by: [alertname]
+receivers:
+  - name: team
+    ntfy_configs:
+      - topic: my-secret-topic
+
+storage:
+  path: /var/lib/bealerted</code></pre>
+      <ul>
+        <li>Unknown settings are errors, so that a typo is never ignored.</li>
+        <li>Without data sources and rules, bealerted only <a href="alertmanager.html#receive">receives alerts</a> and notifies people. Without a route, it only evaluates rules.</li>
+        <li>An <a href="command-line.html#run">option of the command line</a> wins over the same setting of the configuration.</li>
+        <li>You already have the file of an Alertmanager? Copy its content here, or <a href="alertmanager.html#file">give the file as it is</a>.</li>
+      </ul>
+      <p><code>rule_files</code>, <code>rule_templates</code>, and the settings of the notifications, the web interface, the storage and the cluster need bealerted 0.6.0 or later. Before, the command line had them.</p>
 
       <h2 id="global">Global settings</h2>
         <dl class="fields">
@@ -80,10 +95,14 @@
           <dd>Public address of bealerted, for <a href="templates.html">templates</a>. It is also used for the links of the notifications and the source of the alerts, which open the <a href="web-interface.html#links">web interface</a>.</dd>
           <dt><code>external_labels</code></dt>
           <dd>Labels that describe this instance, such as <code>region: eu</code>. They are added to the alerts and series sent, unless they have a label with the same name.</dd>
-          <dt><code>datasources</code> <span>required</span></dt>
-          <dd>List of data sources, at least one.</dd>
+          <dt><code>datasources</code></dt>
+          <dd>List of <a href="#datasources">data sources</a>. At least one is required to evaluate rules.</dd>
+          <dt><code>rule_files</code></dt>
+          <dd>List of <a href="rules.html">rule files</a>, or patterns such as <code>rules/**/*.yml</code>.</dd>
+          <dt><code>rule_templates</code></dt>
+          <dd>List of <a href="templates.html#files">template files</a> that the rules can call, or patterns.</dd>
           <dt><code>alertmanagers</code></dt>
-          <dd>List of <a href="#alertmanagers">Alertmanagers</a> that receive the alerts. Not needed if bealerted notifies people itself, with <code>--alertmanager-config</code>. Without either, alerts are only logged.</dd>
+          <dd>List of <a href="#alertmanagers">Alertmanagers</a> that receive the alerts. Not needed if bealerted notifies people itself, with a <a href="#notifications"><code>route</code></a>. Without either, alerts are only logged.</dd>
           <dt><code>alert_relabel_configs</code></dt>
           <dd>Rules that <a href="#relabeling">change the labels of the alerts</a>, or drop some, before they are sent.</dd>
           <dt><code>remote_write</code></dt>
@@ -96,6 +115,92 @@
           <dd>What to <a href="#features">disable</a>. By default, nothing is.</dd>
         </dl>
 
+      <p>Relative paths in <code>rule_files</code>, <code>rule_templates</code>, <code>templates</code>, <code>web</code> and <code>cluster</code> start from the directory of the configuration.</p>
+
+      <h2 id="notifications">Notifications</h2>
+      <p>These settings have the format of Alertmanager, except the last two. <a href="alertmanager.html">Routes and silences</a> explains them:</p>
+      <dl class="fields">
+        <dt><code>route</code></dt>
+        <dd>Chooses the receiver of each alert, and how alerts are grouped.</dd>
+        <dt><code>receivers</code></dt>
+        <dd>Who to notify, with which <a href="channels.html">channels</a>. Required with <code>route</code>.</dd>
+        <dt><code>inhibit_rules</code></dt>
+        <dd>Which alerts <a href="alertmanager.html#mute">mute others</a>.</dd>
+        <dt><code>time_intervals</code></dt>
+        <dd>Periods that the routes can use, such as the nights.</dd>
+        <dt><code>templates</code></dt>
+        <dd>Template files of the notifications.</dd>
+        <dt><code>global</code></dt>
+        <dd>Default settings of the channels, such as the mail server, and <code>resolve_timeout</code>.</dd>
+        <dt><code>digests</code></dt>
+        <dd>When to send the alerts of the last days to a receiver. See <a href="digests.html">Digests</a>.</dd>
+        <dt><code>log_notifications</code> <span>default: false</span></dt>
+        <dd>Log the notifications <a href="alertmanager.html#try">instead of sending them</a>.</dd>
+      </dl>
+
+      <h2 id="web">Web interface and API</h2>
+      <pre tabindex="0" aria-label="Address and protection"><code>web:
+  listen: :8880
+  tls_server_config:
+    cert_file: server.crt
+    key_file: server.key
+  basic_auth_users:
+    alice: HASH_OF_ALICE</code></pre>
+      <dl class="fields">
+        <dt><code>listen</code> <span>default: localhost:8880</span></dt>
+        <dd>Address of the <a href="web-interface.html">web interface</a>, the <a href="api.html">API and the metrics</a>. <code>:8880</code> accepts connections from other machines. An empty text closes this address. Without a <code>socket</code> either, there is no API, which is only possible with rules.</dd>
+        <dt><code>socket</code></dt>
+        <dd>Path of a <a href="#socket">Unix socket</a> that gives the same, in addition to <code>listen</code>.</dd>
+        <dt><code>socket_mode</code> <span>default: 0660</span></dt>
+        <dd>Permissions of the socket: by default, only its user and its group can connect.</dd>
+        <dt><code>tls_server_config, http_server_config, rate_limit, basic_auth_users</code></dt>
+        <dd><a href="security.html">Passwords and HTTPS</a>, in the format of the <code>--web.config.file</code> of Prometheus.</dd>
+        <dt><code>config_file</code></dt>
+        <dd>A file that has the four settings about passwords and HTTPS, instead of writing them here.</dd>
+      </dl>
+
+      <h3 id="socket">Unix socket</h3>
+      <p>A proxy or a script of the same machine can use a socket instead of a TCP port. This needs bealerted 0.6.0 or later:</p>
+      <pre tabindex="0" aria-label="Only a Unix socket"><code>web:
+  listen: ""   # No TCP port. Remove this line to have both.
+  socket: /run/bealerted/bealerted.sock</code></pre>
+      <pre tabindex="0" aria-label="Request on the socket"><code>curl --unix-socket /run/bealerted/bealerted.sock http://localhost/metrics</code></pre>
+      <p>With nginx, for example:</p>
+      <pre tabindex="0" aria-label="nginx in front of the socket"><code>location / {
+  proxy_pass http://unix:/run/bealerted/bealerted.sock;
+  proxy_set_header Host $http_host;
+}</code></pre>
+      <ul>
+        <li>The Debian and RPM packages create the directory <code>/run/bealerted</code>. Elsewhere, the directory must exist.</li>
+        <li>The user of the proxy must be allowed to connect. Adding it to the group <code>bealerted</code> also lets it read your configuration. <code>socket_mode: 0666</code> accepts all the users of the machine, as <code>localhost:8880</code> does.</li>
+        <li>The passwords and HTTPS of <code>web</code> also apply to the socket.</li>
+        <li>Without a TCP port, set <code>external_url</code>, so that the links of the notifications open the address of your proxy.</li>
+      </ul>
+
+      <h2 id="storage">Storage</h2>
+      <dl class="fields">
+        <dt><code>path</code> <span>default: data</span></dt>
+        <dd>Directory that <a href="alertmanager.html#restart">keeps the state after a restart</a>. If it is relative, it starts from the directory where bealerted is started. An empty text stores nothing. Without a <code>route</code>, it only has the history of the alerts, and nothing is stored by default.</dd>
+        <dt><code>history_retention</code> <span>default: 90d</span></dt>
+        <dd>How long the <a href="web-interface.html#history">history</a> keeps an alert after its end. <code>0</code> disables it.</dd>
+        <dt><code>notifier_retention</code> <span>default: 30d</span></dt>
+        <dd>How long the <a href="web-interface.html#notifiers">results of the notifications</a> are kept. <code>0</code> does not keep them.</dd>
+      </dl>
+      <p>These settings are all in <code>storage</code>.</p>
+
+      <h2 id="cluster">Cluster</h2>
+      <p><a href="high-availability.html">High availability</a> explains how several instances work together. These settings are in <code>cluster</code>:</p>
+      <dl class="fields">
+        <dt><code>peers</code> <span>required</span></dt>
+        <dd>List of the addresses of all the instances.</dd>
+        <dt><code>token_file</code></dt>
+        <dd>File with the secret that the instances share.</dd>
+        <dt><code>peer_timeout</code> <span>default: 15s</span></dt>
+        <dd>How long each instance leaves to those before it, at least <code>1s</code>.</dd>
+        <dt><code>tls</code></dt>
+        <dd><code>ca_file</code>, <code>cert_file</code> and <code>key_file</code>, for instances that <a href="high-availability.html#security">use HTTPS</a>.</dd>
+      </dl>
+
       <h2 id="features">Disable features</h2>
       <p>The parts of bealerted that the alerts do not need are all enabled by default. Set those that you do not want to <code>false</code>:</p>
       <pre tabindex="0" aria-label="Features to disable"><code>features:
@@ -107,11 +212,13 @@
         <dt><code>home_page</code></dt>
         <dd>The <a href="web-interface.html#home">home page</a> of the web interface, which then opens on the alerts.</dd>
         <dt><code>history</code></dt>
-        <dd>The <a href="web-interface.html#history">history of the alerts</a>, as <code>--history-retention 0</code>. The files already written remain. This one needs a restart.</dd>
+        <dd>The <a href="web-interface.html#history">history of the alerts</a>, as <code>history_retention: 0</code>, and the digests, which need it. The files already written remain. This one needs a restart.</dd>
         <dt><code>notifier_history</code></dt>
-        <dd>The <a href="web-interface.html#notifiers">results of the notifications</a>, as <code>--notifier-retention 0</code>. The last error of a channel is still shown, until a restart. This one needs a restart too.</dd>
+        <dd>The <a href="web-interface.html#notifiers">results of the notifications</a>, as <code>notifier_retention: 0</code>. The last error of a channel is still shown, until a restart. This one needs a restart too.</dd>
         <dt><code>receiver_tests</code></dt>
         <dd>The <a href="channels.html#test">test of a receiver</a> from the web interface. The command <code>test-receiver</code> remains.</dd>
+        <dt><code>digests</code></dt>
+        <dd>The <a href="digests.html">digests</a> and their page.</dd>
         <dt><code>datasource_checks</code></dt>
         <dd>The <a href="evaluation.html#health">checks of the data sources</a>, every 30 seconds. Without them, <code>bealerted_datasource_up</code> does not exist.</dd>
         <dt><code>metrics</code></dt>
@@ -119,10 +226,10 @@
         <dt><code>http_reload</code></dt>
         <dd>The reload with <code>POST /-/reload</code>, and its button. The signal <code>SIGHUP</code> <a href="command-line.html#reload">remains</a>.</dd>
       </dl>
-      <p>A <a href="command-line.html#reload">reload</a> applies the changes, except for <code>history</code> and <code>notifier_history</code>. If you only use <code>--alertmanager-config</code>, add <code>--config</code> with a file that only has <code>features</code>: it needs no data source and no rules.</p>
+      <p>A <a href="command-line.html#reload">reload</a> applies the changes, except for <code>history</code> and <code>notifier_history</code>. If you only use the <a href="alertmanager.html#file">file of an Alertmanager</a>, add <code>--config</code> with a file that only has <code>features</code>.</p>
 
       <h2 id="datasources">Data sources</h2>
-      <p>At least one data source is required. Its type sets the query language of the rules that use it:</p>
+      <p>At least one data source is required to evaluate rules. Its type sets the query language of the rules that use it:</p>
       <div class="table" tabindex="0" role="region" aria-label="Types of data sources">
         <table>
           <thead><tr><th scope="col">Type</th><th scope="col">Server</th><th scope="col">Query language</th></tr></thead>
@@ -307,7 +414,7 @@ alertmanagers:
       - action: keep
         source_labels: [team]
         regex: db</code></pre>
-      <p>The rules at the top are for all the alerts, also with <code>--alertmanager-config</code>. Those of an Alertmanager come next, only for it. They see the external labels.</p>
+      <p>The rules at the top are for all the alerts, also with a <code>route</code>. Those of an Alertmanager come next, only for it. They see the external labels.</p>
       <ul>
         <li>The labels do not change in the rules of ba-ui, the API nor <code>remote_write</code>, where a dropped alert remains.</li>
         <li>If several alerts become identical, those who receive them see a single one. Its end is only sent when all of them ended.</li>

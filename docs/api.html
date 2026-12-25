@@ -39,8 +39,9 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="digests.html">Digests</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -58,7 +59,7 @@
       <p><code>bealerted run</code> listens on <code>localhost:8880</code>, unless <a href="command-line.html#run"><code>--listen</code></a> gives another address.</p>
       <p>The <a href="api-reference.html">API reference</a> has each request in detail, with its parameters, its answers and a command to copy.</p>
       <p>The <a href="web-interface.html">web interface</a> is at the same address, in <code>/ba-ui/</code>, where <code>/</code> leads.</p>
-      <p>Without <a href="security.html">passwords</a>, anyone who can reach this address can read the rules and alerts, send alerts and create silences if there is an Alertmanager configuration, and reload the configuration. Set them before you open it to other machines. The configuration itself is never shown.</p>
+      <p>Without <a href="security.html">passwords</a>, anyone who can reach this address can read the rules and alerts, send alerts and create silences if there is a <code>route</code>, and reload the configuration. Set them before you open it to other machines. The configuration itself is never shown.</p>
 
       <h2 id="rules">Rules and alerts</h2>
       <p>The answers have the format of the <a href="https://prometheus.io/docs/prometheus/latest/querying/api/#rules">Prometheus API</a>, so that tools written for it can read them.</p>
@@ -88,7 +89,7 @@
       <pre tabindex="0" aria-label="Example of a filter"><code>curl 'http://localhost:8880/api/v1/rules?type=alert&amp;exclude_alerts=true'</code></pre>
 
       <h2 id="alertmanager">Alertmanager API</h2>
-      <p>With <a href="alertmanager.html#receive"><code>--alertmanager-config</code></a>, bealerted has the <a href="https://github.com/prometheus/alertmanager/blob/main/api/v2/openapi.yaml">API of Alertmanager</a>, version 2. Without it, these requests answer <code>404</code>.</p>
+      <p>With a <a href="alertmanager.html#new"><code>route</code></a>, bealerted has the <a href="https://github.com/prometheus/alertmanager/blob/main/api/v2/openapi.yaml">API of Alertmanager</a>, version 2. Without it, these requests answer <code>404</code>.</p>
       <div class="table" tabindex="0" role="region" aria-label="Alertmanager API">
         <table>
           <thead><tr><th scope="col">Request</th><th scope="col">Meaning</th></tr></thead>
@@ -108,7 +109,7 @@
       <pre tabindex="0" aria-label="Example of a filter on the alerts"><code>curl -G http://localhost:8880/api/v2/alerts --data-urlencode 'filter=severity="critical"'</code></pre>
 
       <h2 id="status">Status</h2>
-      <p><code>GET /api/ui/v1/status</code> has what the web interface shows and the other requests do not: version, last reload, receivers, servers and storage. <code>GET /api/ui/v1/home</code> has the numbers of the <a href="web-interface.html#home">home page</a>, for the last <code>days</code> in a time <code>zone</code>. <code>GET /api/ui/v1/history</code> has a page of the <a href="web-interface.html#history">history</a>, with <code>filter</code>, <code>word</code>, <code>state</code>, <code>from</code>, <code>to</code> and <code>limit</code>; its <code>next</code> is the <code>cursor</code> of the next page. <code>GET /api/ui/v1/datasources</code> has the <a href="evaluation.html#health">health of the data sources</a>. <code>POST /api/ui/v1/receivers/test</code> sends a <a href="channels.html#test">test</a>. They may change with any version, so use the metrics and the <a href="command-line.html#test-receiver">command</a> in your own tools.</p>
+      <p><code>GET /api/ui/v1/status</code> has what the web interface shows and the other requests do not: version, last reload, receivers, servers and storage. <code>GET /api/ui/v1/home</code> has the numbers of the <a href="web-interface.html#home">home page</a>, for the last <code>days</code> in a time <code>zone</code>. <code>GET /api/ui/v1/history</code> has a page of the <a href="web-interface.html#history">history</a>, with <code>filter</code>, <code>word</code>, <code>state</code>, <code>from</code>, <code>to</code> and <code>limit</code>; its <code>next</code> is the <code>cursor</code> of the next page. <code>GET /api/ui/v1/datasources</code> has the <a href="evaluation.html#health">health of the data sources</a>. <code>POST /api/ui/v1/receivers/test</code> sends a <a href="channels.html#test">test</a>. <code>GET /api/ui/v1/digests</code> has the <a href="digests.html">digests</a>, <code>GET /api/ui/v1/digests/preview?name=</code> the text of one, and <code>POST /api/ui/v1/digests/send</code> sends it. They may change with any version, so use the metrics and the <a href="command-line.html#test-receiver">command</a> in your own tools.</p>
 
       <h2 id="reload">Reload</h2>
       <pre tabindex="0" aria-label="Reload command"><code>curl -X POST http://localhost:8880/-/reload</code></pre>
@@ -145,7 +146,7 @@
           </tbody>
         </table>
       </div>
-      <p>Rules of a group that have the same name are added up. With <code>--alertmanager-config</code>, there are also:</p>
+      <p>Rules of a group that have the same name are added up. With a <code>route</code>, there are also:</p>
       <div class="table" tabindex="0" role="region" aria-label="Metrics of the received alerts">
         <table>
           <thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
@@ -166,6 +167,8 @@
             <tr><td><code>bealerted_receiver_recent_notifications</code></td><td>Notifications of the last 30 days, or of the time of <a href="command-line.html#run"><code>--notifier-retention</code></a>, with the same labels and <code>result</code>, <code>sent</code> or <code>failed</code>. A restart keeps it. It also decreases, so do not use <code>rate</code> on it</td></tr>
             <tr><td><code>bealerted_receiver_last_success_timestamp_seconds</code></td><td>When the channel last sent a notification</td></tr>
             <tr><td><code>bealerted_receiver_last_failure_timestamp_seconds</code></td><td>When an attempt of the channel last failed, as far as it is kept</td></tr>
+            <tr><td><code>bealerted_digest_last_run_timestamp_seconds</code></td><td>When the last <a href="digests.html">digest</a> was due, for each digest, or 0</td></tr>
+            <tr><td><code>bealerted_digest_last_run_successful</code></td><td>1 if all the channels got the last digest, or if there was nothing to send</td></tr>
           </tbody>
         </table>
       </div>

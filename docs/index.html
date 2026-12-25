@@ -39,8 +39,9 @@
       </ul>
       <p>Notifications</p>
       <ul>
-        <li><a href="alertmanager.html">Alertmanager configuration</a></li>
+        <li><a href="alertmanager.html">Routes and silences</a></li>
         <li><a href="channels.html">Notification channels</a></li>
+        <li><a href="digests.html">Digests</a></li>
         <li><a href="high-availability.html">High availability</a></li>
       </ul>
       <p>Reference</p>
@@ -70,7 +71,8 @@
       <pre tabindex="0" aria-label="Example configuration"><code>datasources:
   - name: metrics
     type: victoriametrics
-    url: http://localhost:8428</code></pre>
+    url: http://localhost:8428
+rule_files: [rules.yml]</code></pre>
       <p>For Prometheus, use <code>type: prometheus</code>. For VictoriaLogs, use <code>type: victorialogs</code>. The <a href="configuration.html">configuration</a> page lists every setting.</p>
 
       <h2 id="rule">Write a rule</h2>
@@ -88,32 +90,30 @@
           summary: '{{ $labels.host }} answers in {{ $value | humanizeDuration }}'</code></pre>
 
       <h2 id="check">Check both files</h2>
-      <pre tabindex="0" aria-label="Check command and its output"><code>$ ./bealerted check --config bealerted.yml rules.yml
+      <pre tabindex="0" aria-label="Check command and its output"><code>$ ./bealerted check --config bealerted.yml
 bealerted.yml: valid, data sources: 1, Alertmanagers: 0
 rules.yml: valid, groups: 1, rules: 1</code></pre>
       <p>If something is wrong, each problem is listed with its line and column:</p>
       <pre tabindex="0" aria-label="Example of an error"><code>rules.yml:6:15: group "api": rule "HighLatency": invalid expr: ...</code></pre>
 
       <h2 id="run">Evaluate the rule</h2>
-      <pre tabindex="0" aria-label="Run command"><code>./bealerted run --config bealerted.yml rules.yml</code></pre>
+      <pre tabindex="0" aria-label="Run command"><code>./bealerted run --config bealerted.yml</code></pre>
       <p>bealerted evaluates the rule every minute and logs when the alert becomes pending, firing or resolved. Press Ctrl+C to stop it.</p>
       <p>While it runs, open <a href="http://localhost:8880/">localhost:8880</a> to see the rule and its alerts in the <a href="web-interface.html">web interface</a>. After a change of the files, <a href="command-line.html#reload">reload</a> them.</p>
 
       <h2 id="send">Get a notification</h2>
-      <p>bealerted can notify people by itself, with the configuration format of Alertmanager. This example uses <a href="https://ntfy.sh/">ntfy</a>, which needs no account: install its application and subscribe to a topic. Anyone who knows its name can read it, so choose one that is hard to guess. Then create <code>alertmanager.yml</code>:</p>
+      <p>bealerted can notify people by itself, with routes and receivers in the format of Alertmanager. This example uses <a href="https://ntfy.sh/">ntfy</a>, which needs no account: install its application and subscribe to a topic. Anyone who knows its name can read it, so choose one that is hard to guess. Then add to <code>bealerted.yml</code>:</p>
       <pre tabindex="0" aria-label="Example of a receiver"><code>route:
   receiver: me
 receivers:
   - name: me
     ntfy_configs:
       - topic: my-secret-topic</code></pre>
-      <p>Start bealerted with this file too:</p>
-      <pre tabindex="0" aria-label="Run command with notifications"><code>./bealerted run --config bealerted.yml \
-  --alertmanager-config alertmanager.yml rules.yml</code></pre>
+      <p>Then start bealerted again, with the same command.</p>
       <p>To see it work at once, <a href="channels.html#test">send a test alert</a>. There are 28 other <a href="channels.html">channels</a>, such as email, Slack or PagerDuty. You choose who receives what with <a href="alertmanager.html#new">routes</a>.</p>
 
       <h2 id="alertmanager">Or keep your Alertmanager</h2>
-      <p>If you prefer to send the alerts to an existing Alertmanager, add it to <code>bealerted.yml</code> and start bealerted without <code>--alertmanager-config</code>:</p>
+      <p>If you prefer to send the alerts to an existing Alertmanager, put this in <code>bealerted.yml</code> instead of <code>route</code> and <code>receivers</code>:</p>
       <pre tabindex="0" aria-label="Alertmanager in the configuration"><code>alertmanagers:
   - name: main
     url: http://localhost:9093</code></pre>
