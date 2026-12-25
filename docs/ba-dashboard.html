@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ba-dashboard - BeAlerted documentation</title>
-  <meta name="description" content="A web page with the alerts that are firing now, for the people who handle them.">
+  <meta name="description" content="A web page with the alerts that are firing now on one or several bealerted: cards, filters and silences.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="ba-dashboard - BeAlerted documentation">
-  <meta property="og:description" content="A web page with the alerts that are firing now, for the people who handle them.">
+  <meta property="og:description" content="A web page with the alerts that are firing now on one or several bealerted: cards, filters and silences.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
@@ -30,12 +30,17 @@
     <nav class="docs-nav" aria-label="Documentation">
       <details>
         <summary>Menu</summary>
-        <p>Programs</p>
+        <p>ba-dashboard</p>
+        <ul>
+          <li><a href="ba-dashboard.html" aria-current="page">Overview</a></li>
+          <li><a href="ba-dashboard-configuration.html">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
         <ul>
           <li><a href="./">All programs</a></li>
           <li><a href="get-started.html">bealerted</a></li>
           <li><a href="ba-tool.html">ba-tool</a></li>
-          <li><a href="ba-dashboard.html" aria-current="page">ba-dashboard</a></li>
+          <li><a href="ba-dashboard.html" aria-current="true">ba-dashboard</a></li>
           <li><a href="ba-display.html">ba-display</a></li>
           <li><a href="ba-incident.html">ba-incident</a></li>
           <li><a href="ba-status.html">ba-status</a></li>
@@ -48,23 +53,53 @@
 
     <main id="main">
       <h1>ba-dashboard</h1>
-      <p class="status"><strong>ba-dashboard does not exist yet.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
-      <p>A web page with the alerts that are firing now, in the spirit of <a href="https://github.com/prymitive/karma">karma</a>. It is for the people who handle them. <a href="web-interface.html">ba-ui</a> remains the interface to manage one bealerted, with its rules, data sources and history.</p>
-      <h2 id="goal">What it will do</h2>
+      <p>ba-dashboard is a web page with the alerts that are firing now on one or several bealerted, in the spirit of <a href="https://github.com/prymitive/karma">karma</a>. It is for the people who handle the alerts. <a href="web-interface.html">ba-ui</a> remains the interface to manage one bealerted, with its rules, data sources and history.</p>
+      <p>It exists from version 0.8.0. It only needs bealerted, and also accepts an Alertmanager.</p>
+      <img src="ba-dashboard.png" width="1200" height="700" alt="ba-dashboard: the number of alerts of each level, then a card for each kind of alert, the most serious first.">
+
+      <h2 id="start">Try it</h2>
+      <ol>
+        <li>Install <code>ba-utils</code>, the package or the archive: see <a href="ba-dashboard-configuration.html#install">Installation</a>.</li>
+        <li>Write the address of your bealerted in <code>ba-dashboard.yml</code>:
+          <pre tabindex="0" aria-label="Smallest configuration of ba-dashboard"><code>servers:
+  - name: main
+    url: http://localhost:8880</code></pre></li>
+        <li>Start it, then open <a href="http://localhost:8881/">localhost:8881</a>:
+          <pre tabindex="0" aria-label="Start ba-dashboard"><code>ba-dashboard run --config ba-dashboard.yml</code></pre></li>
+      </ol>
+
+      <h2 id="alerts">Alerts</h2>
       <ul>
-        <li><strong>Several bealerted in one view</strong>, each alert only once.</li>
-        <li><strong>Filters</strong>, kept in the address of the page, so that each team has its own link.</li>
-        <li><strong>Silences</strong> from an alert or a group. An option makes the page read-only.</li>
-        <li><strong>The changes appear by themselves</strong>. If a bealerted no longer answers, the page says it instead of looking quiet.</li>
+        <li><strong>Each alert is there once</strong>, even if several servers have it. The card tells which ones.</li>
+        <li><strong>The most serious come first.</strong> The level comes from the label <code>level</code>, or else <code>severity</code>: <code>critical</code> or <code>page</code>, <code>high</code> or <code>error</code>, <code>medium</code> or <code>warning</code>, <code>low</code> or <code>info</code>.</li>
+        <li><strong>A card groups the alerts</strong> that have the same name. Choose other labels with <em>Group by</em>.</li>
+        <li><strong>Open an alert</strong> to see its labels, its links, who is notified, and why it is muted if it is.</li>
+        <li><strong>The changes appear by themselves.</strong> What you opened stays open.</li>
       </ul>
-      <h2 id="needs">What it needs</h2>
-      <p>ba-dashboard only needs bealerted, never another program. Everything above works with bealerted alone. An Alertmanager is accepted too, with less information on each alert.</p>
-      <p>If you also have these programs, they add something to it:</p>
+
+      <h2 id="filters">Filters</h2>
+      <p><em>Filter</em> accepts any text, or labels such as <code>team="db", host=~"db-.*"</code>. The operators are <code>=</code>, <code>!=</code>, <code>=~</code> and <code>!~</code>.</p>
+      <p>The filters are in the address of the page: each team can keep its own link.</p>
+
+      <h2 id="silences">Silences</h2>
+      <p>The button of a card, or of an alert, opens a silence that already has its labels and its servers. <em>Preview the alerts</em> shows those that match before you save.</p>
+      <ul>
+        <li>The silence is created on all the servers that you choose. If one refuses, the page tells which one, and a new attempt only asks that one again.</li>
+        <li>The page <em>Silences</em> has those of all the servers, to change or end them.</li>
+        <li>If the page has <a href="ba-dashboard-configuration.html#web">passwords</a>, the author is the person who is logged in.</li>
+        <li><a href="ba-dashboard-configuration.html#read-only"><code>read_only</code></a> refuses any change.</li>
+      </ul>
+
+      <h2 id="outage">If a server no longer answers</h2>
+      <p>The page says it, and keeps the last alerts of this server, marked as outdated. So an outage never looks like a quiet day. If another server has the same alert, its answer wins.</p>
+
+      <h2 id="needs">With the other programs</h2>
+      <p>ba-dashboard never needs another program than bealerted. These two are planned, and will add something to it:</p>
       <ul>
         <li><a href="ba-action.html">ba-action</a>: a button approves an action that waits for someone.</li>
         <li><a href="ba-incident.html">ba-incident</a>: an alert shows its incident and the similar ones of the past.</li>
       </ul>
-      <p class="next">Next: <a href="ba-display.html">ba-display</a></p>
+      <p class="next">Next: <a href="ba-dashboard-configuration.html">Installation and settings</a></p>
     </main>
   </div>
 
