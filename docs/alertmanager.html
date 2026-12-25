@@ -138,7 +138,7 @@ bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</cod
   alertmanagers:
     - static_configs:
         - targets: ['alertmanager:9093', 'bealerted:8880']</code></pre>
-      <p>Then <a href="api.html#alertmanager">list the alerts</a>, with the receivers that your routes give them. This also works with <code>amtool alert query</code>. If bealerted evaluates rules too, their alerts are in the list.</p>
+      <p>Then <a href="api.html#alertmanager">list the alerts</a>, with the receivers that your routes give them. This also works with <code>ba-tool alerts</code> or <code>amtool alert query</code>. If bealerted evaluates rules too, their alerts are in the list.</p>
       <ul>
         <li>An alert received without an end is resolved after <code>resolve_timeout</code>, unless it is received again.</li>
         <li><code>--listen :8880</code> opens the API to other machines. <a href="security.html">Set passwords</a> first.</li>
@@ -158,8 +158,8 @@ bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</cod
       </ul>
 
       <h2 id="mute">Silences and inhibition</h2>
-      <p>A silence mutes the alerts that match it for some time, for example during a maintenance. Create it in the <a href="web-interface.html#silence">web interface</a>, or with <code>amtool</code> or any other client of the <a href="api.html#alertmanager">API of Alertmanager</a>:</p>
-      <pre tabindex="0" aria-label="Create a silence"><code>amtool --alertmanager.url=http://localhost:8880 silence add team=db -d 2h -c "Maintenance"</code></pre>
+      <p>A silence mutes the alerts that match it for some time, for example during a maintenance. Create it in the <a href="web-interface.html#silence">web interface</a>, or with <a href="ba-tool.html#silences"><code>ba-tool</code></a>, <code>amtool</code> or any other client of the <a href="api.html#alertmanager">API of Alertmanager</a>:</p>
+      <pre tabindex="0" aria-label="Create a silence"><code>ba-tool add-silence team=db --for 2h --comment "Maintenance"</code></pre>
       <p>Your <code>inhibit_rules</code> mute alerts while another one fires. Both work like in Alertmanager:</p>
       <ul>
         <li>A muted alert is left out of the notifications of its group. When it is no longer muted, it is notified at the next <code>group_interval</code>.</li>
@@ -177,7 +177,7 @@ bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</cod
         <li>If the files cannot be written, for example because the disk is full, bealerted continues, logs an error and tries again. Watch <code>bealerted_storage_last_save_successful</code>.</li>
         <li>If a file is damaged, bealerted does not start, rather than forget your silences. Move the file to start without it.</li>
         <li>Two bealerted cannot use the same directory. It only contains JSON files, that only their owner can read.</li>
-        <li>The silences of an existing Alertmanager are not read from its directory. Copy them with <code>amtool silence query -o json</code> and <code>amtool silence import --force</code>.</li>
+        <li>The silences of an existing Alertmanager are not read from its directory. Copy them with <a href="ba-tool.html#silences"><code>ba-tool silences --output json</code> and <code>ba-tool import-silences</code></a>.</li>
       </ul>
 
       <h2 id="cluster">Several instances</h2>
