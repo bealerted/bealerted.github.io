@@ -132,7 +132,7 @@ receivers:
         <div>
           <h3>Change tools safely</h3>
           <ul>
-            <li>A <a href="docs/command-line.html#check">check</a> of all your files, with the position of each problem.</li>
+            <li>A <a href="docs/ba-tool.html#check">check</a> of all your files, with the position of each problem.</li>
             <li>A <a href="docs/alertmanager.html#try">trial mode</a>, next to your Alertmanager, that only logs the notifications.</li>
             <li>A <a href="docs/migration.html">migration guide</a>, with the equivalent of each option.</li>
           </ul>
@@ -142,7 +142,7 @@ receivers:
 
     <section class="wrap" id="programs" aria-labelledby="family-title">
       <h2 id="family-title">One service, seven programs around it</h2>
-      <p>bealerted works alone, and will always do. These programs will add what a team needs around its alerts. Each one only needs bealerted, never another one: install those that you want. They are not published yet.</p>
+      <p>bealerted works alone, and will always do. These programs will add what a team needs around its alerts. Each one only needs bealerted, never another one: install those that you want. Only ba-tool is published.</p>
       <div class="family">
         <p class="core"><strong>bealerted</strong><span>Evaluates the rules, groups the alerts and notifies people</span></p>
         <ul aria-label="Programs that use bealerted">
@@ -163,7 +163,7 @@ receivers:
       <p>bealerted now replaces vmalert and Alertmanager. The other programs and new features come next. The list is open: <a href="https://github.com/bealerted/bealerted/issues">tell us what you are missing</a>.</p>
       <h3>The programs, in this order</h3>
       <ol class="steps">
-        <li><a href="docs/ba-tool.html">ba-tool</a>: it takes the commands that check and test the files, then manages the alerts, the silences and the routes. <strong>In progress.</strong></li>
+        <li><a href="docs/ba-tool.html">ba-tool</a>: it checks and tests your files, manages the alerts and the silences, and tells who is notified. <strong>Published.</strong></li>
         <li><a href="docs/ba-dashboard.html">ba-dashboard</a>: bealerted also learns to tell each change at once, for all the pages that follow the alerts.</li>
         <li><a href="docs/ba-display.html">ba-display</a>: screens, widgets and images.</li>
         <li><a href="docs/ba-incident.html">ba-incident</a>: incidents, messages, maintenances and backups.</li>
@@ -192,7 +192,6 @@ receivers:
           <h4>Daily work</h4>
           <ul>
             <li>Recurring silences, such as every Sunday from 2 to 4 am.</li>
-            <li>A route simulator in ba-ui and ba-tool: give labels, and see who is notified, or what mutes the alert.</li>
             <li>The graph of an alert in ba-ui, around the time when it fired.</li>
           </ul>
         </div>

@@ -81,14 +81,14 @@
       <h2 id="alertmanager">From Alertmanager</h2>
       <ol>
         <li>Check your file. An error tells what is not supported:
-          <pre tabindex="0" aria-label="Check the file of Alertmanager"><code>bealerted check --alertmanager-config alertmanager.yml</code></pre></li>
+          <pre tabindex="0" aria-label="Check the file of Alertmanager"><code>ba-tool check --alertmanager-config alertmanager.yml</code></pre></li>
         <li>Start bealerted next to your Alertmanager. It only logs the notifications:
           <pre tabindex="0" aria-label="Try bealerted"><code>bealerted run --alertmanager-config alertmanager.yml --log-notifications</code></pre></li>
         <li>If your Alertmanager has a <code>--web.config.file</code>, give the same file to bealerted with <a href="security.html"><code>--web-config-file</code></a>.</li>
         <li>Send the alerts to both: <a href="alertmanager.html#receive">add bealerted</a> to Prometheus or vmalert. Compare for a few days.</li>
         <li>Copy the silences:
-          <pre tabindex="0" aria-label="Copy the silences"><code>amtool --alertmanager.url=http://localhost:9093 silence query -o json &gt; silences.json
-amtool --alertmanager.url=http://localhost:8880 silence import --force silences.json</code></pre></li>
+          <pre tabindex="0" aria-label="Copy the silences"><code>ba-tool silences --url http://localhost:9093 --output json &gt; silences.json
+ba-tool import-silences --url http://localhost:8880 silences.json</code></pre></li>
         <li>Stop Alertmanager, then restart bealerted without <code>--log-notifications</code>. The alerts that fire at that time are notified once more, as bealerted does not know what Alertmanager sent.</li>
         <li>Remove Alertmanager from Prometheus or vmalert.</li>
         <li>If you want a single file, copy the content of <code>alertmanager.yml</code> to <code>bealerted.yml</code>, and replace <code>--alertmanager-config</code> with <code>--config</code>. You can also <a href="alertmanager.html#file">keep both</a>.</li>
@@ -117,7 +117,7 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
       <ol>
         <li>Write <code>bealerted.yml</code> from the options of vmalert, with the table below.</li>
         <li>Check it with your rules. A few files that vmalert accepts are <a href="rules.html#differences">refused</a>:
-          <pre tabindex="0" aria-label="Check the rules"><code>bealerted check --config bealerted.yml 'rules/*.yml'</code></pre></li>
+          <pre tabindex="0" aria-label="Check the rules"><code>ba-tool check --config bealerted.yml 'rules/*.yml'</code></pre></li>
         <li>Try it without <code>alertmanagers</code>: the alerts are only logged. If you have recording rules, set <code>remote_write</code> to a test server, so that two programs do not write the same series.</li>
         <li>Stop vmalert, then restart bealerted with <code>alertmanagers</code> and the real <code>remote_write</code>. It <a href="evaluation.html#restart">reads the state</a> that vmalert wrote, so the alerts keep their start.</li>
       </ol>
@@ -136,18 +136,18 @@ amtool --alertmanager.url=http://localhost:8880 silence import --force silences.
             <tr><td><code>-external.label</code></td><td><code>external_labels</code></td></tr>
             <tr><td><code>-external.url</code></td><td><code>external_url</code></td></tr>
             <tr><td><code>-httpListenAddr</code></td><td><code>--listen</code>. The default is <code>localhost:8880</code>, not <code>:8880</code>: other machines cannot connect</td></tr>
-            <tr><td><code>-dryRun</code></td><td>The command <code>check</code></td></tr>
+            <tr><td><code>-dryRun</code></td><td>The command <a href="ba-tool.html#check"><code>ba-tool check</code></a></td></tr>
             <tr><td><code>-configCheckInterval</code></td><td>None: <a href="command-line.html#reload">ask for a reload</a> after a change</td></tr>
             <tr><td><code>-notifier.config</code></td><td><code>alertmanagers</code>, with a name for each item. The <a href="configuration.html#discovery">discovery</a> with Consul, DNS or a list has the same settings, and <a href="configuration.html#relabeling"><code>alert_relabel_configs</code></a> too</td></tr>
             <tr><td><code>-rule.templates</code></td><td><a href="templates.html#files"><code>rule_templates</code></a>, with the same files</td></tr>
-            <tr><td><code>vmalert-tool unittest</code></td><td>The command <a href="unit-tests.html"><code>test-rules</code></a>, with the same files</td></tr>
-            <tr><td><code>-replay.*</code></td><td>The command <a href="replay.html"><code>replay</code></a></td></tr>
+            <tr><td><code>vmalert-tool unittest</code></td><td>The command <a href="unit-tests.html"><code>ba-tool test-rules</code></a>, with the same files</td></tr>
+            <tr><td><code>-replay.*</code></td><td>The command <a href="replay.html"><code>ba-tool replay</code></a></td></tr>
           </tbody>
         </table>
       </div>
 
       <h2 id="prometheus">From the rules of Prometheus</h2>
-      <p>The files of <code>promtool test rules</code> work with <a href="unit-tests.html"><code>test-rules</code></a>.</p>
+      <p>The files of <code>promtool test rules</code> work with <a href="unit-tests.html"><code>ba-tool test-rules</code></a>.</p>
       <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. The mechanisms of <code>alerting</code> with static addresses, files, HTTP, DNS or Consul can be <a href="configuration.html#discovery">copied</a>; the others, such as <code>kubernetes_sd_configs</code>, do not exist in bealerted. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
       <ul>
         <li>bealerted cannot read the state that Prometheus wrote: the alerts wait for their <code>for</code> again. Before you remove the rules from Prometheus, run bealerted with <code>alertmanagers</code> for longer than your longest <code>for</code>. Until then, you may receive some alerts twice.</li>

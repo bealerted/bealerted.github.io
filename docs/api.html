@@ -131,8 +131,22 @@
       </div>
       <pre tabindex="0" aria-label="Example of a filter on the alerts"><code>curl -G http://localhost:8880/api/v2/alerts --data-urlencode 'filter=severity="critical"'</code></pre>
 
-      <h2 id="status">Status</h2>
-      <p><code>GET /api/ui/v1/status</code> has what the web interface shows and the other requests do not: version, last reload, receivers, servers and storage. <code>GET /api/ui/v1/home</code> has the numbers of the <a href="web-interface.html#home">home page</a>, for the last <code>days</code> in a time <code>zone</code>. <code>GET /api/ui/v1/history</code> has a page of the <a href="web-interface.html#history">history</a>, with <code>filter</code>, <code>word</code>, <code>state</code>, <code>from</code>, <code>to</code> and <code>limit</code>; its <code>next</code> is the <code>cursor</code> of the next page. <code>GET /api/ui/v1/datasources</code> has the <a href="evaluation.html#health">health of the data sources</a>. <code>POST /api/ui/v1/receivers/test</code> sends a <a href="channels.html#test">test</a>. <code>GET /api/ui/v1/digests</code> has the <a href="digests.html">digests</a>, <code>GET /api/ui/v1/digests/preview?name=</code> the text of one, <code>POST /api/ui/v1/digests/send</code> sends it, and <code>POST /api/ui/v1/digests/test</code> sends it as a test. They may change with any version, so use the metrics and the <a href="command-line.html#test-receiver">command</a> in your own tools.</p>
+      <h2 id="bealerted">bealerted API</h2>
+      <p>What neither Prometheus nor Alertmanager have. <a href="ba-tool.html#server">ba-tool</a> uses it.</p>
+      <div class="table" tabindex="0" role="region" aria-label="bealerted API">
+        <table>
+          <thead><tr><th scope="col">Request</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /api/bealerted/v1/route</code></td><td>Who would be notified of an alert with each <code>label</code>, such as <code>team="db"</code>, and what mutes it. <code>at</code> is another time than now. Nothing is sent</td></tr>
+            <tr><td><code>GET /api/bealerted/v1/status</code></td><td>Version, last reload, receivers, servers, storage and cluster, without their addresses</td></tr>
+            <tr><td><code>GET /api/bealerted/v1/datasources</code></td><td><a href="evaluation.html#health">Health of the data sources</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre tabindex="0" aria-label="Ask who is notified"><code>curl -G http://localhost:8880/api/bealerted/v1/route --data-urlencode 'label=alertname="HighLatency"' --data-urlencode 'label=team="db"'</code></pre>
+
+      <h2 id="status">Web interface</h2>
+      <p><code>GET /api/ui/v1/home</code> has the numbers of the <a href="web-interface.html#home">home page</a>, for the last <code>days</code> in a time <code>zone</code>. <code>GET /api/ui/v1/history</code> has a page of the <a href="web-interface.html#history">history</a>, with <code>filter</code>, <code>word</code>, <code>state</code>, <code>from</code>, <code>to</code> and <code>limit</code>; its <code>next</code> is the <code>cursor</code> of the next page. <code>POST /api/ui/v1/receivers/test</code> sends a <a href="channels.html#test">test</a>. <code>GET /api/ui/v1/digests</code> has the <a href="digests.html">digests</a>, <code>GET /api/ui/v1/digests/preview?name=</code> the text of one, <code>POST /api/ui/v1/digests/send</code> sends it, and <code>POST /api/ui/v1/digests/test</code> sends it as a test. They may change with any version, so use the metrics and the <a href="ba-tool.html#test-receiver">command</a> in your own tools.</p>
 
       <h2 id="reload">Reload</h2>
       <pre tabindex="0" aria-label="Reload command"><code>curl -X POST http://localhost:8880/-/reload</code></pre>

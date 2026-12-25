@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: bealerted API
-  version: 0.6.1
+  version: 0.7.0
   description: |
     Read the rules and the alerts, send alerts, and manage the silences of
     [bealerted](https://bealerted.github.io/docs/).
@@ -11,7 +11,7 @@ info:
     command: `curl` then asks for the password.
 
     The requests in `/api/v1` have the format of Prometheus, and those in `/api/v2` the format of
-    Alertmanager, so the tools written for them also work.
+    Alertmanager, so the tools written for them also work. Those in `/api/bealerted/v1` are its own.
   license:
     name: AGPL-3.0-or-later
     url: https://www.gnu.org/licenses/agpl-3.0.html
@@ -40,6 +40,8 @@ tags:
     description: Mute alerts for some time. Needs a `route` in the configuration
   - name: Notifications
     description: Receivers and state of the notifications. Needs a `route` in the configuration
+  - name: bealerted
+    description: What neither Prometheus nor Alertmanager have
   - name: Management
     description: Reload, health and metrics
 
@@ -421,6 +423,90 @@ paths:
         '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoAlertmanager'}
 
+  /api/bealerted/v1/route:
+    get:
+      tags: [bealerted]
+      operationId: getRoute
+      summary: Who would be notified of an alert
+      description: |
+        Give the labels of an alert, real or not. Nothing is sent. The inhibition always uses the
+        alerts that fire now.
+
+        ```sh
+        curl -G http://localhost:8880/api/bealerted/v1/route \
+          --data-urlencode 'label=alertname="BackupFailed"' \
+          --data-urlencode 'label=severity="critical"'
+        ```
+      parameters:
+        - name: label
+          in: query
+          required: true
+          description: Label of the alert, such as `severity="critical"`. Can be repeated
+          schema: {type: array, items: {type: string}, minItems: 1}
+        - name: at
+          in: query
+          description: Another time than now, for the time intervals and the silences
+          schema: {type: string, format: date-time}
+      responses:
+        '200':
+          description: The receivers, and what mutes the alert
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RouteResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404':
+          description: The configuration has no `route`, or disables the feature `route_simulator`
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: 'this bealerted only evaluates rules: it has no route'
+            text/plain:
+              schema: {type: string}
+              example: the feature route_simulator is disabled in the configuration
+  /api/bealerted/v1/status:
+    get:
+      tags: [bealerted]
+      operationId: getOwnStatus
+      summary: State of bealerted
+      description: |
+        Without any address of a server or a channel, which may hold a secret.
+
+        ```sh
+        curl http://localhost:8880/api/bealerted/v1/status
+        ```
+      responses:
+        '200':
+          description: The state
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OwnStatus'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+  /api/bealerted/v1/datasources:
+    get:
+      tags: [bealerted]
+      operationId: getDatasources
+      summary: Health of the data sources
+      description: |
+        ```sh
+        curl http://localhost:8880/api/bealerted/v1/datasources
+        ```
+      responses:
+        '200':
+          description: The data sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Datasource'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+
   /-/reload:
     post:
       tags: [Management]
@@ -595,6 +681,163 @@ components:
       type: object
       additionalProperties: {type: string}
       example: {summary: The backup of db1 failed}
+    RouteResult:
+      type: object
+      required: [labels, at, notified, silencedBy, inhibitedBy, routes]
+      properties:
+        labels: {$ref: '#/components/schemas/Labels'}
+        at: {type: string, format: date-time}
+        notified: {type: array, items: {type: string}, description: Receivers that get a notification, example: [team-db]}
+        silencedBy:
+          type: array
+          description: Silences that mute the alert
+          items:
+            type: object
+            required: [id, createdBy, comment, endsAt]
+            properties:
+              id: {type: string}
+              createdBy: {type: string, example: alice}
+              comment: {type: string, example: Maintenance}
+              endsAt: {type: string, format: date-time}
+        inhibitedBy:
+          type: array
+          description: Labels of an alert that mutes this one
+          items: {$ref: '#/components/schemas/Labels'}
+        routes:
+          type: array
+          description: Routes that the alert follows
+          items:
+            type: object
+            required: [receiver, channels, path, groupLabels, groupWait, groupInterval, repeatInterval, mutedBy]
+            properties:
+              receiver: {type: string, example: team-db}
+              channels: {type: array, items: {type: string}, example: ['slack[0]']}
+              path: {type: array, items: {type: string}, description: Matchers of each route below the first one, example: ['{severity="critical"}']}
+              groupLabels: {$ref: '#/components/schemas/Labels'}
+              groupWait: {type: number, description: In seconds, example: 30}
+              groupInterval: {type: number, description: In seconds, example: 300}
+              repeatInterval: {type: number, description: In seconds, example: 14400}
+              mutedBy: {type: array, items: {type: string}, description: Time intervals that mute the route, example: []}
+    ServerState:
+      type: object
+      required: [name, sent, refused, dropped, failedRequests, pending]
+      properties:
+        name: {type: string}
+        sent: {type: integer}
+        refused: {type: integer}
+        dropped: {type: integer}
+        failedRequests: {type: integer}
+        pending: {type: integer}
+    DiscoveryState:
+      type: object
+      required: [servers, error]
+      properties:
+        name: {type: string}
+        servers: {type: integer, description: Number of servers that are known}
+        error: {type: string, description: 'Last error, or empty'}
+    Retention:
+      type: object
+      nullable: true
+      description: How long it is kept. Null if it is disabled
+      required: [stored, retention]
+      properties:
+        stored: {type: boolean, description: Whether it remains after a restart}
+        retention: {type: number, description: In seconds}
+    OwnStatus:
+      type: object
+      required: [version, rules, notifications, logNotifications, startedAt, reloadedAt, reloadFailed, receivers, alertmanagers, discoveries, remoteWrite, storage, cluster, history, notifierHistory, disabled]
+      properties:
+        version: {type: string, example: 0.7.0}
+        rules: {type: boolean, description: Whether it evaluates rules}
+        notifications: {type: boolean, description: Whether it has a `route`}
+        logNotifications: {type: boolean, description: Whether the notifications are only logged}
+        startedAt: {type: string, format: date-time}
+        reloadedAt: {type: string, format: date-time}
+        reloadFailed: {type: boolean}
+        receivers:
+          type: array
+          items:
+            type: object
+            required: [name, channels]
+            properties:
+              name: {type: string, example: team-db}
+              channels:
+                type: array
+                items:
+                  type: object
+                  required: [name, sendResolved, sent, failed, failedRequests, state, lastError, failures, recentlySent, recentlyLost]
+                  properties:
+                    name: {type: string, example: 'slack[0]'}
+                    sendResolved: {type: boolean}
+                    sent: {type: integer}
+                    failed: {type: integer}
+                    failedRequests: {type: integer}
+                    state: {type: string, enum: [ok, error, unused], description: Result of the last attempt}
+                    lastSent: {type: string, format: date-time}
+                    lastError: {type: string}
+                    lastErrorAt: {type: string, format: date-time}
+                    failures: {type: array, description: Recent failures, items: {type: object}}
+                    recentlySent: {type: integer}
+                    recentlyLost: {type: integer}
+        alertmanagers: {type: array, items: {$ref: '#/components/schemas/ServerState'}}
+        discoveries: {type: array, items: {$ref: '#/components/schemas/DiscoveryState'}}
+        remoteWrite: {type: array, items: {$ref: '#/components/schemas/ServerState'}}
+        storage:
+          type: array
+          items:
+            type: object
+            required: [name, saved]
+            properties:
+              name: {type: string, example: silences}
+              saved: {type: boolean, description: Whether the last write succeeded}
+              savedAt: {type: string, format: date-time}
+        cluster:
+          type: object
+          nullable: true
+          description: Null for an instance alone
+          required: [ready, position, peers]
+          properties:
+            ready: {type: boolean}
+            position: {type: integer}
+            peers:
+              type: array
+              items:
+                type: object
+                required: [address, running]
+                properties:
+                  address: {type: string}
+                  running: {type: boolean}
+        history: {$ref: '#/components/schemas/Retention'}
+        notifierHistory: {$ref: '#/components/schemas/Retention'}
+        disabled: {type: array, description: Features that the configuration disables, items: {type: string}}
+    Datasource:
+      type: object
+      required: [name, type, language, address, discovery, state, checkDuration, lastError, groups, rules, queries, failures, partial, lastFailure]
+      properties:
+        name: {type: string, example: metrics}
+        type: {type: string, enum: [victoriametrics, victorialogs, prometheus]}
+        language: {type: string, example: MetricsQL}
+        address: {type: string, description: Without its path and parameters, example: 'http://localhost:8428'}
+        discovery:
+          type: object
+          nullable: true
+          description: Null if the address is in the configuration
+          required: [servers, error]
+          properties:
+            servers: {type: integer, description: Number of servers that are known}
+            error: {type: string, description: 'Last error, or empty'}
+        state: {type: string, enum: [up, down, unknown]}
+        since: {type: string, format: date-time}
+        lastCheck: {type: string, format: date-time}
+        checkDuration: {type: number, description: In seconds}
+        lastError: {type: string, description: 'Error of the check, or empty'}
+        groups: {type: integer}
+        rules: {type: integer}
+        queries: {type: integer, description: Queries of the rules}
+        failures: {type: integer}
+        partial: {type: integer, description: Partial answers}
+        lastFailure: {type: string}
+        lastFailureAt: {type: string, format: date-time}
     RuleGroup:
       type: object
       required: [name, file, datasource, interval, limit, evaluationTime, lastEvaluation, rules]

@@ -98,7 +98,7 @@ receivers:
       - topic: my-secret-topic
         priority: high</code></pre>
       <p>The alerts of your own rules follow these routes too. The setting <code>alertmanagers</code> is not needed. Check the file, then start bealerted:</p>
-      <pre tabindex="0" aria-label="Check, then run"><code>bealerted check --config bealerted.yml
+      <pre tabindex="0" aria-label="Check, then run"><code>ba-tool check --config bealerted.yml
 bealerted run --config bealerted.yml</code></pre>
       <p>Every problem is listed with its position, without showing passwords or webhook addresses:</p>
       <pre tabindex="0" aria-label="Example of an error"><code>bealerted.yml:42:9: receiver "ops": slack_configs[0]: title uses the template "my.title", which is not defined</code></pre>
@@ -112,7 +112,7 @@ bealerted run --config bealerted.yml</code></pre>
 
       <h2 id="file">Use the file of an Alertmanager</h2>
       <p>The option <code>--alertmanager-config</code> takes your existing file. It is optional, for compatibility: you can also copy its content to <code>bealerted.yml</code>. It works alone, or with <code>--config</code>:</p>
-      <pre tabindex="0" aria-label="Use the file of an Alertmanager"><code>bealerted check --alertmanager-config alertmanager.yml
+      <pre tabindex="0" aria-label="Use the file of an Alertmanager"><code>ba-tool check --alertmanager-config alertmanager.yml
 bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</code></pre>
       <p>With both, <code>bealerted.yml</code> has priority:</p>
       <ul>
@@ -120,7 +120,7 @@ bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</cod
         <li>Its receivers, time intervals and templates replace those with the same name. The others are added.</li>
         <li><code>global</code> only applies to the receivers of its own file, so that a password never goes to the server of another one. Only <code>resolve_timeout</code> is for everything.</li>
       </ul>
-      <p><code>check</code> lists what is replaced, and <code>run</code> logs it. This needs bealerted 0.6.0 or later.</p>
+      <p><code>ba-tool check</code> lists what is replaced, and <code>run</code> logs it. This needs bealerted 0.6.0 or later.</p>
 
       <h2 id="supported">What is supported</h2>
       <ul>
@@ -138,7 +138,7 @@ bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</cod
   alertmanagers:
     - static_configs:
         - targets: ['alertmanager:9093', 'bealerted:8880']</code></pre>
-      <p>Then <a href="api.html#alertmanager">list the alerts</a>, with the receivers that your routes give them. This also works with <code>amtool alert query</code>. If bealerted evaluates rules too, their alerts are in the list.</p>
+      <p>Then <a href="api.html#alertmanager">list the alerts</a>, with the receivers that your routes give them. This also works with <code>ba-tool alerts</code> or <code>amtool alert query</code>. If bealerted evaluates rules too, their alerts are in the list.</p>
       <ul>
         <li>An alert received without an end is resolved after <code>resolve_timeout</code>, unless it is received again.</li>
         <li><code>--listen :8880</code> opens the API to other machines. <a href="security.html">Set passwords</a> first.</li>
@@ -158,8 +158,8 @@ bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</cod
       </ul>
 
       <h2 id="mute">Silences and inhibition</h2>
-      <p>A silence mutes the alerts that match it for some time, for example during a maintenance. Create it in the <a href="web-interface.html#silence">web interface</a>, or with <code>amtool</code> or any other client of the <a href="api.html#alertmanager">API of Alertmanager</a>:</p>
-      <pre tabindex="0" aria-label="Create a silence"><code>amtool --alertmanager.url=http://localhost:8880 silence add team=db -d 2h -c "Maintenance"</code></pre>
+      <p>A silence mutes the alerts that match it for some time, for example during a maintenance. Create it in the <a href="web-interface.html#silence">web interface</a>, or with <a href="ba-tool.html#silences"><code>ba-tool</code></a>, <code>amtool</code> or any other client of the <a href="api.html#alertmanager">API of Alertmanager</a>:</p>
+      <pre tabindex="0" aria-label="Create a silence"><code>ba-tool add-silence team=db --for 2h --comment "Maintenance"</code></pre>
       <p>Your <code>inhibit_rules</code> mute alerts while another one fires. Both work like in Alertmanager:</p>
       <ul>
         <li>A muted alert is left out of the notifications of its group. When it is no longer muted, it is notified at the next <code>group_interval</code>.</li>
@@ -177,7 +177,7 @@ bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</cod
         <li>If the files cannot be written, for example because the disk is full, bealerted continues, logs an error and tries again. Watch <code>bealerted_storage_last_save_successful</code>.</li>
         <li>If a file is damaged, bealerted does not start, rather than forget your silences. Move the file to start without it.</li>
         <li>Two bealerted cannot use the same directory. It only contains JSON files, that only their owner can read.</li>
-        <li>The silences of an existing Alertmanager are not read from its directory. Copy them with <code>amtool silence query -o json</code> and <code>amtool silence import --force</code>.</li>
+        <li>The silences of an existing Alertmanager are not read from its directory. Copy them with <a href="ba-tool.html#silences"><code>ba-tool silences --output json</code> and <code>ba-tool import-silences</code></a>.</li>
       </ul>
 
       <h2 id="cluster">Several instances</h2>

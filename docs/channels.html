@@ -199,14 +199,14 @@ receivers:
     ntfy_configs:
       - topic: my-secret-topic
         message: '{{ template "my.message" . }}'</code></pre>
-      <p><code>bealerted check</code> finds a template that is invalid or does not exist, before any alert needs it.</p>
+      <p><code>ba-tool check</code> finds a template that is invalid or does not exist, before any alert needs it.</p>
       <h2 id="test">Test a channel</h2>
       <p>To know whether the settings of a receiver work, send it a test:</p>
-      <pre tabindex="0" aria-label="Test a receiver"><code>bealerted test-receiver --config bealerted.yml ops</code></pre>
+      <pre tabindex="0" aria-label="Test a receiver"><code>ba-tool test-receiver --config bealerted.yml ops</code></pre>
       <pre tabindex="0" aria-label="Result of the test"><code>webhook[0]: failed: dial tcp 192.0.2.1:443: connect: connection refused
 ntfy[0]: sent, with the end of the alert</code></pre>
       <p>Each channel gets the alert <code>BealertedTest</code>, then its end if the channel sends <a href="#resolved">resolved alerts</a>. An on-call service opens an incident, which the end closes, and may call someone. If the channel does not send resolved alerts, close the incident yourself.</p>
-      <p>The test does not depend on the routes or the silences, and each notification is only tried once. <a href="command-line.html#test-receiver">Options</a> choose a channel, or add the labels that your templates need. When bealerted runs, the page Notifiers of the <a href="web-interface.html">web interface</a> has the same test.</p>
+      <p>The test does not depend on the routes or the silences, and each notification is only tried once. <a href="ba-tool.html#test-receiver">Options</a> choose a channel, or add the labels that your templates need. When bealerted runs, the page Notifiers of the <a href="web-interface.html">web interface</a> has the same test.</p>
 
       <h3 id="test-routes">Test the routes too</h3>
       <p>Send an alert to bealerted while it runs with your configuration:</p>

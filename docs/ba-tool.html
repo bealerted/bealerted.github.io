@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ba-tool - BeAlerted documentation</title>
-  <meta name="description" content="A command line tool to check the files of bealerted, manage the alerts and the silences, and see who is notified.">
+  <meta name="description" content="The commands of ba-tool: check the files, test the rules and the receivers, replay the rules in the past.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="ba-tool - BeAlerted documentation">
-  <meta property="og:description" content="A command line tool to check the files of bealerted, manage the alerts and the silences, and see who is notified.">
+  <meta property="og:description" content="The commands of ba-tool: check the files, test the rules and the receivers, replay the rules in the past.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
@@ -76,19 +76,113 @@
 
     <main id="main">
       <h1>ba-tool</h1>
-      <p class="status"><strong>ba-tool is being written.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
-      <p>The equivalent of <code>amtool</code> and <code>vmalert-tool</code>, made for bealerted. It is a command for a terminal, a script or a CI pipeline, not a service.</p>
-      <h2 id="goal">What it will do</h2>
+      <p>ba-tool checks and tests your files, and manages the alerts and the silences, from a terminal or a script. It needs bealerted 0.7.0 or later, where it replaces the commands of the same names of <code>bealerted</code>.</p>
+      <p>It is in the package <code>ba-utils</code>, in the archive of the same name, and in the Docker image of bealerted: see <a href="installation.html">Installation</a>.</p>
+      <h2 id="check"><code>check</code></h2>
+      <pre tabindex="0" aria-label="Syntax of check"><code>ba-tool check [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--web-config-file &lt;file&gt;] [--templates &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
+      <p>Checks the configuration and the files that it names: rules, templates, passwords and certificates. It does not contact any server:</p>
+      <pre tabindex="0" aria-label="Check the configuration"><code>ba-tool check --config bealerted.yml</code></pre>
+      <p>Rule files can also be given, instead of those of the configuration, or without any. Put the patterns in quotes, so that the shell does not expand them:</p>
+      <pre tabindex="0" aria-label="Check with a pattern"><code>ba-tool check --config bealerted.yml 'rules/*.yml'</code></pre>
+      <p><code>*</code> matches a part of a name, <code>**</code> any number of directories, as in <code>'rules/**/*.yml'</code>, and <code>{a,b}</code> one of several texts.</p>
+      <p>With <code>--config</code>, each expression is checked in the language of its data source. Without it, metrics are checked as MetricsQL, which accepts nearly all of PromQL.</p>
+      <p><code>--alertmanager-config</code> checks the <a href="alertmanager.html#file">file of an Alertmanager</a>. With <code>--config</code> too, it tells what the configuration replaces. <code>--web-config-file</code> checks the file of the <a href="security.html">passwords and HTTPS</a>, and <code>--templates</code> gives the <a href="templates.html#files">template files</a> that the rules call.</p>
+      <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
+
+      <h2 id="replay"><code>replay</code></h2>
+      <pre tabindex="0" aria-label="Syntax of replay"><code>ba-tool replay --config &lt;file&gt; --from &lt;time&gt; [--to &lt;time&gt;] [--templates &lt;file&gt;] [--rules-delay &lt;duration&gt;] [--max-points &lt;number&gt;] [&lt;rule file&gt;...]</code></pre>
+      <p>Evaluates the rules in the past and writes their series, without sending any alert. See <a href="replay.html">Replay</a>.</p>
+
+      <h2 id="test-rules"><code>test-rules</code></h2>
+      <pre tabindex="0" aria-label="Syntax of test-rules"><code>ba-tool test-rules [--config &lt;file&gt;] [--templates &lt;file&gt;] [--run &lt;regexp&gt;] &lt;test file&gt;...</code></pre>
+      <p>Runs the <a href="unit-tests.html">unit tests</a> of rules, without any server. The exit code is <code>1</code> if a test fails.</p>
+
+      <h2 id="test-receiver"><code>test-receiver</code></h2>
+      <pre tabindex="0" aria-label="Syntax of test-receiver"><code>ba-tool test-receiver [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--channel &lt;name&gt;] [--label &lt;name&gt;=&lt;value&gt;...] [--annotation &lt;name&gt;=&lt;value&gt;...] [--external-url &lt;address&gt;] &lt;receiver&gt;</code></pre>
+      <p>Sends a <a href="channels.html#test">test alert</a> to the channels of a receiver, and shows the result of each one. The exit code is <code>1</code> if one fails. bealerted does not need to run.</p>
       <ul>
-        <li><strong>Check and test</strong> your files: configuration, routes, rules, templates and receivers. The commands that do it in <code>bealerted</code> today will move here.</li>
-        <li><strong>Alerts:</strong> list and filter them, or send one.</li>
-        <li><strong>Silences:</strong> create, change, end, copy and restore them.</li>
-        <li><strong>Routes:</strong> give labels, and see which receiver is notified, or what mutes the alert.</li>
-        <li><strong>State:</strong> the cluster, the data sources, and the channels in error.</li>
+        <li><code>--channel</code> only tests one channel, such as <code>'slack[0]'</code>, the first item of <code>slack_configs</code>.</li>
+        <li><code>--label</code> and <code>--annotation</code>, repeated, add a label or an annotation to the alert, or replace one. An empty value removes it.</li>
+        <li><code>--external-url</code> is the address of bealerted in the message.</li>
       </ul>
-      <h2 id="needs">What it needs</h2>
-      <p>ba-tool only needs bealerted, never another program. Everything works with bealerted alone. The commands for the alerts and the silences also work with an Alertmanager. The checks and the tests need no server at all.</p>
-      <p>Until it is published, use the <a href="command-line.html">commands of bealerted</a> to check and test your files, and <a href="alertmanager.html#mute"><code>amtool</code></a> for the silences.</p>
+
+      <h2 id="server">Commands that call a server</h2>
+      <p>The next commands call a bealerted that runs, at <code>http://localhost:8880</code> by default. The commands of the alerts and of the silences also work with an Alertmanager.</p>
+      <dl class="fields">
+        <dt><code>--url</code></dt>
+        <dd>Address of the server, such as <code>https://alerts.example.com</code>, or <code>unix:///run/bealerted.sock</code> for a <a href="security.html">Unix socket</a>. The variable <code>BEALERTED_URL</code> replaces the default.</dd>
+        <dt><code>--http-config-file</code></dt>
+        <dd>File with the password and the certificates, like <code>http_config</code> of Prometheus. A password in the address also works, but other users of the machine can see it.</dd>
+      </dl>
+      <pre tabindex="0" aria-label="File for --http-config-file"><code>basic_auth:
+  username: alice
+  password_file: password.txt</code></pre>
+      <p>The options can be before or after the other arguments. A matcher is like <code>team=db</code> or <code>'severity=~"page|high"'</code>, and the first one can be the name of the alert alone. A time is like <code>2026-01-31T08:00:00Z</code>, or <code>now</code>. <code>--output json</code> is for scripts.</p>
+
+      <h2 id="alerts">Alerts</h2>
+      <pre tabindex="0" aria-label="Commands of the alerts"><code>ba-tool alerts [--state &lt;state&gt;] [--receiver &lt;name&gt;] [--output text|json] [&lt;matcher&gt;...]
+ba-tool send-alert [--annotation &lt;name&gt;=&lt;value&gt;...] [--start &lt;time&gt;] [--end &lt;time&gt;] [--generator-url &lt;address&gt;] &lt;label&gt;...</code></pre>
+      <p><code>alerts</code> lists the current alerts. The state is <code>firing</code>, <code>silenced</code>, <code>inhibited</code>, or <code>muted</code> by a time interval. <code>send-alert</code> sends one, for example at the end of a script, and <code>--end now</code> resolves it:</p>
+      <pre tabindex="0" aria-label="Send an alert, list the alerts, and end it"><code>ba-tool send-alert BackupFailed host=db1 severity=critical --annotation 'summary=The backup of db1 failed'
+ba-tool alerts --state firing severity=critical
+ba-tool send-alert BackupFailed host=db1 severity=critical --end now</code></pre>
+      <p>Without an end, the alert is resolved after the <code>resolve_timeout</code>, 5 minutes by default, unless it is sent again.</p>
+
+      <h2 id="silences">Silences</h2>
+      <pre tabindex="0" aria-label="Commands of the silences"><code>ba-tool silences [--state active|pending|expired|all] [--output text|json|id] [&lt;matcher&gt;...]
+ba-tool add-silence --comment &lt;text&gt; [--author &lt;name&gt;] [--start &lt;time&gt;] [--for &lt;duration&gt; | --end &lt;time&gt;] &lt;matcher&gt;...
+ba-tool update-silence [--comment &lt;text&gt;] [--author &lt;name&gt;] [--start &lt;time&gt;] [--for &lt;duration&gt; | --end &lt;time&gt;] &lt;id&gt; [&lt;matcher&gt;...]
+ba-tool end-silence &lt;id&gt;...
+ba-tool import-silences &lt;file&gt;</code></pre>
+      <p>Mute the alerts of a team for two hours, then make it last three hours from now, and end it:</p>
+      <pre tabindex="0" aria-label="Create, change and end a silence"><code>ba-tool add-silence team=db --for 2h --comment "Maintenance of db1"
+ba-tool update-silence &lt;id&gt; --for 3h
+ba-tool end-silence &lt;id&gt;</code></pre>
+      <p><code>add-silence</code> lasts one hour by default, and shows the identifier of the silence. Without <code>--author</code>, it is your user name. <code>update-silence</code> only changes what you give; new matchers replace all the others, and may give a new identifier.</p>
+      <p><code>silences</code> lists those that are active or pending, and only those that have the matchers that you give. Copy them to a file, and restore them there or on another server, an Alertmanager included:</p>
+      <pre tabindex="0" aria-label="Copy and restore the silences"><code>ba-tool silences --output json &gt; silences.json
+ba-tool import-silences silences.json</code></pre>
+      <p>The silences that are over are left out, and those that are already there are not created twice. A silence of the file that was changed since gets its old values back. The files of <code>amtool silence query -o json</code> work too.</p>
+
+      <h2 id="route">Who is notified</h2>
+      <pre tabindex="0" aria-label="Usage of route"><code>ba-tool route [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--at &lt;time&gt;] [--expect &lt;receiver&gt;,...] [--output text|json] &lt;label&gt;...</code></pre>
+      <p>Give the labels of an alert, real or not, to see its receivers, its group, and what mutes it: a silence, another alert, or a time interval. Nothing is sent:</p>
+      <pre tabindex="0" aria-label="Ask who is notified"><code>ba-tool route HighLatency team=db severity=page</code></pre>
+      <pre tabindex="0" aria-label="Answer"><code>Notified: dba
+
+Receiver dba
+  Channels: slack[0], email[0]
+  Route: first route &gt; {team="db"}
+  Group: {alertname="HighLatency"}
+  Times: after 30s, then at most every 5m, repeated every 4h</code></pre>
+      <p>The page <a href="web-interface.html#routes">Routes</a> of ba-ui shows the same.</p>
+      <ul>
+        <li><code>--at</code> asks for another time, for the time intervals and the silences. The inhibition always uses the alerts that fire now.</li>
+        <li><code>--config</code> or <code>--alertmanager-config</code> reads the routes of your files instead of asking a server. The silences and the inhibition then do not count.</li>
+        <li><code>--expect</code> fails if the receivers that are notified are not those of the list. <code>--expect ''</code> wants nobody. A receiver without channel notifies nobody.</li>
+      </ul>
+      <p>In a CI pipeline, check your routes before a change. Give the time if they have time intervals:</p>
+      <pre tabindex="0" aria-label="Test the routes"><code>ba-tool route --config bealerted.yml --at 2026-01-05T10:00:00Z --expect dba HighLatency team=db</code></pre>
+      <p>The labels are those of the alert when it arrives, after <code>alert_relabel_configs</code>.</p>
+
+      <h2 id="status">State of bealerted</h2>
+      <pre tabindex="0" aria-label="Usage of status"><code>ba-tool status [--output text|json]</code></pre>
+      <p>Shows the version, the data sources, the channels and the <a href="high-availability.html">cluster</a>. The exit code is 1 if one has a problem, such as a data source that is down, a channel in error, a reload that failed or an instance that does not answer.</p>
+
+      <h2 id="version"><code>version</code></h2>
+      <p>Shows the version, like <code>ba-tool --version</code>. Use the same version as bealerted, so that both read the files in the same way.</p>
+
+      <h2 id="exit-codes">Exit codes</h2>
+      <div class="table" tabindex="0" role="region" aria-label="Exit codes">
+        <table>
+          <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>0</code></td><td>Success</td></tr>
+            <tr><td><code>1</code></td><td>Invalid file, failed test or other failure</td></tr>
+            <tr><td><code>2</code></td><td>Wrong command line</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p class="next">Next: <a href="ba-dashboard.html">ba-dashboard</a></p>
     </main>
   </div>
