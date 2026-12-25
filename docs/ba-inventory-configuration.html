@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ba-inventory: installation and settings - BeAlerted documentation</title>
+  <meta name="description" content="Install ba-inventory with the package or Docker, then declare your services, their versions and the levels of the alerts.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="ba-inventory: installation and settings - BeAlerted documentation">
+  <meta property="og:description" content="Install ba-inventory with the package or Docker, then declare your services, their versions and the levels of the alerts.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-inventory</p>
+        <ul>
+          <li><a href="ba-inventory.html">Versions and updates</a></li>
+          <li><a href="ba-inventory-configuration.html" aria-current="page">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html" aria-current="true">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Installation and settings</h1>
+      <p>ba-inventory is a single program with a single YAML file. It stores nothing.</p>
+
+      <h2 id="install">Installation</h2>
+      <p>ba-inventory must reach your services and, for the latest versions and the vulnerabilities, <code>api.github.com</code> and <code>api.osv.dev</code>. With a proxy, set <code>HTTPS_PROXY</code> and <code>NO_PROXY</code> in its environment.</p>
+      <h3 id="package">Debian and RPM packages</h3>
+      <p>The package <code>ba-utils</code> has the service. It can be on another machine than bealerted. Install it as in <a href="installation.html#packages">Installation</a>, then:</p>
+      <ol>
+        <li>Install your file. Only the group <code>ba-inventory</code> can read it, as it may have passwords:
+          <pre tabindex="0" aria-label="Install the configuration of ba-inventory"><code>sudo install -m 0640 -g ba-inventory ba-inventory.yml /etc/ba-inventory/</code></pre></li>
+        <li>Start the service, now and at each boot:
+          <pre tabindex="0" aria-label="Start the service of ba-inventory"><code>sudo systemctl enable --now ba-inventory
+journalctl -u ba-inventory</code></pre></li>
+      </ol>
+      <p>After a change of the file, use <code>sudo systemctl reload ba-inventory</code>.</p>
+
+      <h3 id="docker">Docker</h3>
+      <p>The image is <code>ghcr.io/bealerted/ba-inventory</code>. Put <code>ba-inventory.yml</code> in a directory, readable by the user <code>65532</code>, with <code>listen: ":8885"</code> in <code>web</code>: the default address is only open inside the container.</p>
+      <pre tabindex="0" aria-label="Run the image of ba-inventory"><code>docker run -d --name ba-inventory -p 127.0.0.1:8885:8885 \
+  -v "$PWD/inventory:/etc/ba-inventory:ro" \
+  ghcr.io/bealerted/ba-inventory:latest</code></pre>
+      <p>In a container, <code>localhost</code> is the container itself: use the names or addresses of your services. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-inventory.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-inventory</code>.</p>
+
+      <h2 id="example">A complete example</h2>
+      <pre tabindex="0" aria-label="Configuration of ba-inventory"><code>services:
+  - name: grafana
+    title: Grafana
+    link: https://grafana.example.com
+    labels:
+      team: infra
+    version:
+      url: https://grafana.example.com/api/health
+      json: version
+    latest:
+      github: grafana/grafana
+    vulnerabilities:
+      package: grafana
+      github: grafana/grafana
+  - name: prometheus
+    version:
+      query: prometheus_build_info
+    latest:
+      github: prometheus/prometheus
+      pattern: '^v(3\.5\..*)'   # Only this branch.
+    alerts:
+      patch: medium
+  - name: billing   # Built by your team.
+    version:
+      url: http://billing:8080/version
+datasources:
+  - name: metrics
+    type: victoriametrics
+    url: http://localhost:8428
+github:
+  bearer_token_file: github-token
+servers:
+  - name: main
+    url: http://localhost:8880
+alerts:
+  major: medium
+  vulnerability: critical
+  labels:
+    env: prod
+web:
+  listen: localhost:8885</code></pre>
+      <p>Check a file before you use it. This does not connect to anything:</p>
+      <pre tabindex="0" aria-label="Check the configuration of ba-inventory"><code>ba-inventory check --config ba-inventory.yml</code></pre>
+      <p>Relative paths start from the directory of the file. As in bealerted, <a href="configuration.html#secrets">environment variables</a> can hold the passwords.</p>
+
+      <h2 id="settings">Settings</h2>
+      <dl class="fields">
+        <dt><code>services</code> <span>required</span></dt>
+        <dd>What you run. See <a href="#services">Services</a>.</dd>
+        <dt><code>datasources</code></dt>
+        <dd>Where <code>query</code> reads the versions, with the <a href="configuration.html#datasources">same settings</a> as in bealerted. The type is <code>victoriametrics</code> or <code>prometheus</code>.</dd>
+        <dt><code>refresh_interval</code> <span>default: 5m</span></dt>
+        <dd>How often the versions that run are read, at least <code>1s</code>.</dd>
+        <dt><code>latest_interval</code> <span>default: 6h</span></dt>
+        <dd>How often the latest versions and the vulnerabilities are read, at least <code>1m</code>.</dd>
+        <dt id="github"><code>github</code></dt>
+        <dd>How to connect to GitHub. Without a token, GitHub accepts 60 requests per hour. Create one without any permission, and give its file in <code>bearer_token_file</code>. For GitHub Enterprise, <code>url</code> is the address of its API.</dd>
+        <dt><code>osv</code></dt>
+        <dd>How to connect to OSV. <code>url</code> is for a copy of it.</dd>
+        <dt><code>servers</code></dt>
+        <dd>The bealerted, or the Alertmanagers, that receive the alerts, with the <a href="ba-dashboard-configuration.html#servers">same settings</a> as in ba-dashboard. To use the Unix socket of the package of bealerted, the user to add to its group is <code>ba-inventory</code>.</dd>
+        <dt><code>alerts</code></dt>
+        <dd>Their levels. See <a href="#alerts">Alerts</a>.</dd>
+        <dt><code>accounts</code></dt>
+        <dd>Who can see the page, with the <a href="ba-dashboard-configuration.html#accounts">same settings</a> as in ba-dashboard. Nobody can change anything on it, so both roles are the same here.</dd>
+        <dt><code>web</code></dt>
+        <dd>Address and protection of the page, with the <a href="configuration.html#web">same settings</a> as in bealerted. The default address is <code>localhost:8885</code>. The page tells which services are vulnerable: protect it before you open it to others.</dd>
+      </dl>
+
+      <h2 id="services">Services</h2>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Different for each service. It is the label <code>service</code> of the alerts.</dd>
+        <dt><code>title</code> <span>default: the name</span></dt>
+        <dd>Name on the page.</dd>
+        <dt><code>link</code></dt>
+        <dd>Address of the service, for the people.</dd>
+        <dt><code>labels</code></dt>
+        <dd>To filter the page and to route the alerts, such as <code>team</code>.</dd>
+        <dt><code>version</code> <span>required</span></dt>
+        <dd>The version that runs. See <a href="#version">below</a>.</dd>
+        <dt><code>latest</code></dt>
+        <dd>The latest version. See <a href="#latest">below</a>.</dd>
+        <dt><code>vulnerabilities</code></dt>
+        <dd>Where to look for them. See <a href="#vulnerabilities">below</a>.</dd>
+        <dt><code>alerts</code></dt>
+        <dd>Levels for this service only. See <a href="#alerts">Alerts</a>.</dd>
+      </dl>
+
+      <h3 id="version">The version that runs, at an address</h3>
+      <dl class="fields">
+        <dt><code>url</code></dt>
+        <dd>Address that gives the version. The answer can be the version alone.</dd>
+        <dt><code>json</code></dt>
+        <dd>Where the version is in a JSON answer, such as <code>build.version</code>, or <code>0.tag_name</code> for the first element of a list.</dd>
+        <dt><code>pattern</code></dt>
+        <dd><a href="https://github.com/google/re2/wiki/Syntax">Regular expression</a> that finds the version. If it has a group, the group is the version.</dd>
+        <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>headers</code>, <code>tls</code>, <code>timeout</code></dt>
+        <dd>How to connect, as for a <a href="configuration.html#datasources">data source</a> of bealerted. A redirection to another server never receives them.</dd>
+      </dl>
+      <h3 id="metrics-version">The version that runs, in the metrics</h3>
+      <dl class="fields">
+        <dt><code>query</code></dt>
+        <dd>Instead of <code>url</code>, a query whose series have the version in a label, such as <code>prometheus_build_info</code>. The label <code>instance</code> gives the instances.</dd>
+        <dt><code>label</code> <span>default: version</span></dt>
+        <dd>The label that has the version.</dd>
+        <dt><code>datasource</code></dt>
+        <dd>Name of the data source, if there are several.</dd>
+        <dt><code>pattern</code></dt>
+        <dd>As above, to find the version in the label.</dd>
+      </dl>
+
+      <h3 id="latest">The latest version</h3>
+      <dl class="fields">
+        <dt><code>github</code></dt>
+        <dd>Repository of the project, such as <code>grafana/grafana</code>. Its releases are read, or its tags if it has none.</dd>
+        <dt><code>url</code>, <code>json</code> and the others</dt>
+        <dd>Instead of <code>github</code>, an address as for the version that runs. It can give several versions: in <code>json</code>, <code>*</code> means all the elements of a list, such as <code>*.version</code>.</dd>
+        <dt><code>pattern</code></dt>
+        <dd>Only the versions that it matches count. It is useful to stay on a branch, or for a repository with several programs.</dd>
+        <dt><code>prereleases</code> <span>default: false</span></dt>
+        <dd>Also use the versions such as <code>2.0.0-rc.1</code>.</dd>
+      </dl>
+      <p><code>1.2</code> is the same as <code>v1.2.0</code>. What a distribution adds, such as <code>-1.el9</code>, does not count.</p>
+
+      <h3 id="vulnerabilities">Vulnerabilities</h3>
+      <pre tabindex="0" aria-label="Vulnerabilities of a program in Go"><code>services:
+  - name: traefik
+    version:
+      url: http://localhost:8080/api/version
+      json: Version
+    vulnerabilities:
+      ecosystem: Go
+      package: github.com/traefik/traefik/v3
+      github: traefik/traefik
+      min_severity: medium
+      ignore: [CVE-2026-1234]</code></pre>
+      <dl class="fields">
+        <dt><code>package</code></dt>
+        <dd>Name in <a href="https://osv.dev/list">OSV</a>. If OSV does not know it, the page tells it, as the name may be wrong.</dd>
+        <dt><code>ecosystem</code> <span>default: Bitnami</span></dt>
+        <dd>Where OSV has this package. <code>Bitnami</code> has many programs for servers, such as <code>postgresql</code>, <code>redis</code> or <code>nginx</code>. The others are <code>Go</code>, <code>npm</code>, <code>PyPI</code>, <code>crates.io</code>, <code>RubyGems</code>, <code>Packagist</code>, <code>NuGet</code>, <code>Maven</code>, <code>Hex</code> and <code>Pub</code>.</dd>
+        <dt><code>github</code></dt>
+        <dd>Repository whose security advisories are read. Give <code>package</code>, <code>github</code> or both.</dd>
+        <dt><code>min_severity</code> <span>default: all</span></dt>
+        <dd><code>critical</code>, <code>high</code>, <code>medium</code> or <code>low</code>: leave out those that are less serious. One without a severity always counts.</dd>
+        <dt><code>ignore</code></dt>
+        <dd>Those that do not matter for you, by their name: <code>CVE-…</code> or <code>GHSA-…</code>.</dd>
+      </dl>
+
+      <h2 id="alerts">Alerts</h2>
+      <p>The section <code>alerts</code> gives the levels for all the services, and the one of a service replaces them. A level is <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, or <code>none</code> for no alert.</p>
+      <dl class="fields">
+        <dt><code>major</code>, <code>minor</code>, <code>patch</code> <span>default: low</span></dt>
+        <dd>For an update that changes the first number of the version, the second one, or only the rest.</dd>
+        <dt><code>vulnerability</code> <span>default: high</span></dt>
+        <dd>For the known vulnerabilities.</dd>
+        <dt><code>labels</code></dt>
+        <dd>Added to all the alerts. Not for a single service, which has its own <code>labels</code>.</dd>
+      </dl>
+
+      <h2 id="reload">Reload</h2>
+      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. The services that did not change keep their versions. Only a change of the address in <code>web</code> needs a restart, as does starting or stopping to use accounts, passwords or HTTPS.</p>
+
+      <h2 id="metrics">Metrics</h2>
+      <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
+      <dl class="fields">
+        <dt><code>ba_inventory_update_available</code></dt>
+        <dd>1 if the <code>service</code> can be updated, 0 if it is up to date. There is none if it is unknown.</dd>
+        <dt><code>ba_inventory_vulnerabilities</code></dt>
+        <dd>Known vulnerabilities, by <code>service</code> and <code>severity</code>. There is none if they are unknown.</dd>
+        <dt><code>ba_inventory_version_info</code></dt>
+        <dd>Always 1, with the versions in <code>running</code> and <code>latest</code>.</dd>
+        <dt><code>ba_inventory_check_up</code></dt>
+        <dd>1 if the last read worked, else 0. The label <code>check</code> is <code>running</code>, <code>latest</code> or <code>vulnerabilities</code>.</dd>
+        <dt><code>ba_inventory_check_last_success_timestamp_seconds</code></dt>
+        <dd>When it last worked, or 0.</dd>
+        <dt><code>ba_inventory_server_up</code></dt>
+        <dd>1 if the <code>server</code> received the last alerts, else 0.</dd>
+        <dt><code>ba_inventory_config_last_reload_successful</code></dt>
+        <dd>0 if the last reload failed.</dd>
+        <dt><code>ba_inventory_build_info</code></dt>
+        <dd>The <code>version</code>.</dd>
+      </dl>
+      <p class="next">Next: <a href="ba-action.html">ba-action</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

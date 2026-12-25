@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ba-inventory - BeAlerted documentation</title>
-  <meta name="description" content="The list of your internal services, with the version that runs, the latest one, and an alert for the updates.">
+  <meta name="description" content="The version of each service that you run, the latest one of its project, and its known vulnerabilities, with alerts in bealerted.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="ba-inventory - BeAlerted documentation">
-  <meta property="og:description" content="The list of your internal services, with the version that runs, the latest one, and an alert for the updates.">
+  <meta property="og:description" content="The version of each service that you run, the latest one of its project, and its known vulnerabilities, with alerts in bealerted.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
@@ -30,7 +30,12 @@
     <nav class="docs-nav" aria-label="Documentation">
       <details>
         <summary>Menu</summary>
-        <p>Programs</p>
+        <p>ba-inventory</p>
+        <ul>
+          <li><a href="ba-inventory.html" aria-current="page">Versions and updates</a></li>
+          <li><a href="ba-inventory-configuration.html">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
         <ul>
           <li><a href="./">All programs</a></li>
           <li><a href="get-started.html">bealerted</a></li>
@@ -39,7 +44,7 @@
           <li><a href="ba-display.html">ba-display</a></li>
           <li><a href="ba-incident.html">ba-incident</a></li>
           <li><a href="ba-status.html">ba-status</a></li>
-          <li><a href="ba-inventory.html" aria-current="page">ba-inventory</a></li>
+          <li><a href="ba-inventory.html" aria-current="true">ba-inventory</a></li>
           <li><a href="ba-action.html">ba-action</a></li>
           <li><a href="programs.html">Programs together</a></li>
         </ul>
@@ -48,17 +53,87 @@
 
     <main id="main">
       <h1>ba-inventory</h1>
-      <p class="status"><strong>ba-inventory does not exist yet.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
-      <p>The list of your internal services, with the version that runs and the latest one. You declare them in its configuration.</p>
-      <h2 id="goal">What it will do</h2>
+      <p>ba-inventory shows the version of each service that you run, the latest one of its project, and the known vulnerabilities. bealerted can tell you about each update.</p>
+      <p>It exists from version 0.12.0. It does not need the other programs. For the alerts, it needs bealerted or an Alertmanager.</p>
+      <img src="ba-inventory.png" width="1200" height="1010" alt="A page of ba-inventory: the number of services in each state, then a table with the version that runs, the latest one, the known vulnerabilities and the state of each service. The vulnerable ones are first.">
+
+      <h2 id="start">Try it</h2>
+      <ol>
+        <li>Install <code>ba-utils</code>, the package or the archive: see <a href="ba-inventory-configuration.html#install">Installation</a>.</li>
+        <li>Write your services in <code>ba-inventory.yml</code>:
+          <pre tabindex="0" aria-label="Small configuration of ba-inventory"><code>services:
+  - name: grafana
+    version:
+      url: http://localhost:3000/api/health
+      json: version
+    latest:
+      github: grafana/grafana
+    vulnerabilities:
+      package: grafana
+      github: grafana/grafana
+servers:
+  - name: main
+    url: http://localhost:8880</code></pre></li>
+        <li>Start it, then open <a href="http://localhost:8885/">localhost:8885</a>:
+          <pre tabindex="0" aria-label="Start ba-inventory"><code>ba-inventory run --config ba-inventory.yml</code></pre></li>
+      </ol>
+      <p>The services are only in this file. Nobody can add one on the page.</p>
+
+      <h2 id="versions">Versions</h2>
       <ul>
-        <li><strong>The version that runs</strong> comes from an address of the service, or from the metrics of your data sources.</li>
-        <li><strong>The latest version</strong> comes from the project, on GitHub, on its web site or elsewhere.</li>
-        <li><strong>Alerts in bealerted:</strong> with a low severity for an update, and a high one for a known vulnerability. You can change both.</li>
+        <li><strong>The version that runs</strong> comes from an <a href="ba-inventory-configuration.html#version">address of the service</a>, or from the <a href="ba-inventory-configuration.html#metrics-version">metrics</a>, with one version for each instance. If the instances have different versions, the oldest one decides.</li>
+        <li><strong>The latest version</strong> comes from <a href="ba-inventory-configuration.html#latest">GitHub</a>, or from any other address. It is the highest final version, even if the project published an older one since.</li>
       </ul>
-      <h2 id="needs">What it needs</h2>
-      <p>ba-inventory only needs bealerted, never another program. Everything works with bealerted alone. Your routes decide who is told about the updates.</p>
-      <p class="next">Next: <a href="ba-action.html">ba-action</a></p>
+      <p>A service is in one of these states:</p>
+      <ul>
+        <li><em>Major update</em>, <em>Minor update</em> or <em>Patch</em>: a newer version exists.</li>
+        <li><em>Up to date</em>.</li>
+        <li><em>Unknown</em>: a version was never read, or cannot be compared.</li>
+        <li><em>Not tracked</em>: the file does not tell where the latest version is.</li>
+      </ul>
+      <p>When a service does not answer, its last version stays on the page, with the error and the time of the last success.</p>
+
+      <h2 id="vulnerabilities">Known vulnerabilities</h2>
+      <p>ba-inventory looks for the versions that run in two places. Use both if you can:</p>
+      <ul>
+        <li><strong><a href="https://osv.dev">OSV</a></strong>, a public database for many programs and libraries.</li>
+        <li><strong>The advisories of the project</strong> on GitHub. OSV may have them weeks later, or never.</li>
+      </ul>
+      <p>The page shows the most serious ones first, with a link, and the first version with the correction if it is known. OSV and GitHub only receive the name of the package and of the repository. The versions that you run are never sent.</p>
+      <p><strong><em>None</em> is not a proof:</strong> it means that nobody has published a vulnerability for this version. If a source does not answer, the page tells the error, and keeps what it knew.</p>
+      <p>Some projects forget to tell which version has the correction. The advisory then counts for all the versions that follow. If it does not matter for you, <a href="ba-inventory-configuration.html#vulnerabilities">ignore it</a>.</p>
+
+      <h2 id="alerts">Alerts</h2>
+      <p>With <code>servers</code>, ba-inventory sends two alerts at most for each service:</p>
+      <div class="table" tabindex="0" role="region" aria-label="Alerts of ba-inventory">
+        <table>
+          <thead><tr><th scope="col">Alert</th><th scope="col">When</th><th scope="col">Default <code>level</code></th></tr></thead>
+          <tbody>
+            <tr><td><code>ServiceUpdateAvailable</code></td><td>A newer version exists</td><td><code>low</code></td></tr>
+            <tr><td><code>ServiceVulnerable</code></td><td>A version that runs has a known vulnerability</td><td><code>high</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>They have the labels <code>service</code> and <code>level</code>, and those that you add. The <a href="alertmanager.html">routes</a> of bealerted decide who is told, and it needs at least one.</li>
+        <li>You choose the <a href="ba-inventory-configuration.html#alerts">levels</a>, for all the services or for one, or no alert at all.</li>
+        <li>A newer version, or one more vulnerability, changes the text of the alert. It is still the same alert: nobody is told again before the <code>repeat_interval</code> of the route.</li>
+        <li>An alert ends when the service is up to date, or no longer vulnerable. A service that does not answer keeps its alerts.</li>
+        <li>If ba-inventory stops, its alerts end after one hour.</li>
+      </ul>
+      <p>This route sends the vulnerabilities to a team, and the updates to a channel, once a week at most:</p>
+      <pre tabindex="0" aria-label="Routes for the alerts of ba-inventory"><code>route:
+  receiver: team
+  routes:
+    - matchers: [alertname="ServiceVulnerable"]
+      receiver: security
+    - matchers: [alertname="ServiceUpdateAvailable"]
+      receiver: updates
+      repeat_interval: 1w</code></pre>
+
+      <h2 id="read">Use the versions elsewhere</h2>
+      <p><code>/api/ba-inventory/v1/services</code> has the whole page as JSON. The <a href="ba-inventory-configuration.html#metrics">metrics</a> have the updates and the vulnerabilities, for your own rules and dashboards.</p>
+      <p class="next">Next: <a href="ba-inventory-configuration.html">Installation and settings</a></p>
     </main>
   </div>
 
