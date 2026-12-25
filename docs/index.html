@@ -82,8 +82,9 @@
       <p>This page goes from a rule to a notification on your phone. If you already use vmalert or Alertmanager, follow the <a href="migration.html">migration guide</a> instead: bealerted reads their files.</p>
 
       <h2 id="install">Download bealerted</h2>
-      <p>Download the archive of your system from the <a href="https://github.com/bealerted/bealerted/releases/latest">latest release</a> to an empty directory, then extract it there. For example, on Linux:</p>
+      <p>From the <a href="https://github.com/bealerted/bealerted/releases/latest">latest release</a>, download the two archives of your system to an empty directory: <code>bealerted</code>, the service, and <code>ba-utils</code>, which has <a href="ba-tool.html"><code>ba-tool</code></a> to check your files. Then extract them there. For example, on Linux:</p>
       <pre tabindex="0" aria-label="Extract the archive"><code>tar -xzf bealerted_*_linux_amd64.tar.gz
+tar -xzf ba-utils_*_linux_amd64.tar.gz
 ./bealerted --version</code></pre>
       <p><a href="installation.html">Installation</a> describes the packages, the Docker image and how to build it yourself.</p>
 
@@ -111,7 +112,7 @@ rule_files: [rules.yml]</code></pre>
           summary: '{{ $labels.host }} answers in {{ $value | humanizeDuration }}'</code></pre>
 
       <h2 id="check">Check both files</h2>
-      <pre tabindex="0" aria-label="Check command and its output"><code>$ ./bealerted check --config bealerted.yml
+      <pre tabindex="0" aria-label="Check command and its output"><code>$ ./ba-tool check --config bealerted.yml
 bealerted.yml: valid, data sources: 1, Alertmanagers: 0
 rules.yml: valid, groups: 1, rules: 1</code></pre>
       <p>If something is wrong, each problem is listed with its line and column:</p>

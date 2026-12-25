@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ba-tool - BeAlerted documentation</title>
-  <meta name="description" content="A command line tool to check the files of bealerted, manage the alerts and the silences, and see who is notified.">
+  <meta name="description" content="The commands of ba-tool: check the files, test the rules and the receivers, replay the rules in the past.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="ba-tool - BeAlerted documentation">
-  <meta property="og:description" content="A command line tool to check the files of bealerted, manage the alerts and the silences, and see who is notified.">
+  <meta property="og:description" content="The commands of ba-tool: check the files, test the rules and the receivers, replay the rules in the past.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
@@ -76,19 +76,52 @@
 
     <main id="main">
       <h1>ba-tool</h1>
-      <p class="status"><strong>ba-tool is being written.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
-      <p>The equivalent of <code>amtool</code> and <code>vmalert-tool</code>, made for bealerted. It is a command for a terminal, a script or a CI pipeline, not a service.</p>
-      <h2 id="goal">What it will do</h2>
+      <p>ba-tool checks and tests your files from a terminal or a script. It needs bealerted 0.7.0 or later, where it replaces the commands of the same names of <code>bealerted</code>.</p>
+      <p>It is in the package <code>ba-utils</code>, in the archive of the same name, and in the Docker image of bealerted: see <a href="installation.html">Installation</a>.</p>
+      <h2 id="check"><code>check</code></h2>
+      <pre tabindex="0" aria-label="Syntax of check"><code>ba-tool check [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--web-config-file &lt;file&gt;] [--templates &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
+      <p>Checks the configuration and the files that it names: rules, templates, passwords and certificates. It does not contact any server:</p>
+      <pre tabindex="0" aria-label="Check the configuration"><code>ba-tool check --config bealerted.yml</code></pre>
+      <p>Rule files can also be given, instead of those of the configuration, or without any. Put the patterns in quotes, so that the shell does not expand them:</p>
+      <pre tabindex="0" aria-label="Check with a pattern"><code>ba-tool check --config bealerted.yml 'rules/*.yml'</code></pre>
+      <p><code>*</code> matches a part of a name, <code>**</code> any number of directories, as in <code>'rules/**/*.yml'</code>, and <code>{a,b}</code> one of several texts.</p>
+      <p>With <code>--config</code>, each expression is checked in the language of its data source. Without it, metrics are checked as MetricsQL, which accepts nearly all of PromQL.</p>
+      <p><code>--alertmanager-config</code> checks the <a href="alertmanager.html#file">file of an Alertmanager</a>. With <code>--config</code> too, it tells what the configuration replaces. <code>--web-config-file</code> checks the file of the <a href="security.html">passwords and HTTPS</a>, and <code>--templates</code> gives the <a href="templates.html#files">template files</a> that the rules call.</p>
+      <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
+
+      <h2 id="replay"><code>replay</code></h2>
+      <pre tabindex="0" aria-label="Syntax of replay"><code>ba-tool replay --config &lt;file&gt; --from &lt;time&gt; [--to &lt;time&gt;] [--templates &lt;file&gt;] [--rules-delay &lt;duration&gt;] [--max-points &lt;number&gt;] [&lt;rule file&gt;...]</code></pre>
+      <p>Evaluates the rules in the past and writes their series, without sending any alert. See <a href="replay.html">Replay</a>.</p>
+
+      <h2 id="test-rules"><code>test-rules</code></h2>
+      <pre tabindex="0" aria-label="Syntax of test-rules"><code>ba-tool test-rules [--config &lt;file&gt;] [--templates &lt;file&gt;] [--run &lt;regexp&gt;] &lt;test file&gt;...</code></pre>
+      <p>Runs the <a href="unit-tests.html">unit tests</a> of rules, without any server. The exit code is <code>1</code> if a test fails.</p>
+
+      <h2 id="test-receiver"><code>test-receiver</code></h2>
+      <pre tabindex="0" aria-label="Syntax of test-receiver"><code>ba-tool test-receiver [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--channel &lt;name&gt;] [--label &lt;name&gt;=&lt;value&gt;...] [--annotation &lt;name&gt;=&lt;value&gt;...] [--external-url &lt;address&gt;] &lt;receiver&gt;</code></pre>
+      <p>Sends a <a href="channels.html#test">test alert</a> to the channels of a receiver, and shows the result of each one. The exit code is <code>1</code> if one fails. bealerted does not need to run.</p>
       <ul>
-        <li><strong>Check and test</strong> your files: configuration, routes, rules, templates and receivers. The commands that do it in <code>bealerted</code> today will move here.</li>
-        <li><strong>Alerts:</strong> list and filter them, or send one.</li>
-        <li><strong>Silences:</strong> create, change, end, copy and restore them.</li>
-        <li><strong>Routes:</strong> give labels, and see which receiver is notified, or what mutes the alert.</li>
-        <li><strong>State:</strong> the cluster, the data sources, and the channels in error.</li>
+        <li><code>--channel</code> only tests one channel, such as <code>'slack[0]'</code>, the first item of <code>slack_configs</code>.</li>
+        <li><code>--label</code> and <code>--annotation</code>, repeated, add a label or an annotation to the alert, or replace one. An empty value removes it.</li>
+        <li><code>--external-url</code> is the address of bealerted in the message.</li>
       </ul>
-      <h2 id="needs">What it needs</h2>
-      <p>ba-tool only needs bealerted, never another program. Everything works with bealerted alone. The commands for the alerts and the silences also work with an Alertmanager. The checks and the tests need no server at all.</p>
-      <p>Until it is published, use the <a href="command-line.html">commands of bealerted</a> to check and test your files, and <a href="alertmanager.html#mute"><code>amtool</code></a> for the silences.</p>
+
+      <h2 id="version"><code>version</code></h2>
+      <p>Shows the version, like <code>ba-tool --version</code>. Use the same version as bealerted, so that both read the files in the same way.</p>
+
+      <h2 id="exit-codes">Exit codes</h2>
+      <div class="table" tabindex="0" role="region" aria-label="Exit codes">
+        <table>
+          <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>0</code></td><td>Success</td></tr>
+            <tr><td><code>1</code></td><td>Invalid file, failed test or other failure</td></tr>
+            <tr><td><code>2</code></td><td>Wrong command line</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="next">What comes next</h2>
+      <p>ba-tool will also list the alerts, manage the silences, and show who is notified. Until then, use <a href="alertmanager.html#mute"><code>amtool</code></a>, which works with bealerted. ba-tool never needs another <a href="programs.html">program</a> than bealerted.</p>
       <p class="next">Next: <a href="ba-dashboard.html">ba-dashboard</a></p>
     </main>
   </div>

@@ -76,7 +76,7 @@
 
     <main id="main">
       <h1>Unit tests</h1>
-      <p><code>bealerted test-rules</code> checks that your rules do what you expect, without any server. It reads the files of <code>promtool test rules</code> and of <code>vmalert-tool unittest</code>.</p>
+      <p><code>ba-tool test-rules</code> checks that your rules do what you expect, without any server. It reads the files of <code>promtool test rules</code> and of <code>vmalert-tool unittest</code>.</p>
       <p>This is <code>rules.yml</code>:</p>
       <pre tabindex="0" aria-label="Rule to test"><code>groups:
   - name: hosts
@@ -110,7 +110,7 @@ tests:
               instance: web-1
             exp_annotations:
               summary: "web-1 is down"</code></pre>
-      <pre tabindex="0" aria-label="Run the tests"><code>bealerted test-rules tests.yml
+      <pre tabindex="0" aria-label="Run the tests"><code>ba-tool test-rules tests.yml
 tests.yml: passed, tests: 1</code></pre>
       <p>If a test fails, bealerted shows what is missing and what is not expected, and the exit code is <code>1</code>:</p>
       <pre tabindex="0" aria-label="Failed test"><code>tests.yml:11:9: test "a host stops": alert "HostDown" at 6m

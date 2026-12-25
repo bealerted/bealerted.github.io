@@ -76,17 +76,7 @@
 
     <main id="main">
       <h1>Command line</h1>
-      <h2 id="check"><code>check</code></h2>
-      <pre tabindex="0" aria-label="Syntax of check"><code>bealerted check [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--web-config-file &lt;file&gt;] [--templates &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
-      <p>Checks the configuration and the files that it names: rules, templates, passwords and certificates. It does not contact any server:</p>
-      <pre tabindex="0" aria-label="Check the configuration"><code>bealerted check --config bealerted.yml</code></pre>
-      <p>Rule files can also be given, instead of those of the configuration, or without any. Put the patterns in quotes, so that the shell does not expand them:</p>
-      <pre tabindex="0" aria-label="Check with a pattern"><code>bealerted check --config bealerted.yml 'rules/*.yml'</code></pre>
-      <p><code>*</code> matches a part of a name, <code>**</code> any number of directories, as in <code>'rules/**/*.yml'</code>, and <code>{a,b}</code> one of several texts.</p>
-      <p>With <code>--config</code>, each expression is checked in the language of its data source. Without it, metrics are checked as MetricsQL, which accepts nearly all of PromQL.</p>
-      <p><code>--alertmanager-config</code> checks the <a href="alertmanager.html#file">file of an Alertmanager</a>. With <code>--config</code> too, it tells what the configuration replaces. <code>--web-config-file</code> checks the file of the <a href="security.html">passwords and HTTPS</a>, and <code>--templates</code> gives the <a href="templates.html#files">template files</a> that the rules call.</p>
-      <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
-
+      <p><code>bealerted</code> only runs the service. To check and test your files, use <a href="ba-tool.html"><code>ba-tool</code></a>.</p>
       <h2 id="run"><code>run</code></h2>
       <pre tabindex="0" aria-label="Syntax of run"><code>bealerted run --config &lt;file&gt; [--alertmanager-config &lt;file&gt;] [&lt;option&gt;...] [&lt;rule file&gt;...]</code></pre>
       <p>Evaluates the rules, groups the alerts, notifies the receivers and writes the recorded series, until it receives <code>SIGINT</code> or <code>SIGTERM</code>. Logs go to the standard error. See <a href="evaluation.html">Evaluation</a>.</p>
@@ -122,23 +112,6 @@
         <li>Alerts keep their state, even if the expression of the rule changes. A rule is recognized by its name and the name of its group.</li>
         <li>The firing alerts of a removed rule are resolved at once.</li>
         <li>Alerts and series that wait for an unavailable server are kept.</li>
-      </ul>
-
-      <h2 id="replay"><code>replay</code></h2>
-      <pre tabindex="0" aria-label="Syntax of replay"><code>bealerted replay --config &lt;file&gt; --from &lt;time&gt; [--to &lt;time&gt;] [--templates &lt;file&gt;] [--rules-delay &lt;duration&gt;] [--max-points &lt;number&gt;] [&lt;rule file&gt;...]</code></pre>
-      <p>Evaluates the rules in the past and writes their series, without sending any alert. See <a href="replay.html">Replay</a>.</p>
-
-      <h2 id="test-rules"><code>test-rules</code></h2>
-      <pre tabindex="0" aria-label="Syntax of test-rules"><code>bealerted test-rules [--config &lt;file&gt;] [--templates &lt;file&gt;] [--run &lt;regexp&gt;] &lt;test file&gt;...</code></pre>
-      <p>Runs the <a href="unit-tests.html">unit tests</a> of rules, without any server. The exit code is <code>1</code> if a test fails.</p>
-
-      <h2 id="test-receiver"><code>test-receiver</code></h2>
-      <pre tabindex="0" aria-label="Syntax of test-receiver"><code>bealerted test-receiver [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--channel &lt;name&gt;] [--label &lt;name&gt;=&lt;value&gt;...] [--annotation &lt;name&gt;=&lt;value&gt;...] [--external-url &lt;address&gt;] &lt;receiver&gt;</code></pre>
-      <p>Sends a <a href="channels.html#test">test alert</a> to the channels of a receiver, and shows the result of each one. The exit code is <code>1</code> if one fails. bealerted does not need to run.</p>
-      <ul>
-        <li><code>--channel</code> only tests one channel, such as <code>'slack[0]'</code>, the first item of <code>slack_configs</code>.</li>
-        <li><code>--label</code> and <code>--annotation</code>, repeated, add a label or an annotation to the alert, or replace one. An empty value removes it.</li>
-        <li><code>--external-url</code> is the address of bealerted in the message.</li>
       </ul>
 
       <h2 id="version"><code>version</code></h2>

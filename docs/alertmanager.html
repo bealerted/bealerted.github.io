@@ -98,7 +98,7 @@ receivers:
       - topic: my-secret-topic
         priority: high</code></pre>
       <p>The alerts of your own rules follow these routes too. The setting <code>alertmanagers</code> is not needed. Check the file, then start bealerted:</p>
-      <pre tabindex="0" aria-label="Check, then run"><code>bealerted check --config bealerted.yml
+      <pre tabindex="0" aria-label="Check, then run"><code>ba-tool check --config bealerted.yml
 bealerted run --config bealerted.yml</code></pre>
       <p>Every problem is listed with its position, without showing passwords or webhook addresses:</p>
       <pre tabindex="0" aria-label="Example of an error"><code>bealerted.yml:42:9: receiver "ops": slack_configs[0]: title uses the template "my.title", which is not defined</code></pre>
@@ -112,7 +112,7 @@ bealerted run --config bealerted.yml</code></pre>
 
       <h2 id="file">Use the file of an Alertmanager</h2>
       <p>The option <code>--alertmanager-config</code> takes your existing file. It is optional, for compatibility: you can also copy its content to <code>bealerted.yml</code>. It works alone, or with <code>--config</code>:</p>
-      <pre tabindex="0" aria-label="Use the file of an Alertmanager"><code>bealerted check --alertmanager-config alertmanager.yml
+      <pre tabindex="0" aria-label="Use the file of an Alertmanager"><code>ba-tool check --alertmanager-config alertmanager.yml
 bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</code></pre>
       <p>With both, <code>bealerted.yml</code> has priority:</p>
       <ul>
@@ -120,7 +120,7 @@ bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</cod
         <li>Its receivers, time intervals and templates replace those with the same name. The others are added.</li>
         <li><code>global</code> only applies to the receivers of its own file, so that a password never goes to the server of another one. Only <code>resolve_timeout</code> is for everything.</li>
       </ul>
-      <p><code>check</code> lists what is replaced, and <code>run</code> logs it. This needs bealerted 0.6.0 or later.</p>
+      <p><code>ba-tool check</code> lists what is replaced, and <code>run</code> logs it. This needs bealerted 0.6.0 or later.</p>
 
       <h2 id="supported">What is supported</h2>
       <ul>
