@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ba-display - BeAlerted documentation</title>
+  <meta name="description" content="Screens without mouse or keyboard, widgets for other web pages, and images that follow the alerts.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="ba-display - BeAlerted documentation">
+  <meta property="og:description" content="Screens without mouse or keyboard, widgets for other web pages, and images that follow the alerts.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+        <p>Other programs</p>
+        <ul>
+          <li><a href="programs.html">Overview</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html" aria-current="page">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>ba-display</h1>
+      <p class="status"><strong>ba-display does not exist yet.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
+      <p>The alerts for the places where nobody can click or scroll.</p>
+      <h2 id="goal">What it will do</h2>
+      <ul>
+        <li><strong>Screens</strong>, for example on the wall of an office. Everything fits without scrolling. If there are too many alerts, the most serious ones stay and a number tells how many others there are. Pages that turn are an option.</li>
+        <li><strong>Widgets</strong>, to show one or several alerts in another web page, in an <code>iframe</code>.</li>
+        <li><strong>Images</strong> that follow the state of an alert, for example in a README on GitHub.</li>
+        <li><strong>Nothing public by accident:</strong> only the widgets and images that you declare in its configuration can be reached.</li>
+      </ul>
+      <h2 id="needs">What it needs</h2>
+      <p>ba-display only needs bealerted, never another program. Everything works with bealerted alone.</p>
+      <p class="next">Next: <a href="ba-incident.html">ba-incident</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

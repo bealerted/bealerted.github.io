@@ -60,9 +60,16 @@
           <li><a href="api.html" aria-current="page">HTTP API and metrics</a></li>
           <li><a href="api-reference.html">API reference</a></li>
         </ul>
-        <p>Project</p>
+        <p>Other programs</p>
         <ul>
-          <li><a href="programs.html">Companion programs</a></li>
+          <li><a href="programs.html">Overview</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
         </ul>
       </details>
     </nav>
@@ -74,6 +81,8 @@
       <p>The <a href="web-interface.html">web interface</a> is at the same address, in <code>/ba-ui/</code>, where <code>/</code> leads.</p>
       <p>Without <a href="security.html">passwords</a>, anyone who can reach this address can read the rules and alerts, send alerts and create silences if there is a <code>route</code>, and reload the configuration. Set them before you open it to other machines. The configuration itself is never shown.</p>
       <p>Some answers can come from any request, except those about the <a href="#health">health</a>: <code>401</code> without the right password, <code>403</code> for a name that is not in <a href="security.html#hosts"><code>allowed_hosts</code></a> or for a change asked by the page of another site, and <code>429</code> over the <a href="security.html#rate"><code>rate_limit</code></a>.</p>
+
+      <p>The <a href="programs.html">other programs</a> of the project will use this API too: what they can do, yours can.</p>
 
       <h2 id="rules">Rules and alerts</h2>
       <p>The answers have the format of the <a href="https://prometheus.io/docs/prometheus/latest/querying/api/#rules">Prometheus API</a>, so that tools written for it can read them.</p>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ba-inventory - BeAlerted documentation</title>
+  <meta name="description" content="The list of your internal services, with the version that runs, the latest one, and an alert for the updates.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="ba-inventory - BeAlerted documentation">
+  <meta property="og:description" content="The list of your internal services, with the version that runs, the latest one, and an alert for the updates.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+        <p>Other programs</p>
+        <ul>
+          <li><a href="programs.html">Overview</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html" aria-current="page">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>ba-inventory</h1>
+      <p class="status"><strong>ba-inventory does not exist yet.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
+      <p>The list of your internal services, with the version that runs and the latest one. You declare them in its configuration.</p>
+      <h2 id="goal">What it will do</h2>
+      <ul>
+        <li><strong>The version that runs</strong> comes from an address of the service, or from the metrics of your data sources.</li>
+        <li><strong>The latest version</strong> comes from the project, on GitHub, on its web site or elsewhere.</li>
+        <li><strong>Alerts in bealerted:</strong> with a low severity for an update, and a high one for a known vulnerability. You can change both.</li>
+      </ul>
+      <h2 id="needs">What it needs</h2>
+      <p>ba-inventory only needs bealerted, never another program. Everything works with bealerted alone. Your routes decide who is told about the updates.</p>
+      <p class="next">Next: <a href="ba-action.html">ba-action</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
