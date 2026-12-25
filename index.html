@@ -141,7 +141,39 @@ receivers:
 
     <section class="wrap" id="roadmap" aria-labelledby="road-title">
       <h2 id="road-title">Roadmap</h2>
-      <p>bealerted now replaces vmalert and Alertmanager. Next come features that neither of them offers. The list is open: <a href="https://github.com/bealerted/bealerted/issues">tell us what you are missing</a>.</p>
+      <p>bealerted now replaces vmalert and Alertmanager. These features come next, in no particular order. The list is open: <a href="https://github.com/bealerted/bealerted/issues">tell us what you are missing</a>.</p>
+      <div class="features">
+        <div>
+          <h3>Less noise</h3>
+          <ul>
+            <li>Noisy alerts: a page with those that fire too often, end at once or last for weeks.</li>
+            <li>Unstable alerts: one message when an alert keeps starting and ending, instead of one each time.</li>
+            <li>A limit for each receiver: past it, one summary replaces the messages.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>No missed alert</h3>
+          <ul>
+            <li>A fallback receiver, if a channel refuses a message or does not answer.</li>
+            <li>Missing data: a warning when a rule no longer finds the series that it had.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Daily work</h3>
+          <ul>
+            <li>Recurring silences, such as every Sunday from 2 to 4 am.</li>
+            <li>A route simulator in ba-ui: give labels, and see who is notified, or what mutes the alert.</li>
+            <li>The graph of an alert in ba-ui, around the time when it fired.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>More systems</h3>
+          <ul>
+            <li>Kubernetes: rules from <code>PrometheusRule</code> objects, and discovery of the servers.</li>
+            <li>Loki, with rules in LogQL.</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <section class="wrap" aria-labelledby="open-title">
