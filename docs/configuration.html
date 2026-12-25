@@ -6,6 +6,12 @@
   <title>Configuration - BeAlerted documentation</title>
   <meta name="description" content="Reference of the bealerted configuration file: data sources, Alertmanagers, remote write, authentication, TLS and secrets.">
   <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Configuration - BeAlerted documentation">
+  <meta property="og:description" content="Reference of the bealerted configuration file: data sources, Alertmanagers, remote write, authentication, TLS and secrets.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -22,36 +28,39 @@
 
   <div class="docs wrap">
     <nav class="docs-nav" aria-label="Documentation">
-      <p>Start</p>
-      <ul>
-        <li><a href="./">Get started</a></li>
-        <li><a href="installation.html">Installation</a></li>
-        <li><a href="migration.html">Migration</a></li>
-      </ul>
-      <p>Rules</p>
-      <ul>
-        <li><a href="configuration.html" aria-current="page">Configuration</a></li>
-        <li><a href="rules.html">Rule files</a></li>
-        <li><a href="templates.html">Templates</a></li>
-        <li><a href="evaluation.html">Evaluation</a></li>
-        <li><a href="unit-tests.html">Unit tests</a></li>
-        <li><a href="replay.html">Replay</a></li>
-      </ul>
-      <p>Notifications</p>
-      <ul>
-        <li><a href="alertmanager.html">Routes and silences</a></li>
-        <li><a href="channels.html">Notification channels</a></li>
-        <li><a href="digests.html">Digests</a></li>
-        <li><a href="high-availability.html">High availability</a></li>
-      </ul>
-      <p>Reference</p>
-      <ul>
-        <li><a href="web-interface.html">Web interface</a></li>
-        <li><a href="security.html">Passwords and HTTPS</a></li>
-        <li><a href="command-line.html">Command line</a></li>
-        <li><a href="api.html">HTTP API and metrics</a></li>
-        <li><a href="api-reference.html">API reference</a></li>
-      </ul>
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html" aria-current="page">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+      </details>
     </nav>
 
     <main id="main">
@@ -87,6 +96,22 @@ storage:
       </ul>
       <p><code>rule_files</code>, <code>rule_templates</code>, and the settings of the notifications, the web interface, the storage and the cluster need bealerted 0.6.0 or later. Before, the command line had them.</p>
 
+      <nav class="contents" id="contents" aria-label="On this page">
+        <ul>
+          <li><a href="#global">Global settings</a></li>
+          <li><a href="#notifications">Notifications</a></li>
+          <li><a href="#web">Web interface and API</a></li>
+          <li><a href="#storage">Storage</a></li>
+          <li><a href="#cluster">Cluster</a></li>
+          <li><a href="#features">Disable features</a></li>
+          <li><a href="#datasources">Data sources</a></li>
+          <li><a href="#alertmanagers">Alertmanagers</a></li>
+          <li><a href="#discovery">Service discovery</a></li>
+          <li><a href="#relabeling">Relabeling</a></li>
+          <li><a href="#remote-write">Remote write</a></li>
+          <li><a href="#secrets">Passwords and tokens</a></li>
+        </ul>
+      </nav>
       <h2 id="global">Global settings</h2>
         <dl class="fields">
           <dt><code>evaluation_interval</code> <span>default: 1m</span></dt>
@@ -115,7 +140,7 @@ storage:
           <dd>What to <a href="#features">disable</a>. By default, nothing is.</dd>
         </dl>
 
-      <p>Relative paths in <code>rule_files</code>, <code>rule_templates</code>, <code>templates</code>, <code>web</code> and <code>cluster</code> start from the directory of the configuration.</p>
+      <p>Relative paths in <code>rule_files</code>, <code>rule_templates</code>, <code>templates</code>, <code>web</code> and <code>cluster</code> start from the directory of the configuration. The others, such as <code>password_file</code>, <code>ca_file</code> or the <code>files</code> of <code>file_sd_configs</code>, start from the directory where bealerted is started: write them in full.</p>
 
       <h2 id="notifications">Notifications</h2>
       <p>These settings have the format of Alertmanager, except the last two. <a href="alertmanager.html">Routes and silences</a> explains them:</p>
@@ -453,6 +478,7 @@ alertmanagers:
       <pre tabindex="0" aria-label="Token from an environment variable"><code>    bearer_token: "%{METRICS_TOKEN}"</code></pre>
       <p>Environment variables also work in rule files.</p>
       <p class="next">Next: <a href="rules.html">Rule files</a></p>
+      <p class="to-contents"><a href="#contents">On this page</a></p>
     </main>
   </div>
 

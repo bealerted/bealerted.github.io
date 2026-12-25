@@ -6,6 +6,12 @@
   <title>Notification channels - BeAlerted documentation</title>
   <meta name="description" content="Settings of the 29 notification channels, such as email, SMS, Slack, Microsoft Teams, Matrix, PagerDuty, Jira, Telegram, ntfy and webhook.">
   <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Notification channels - BeAlerted documentation">
+  <meta property="og:description" content="Settings of the 29 notification channels, such as email, SMS, Slack, Microsoft Teams, Matrix, PagerDuty, Jira, Telegram, ntfy and webhook.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -22,36 +28,39 @@
 
   <div class="docs wrap">
     <nav class="docs-nav" aria-label="Documentation">
-      <p>Start</p>
-      <ul>
-        <li><a href="./">Get started</a></li>
-        <li><a href="installation.html">Installation</a></li>
-        <li><a href="migration.html">Migration</a></li>
-      </ul>
-      <p>Rules</p>
-      <ul>
-        <li><a href="configuration.html">Configuration</a></li>
-        <li><a href="rules.html">Rule files</a></li>
-        <li><a href="templates.html">Templates</a></li>
-        <li><a href="evaluation.html">Evaluation</a></li>
-        <li><a href="unit-tests.html">Unit tests</a></li>
-        <li><a href="replay.html">Replay</a></li>
-      </ul>
-      <p>Notifications</p>
-      <ul>
-        <li><a href="alertmanager.html">Routes and silences</a></li>
-        <li><a href="channels.html" aria-current="page">Notification channels</a></li>
-        <li><a href="digests.html">Digests</a></li>
-        <li><a href="high-availability.html">High availability</a></li>
-      </ul>
-      <p>Reference</p>
-      <ul>
-        <li><a href="web-interface.html">Web interface</a></li>
-        <li><a href="security.html">Passwords and HTTPS</a></li>
-        <li><a href="command-line.html">Command line</a></li>
-        <li><a href="api.html">HTTP API and metrics</a></li>
-        <li><a href="api-reference.html">API reference</a></li>
-      </ul>
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html" aria-current="page">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+      </details>
     </nav>
 
     <main id="main">
@@ -67,6 +76,14 @@ receivers:
       - to: ops@example.com
         from: alerts@example.com
         smarthost: smtp.example.com:587</code></pre>
+      <nav class="contents" id="contents" aria-label="On this page">
+        <ul>
+          <li><a href="#common">Common settings</a></li>
+          <li><a href="#texts">Write your own messages</a></li>
+          <li><a href="#test">Test a channel</a></li>
+          <li><a href="#sending">Sending and failures</a></li>
+        </ul>
+      </nav>
       <div class="table" tabindex="0" role="region" aria-label="Notification channels">
         <table>
           <thead><tr><th scope="col">Channel</th><th scope="col">Setting</th><th scope="col">Resolved alerts</th><th scope="col">Exists in Alertmanager</th></tr></thead>
@@ -109,7 +126,7 @@ receivers:
       <h3 id="resolved">Resolved alerts</h3>
       <p>With <code>send_resolved: true</code>, a channel also notifies the end of the alerts. As in Alertmanager, email, Rocket.Chat, Slack and WeChat do not do it by default.</p>
       <h3 id="secrets">Passwords and tokens</h3>
-      <p>Tokens, passwords and webhook addresses are secrets. Each can be in a file, with the setting that ends with <code>_file</code>. The file is read for each notification, so you can renew the secret without a reload. Use its full path. In the configuration, <code>%{NAME}</code> is also replaced with an <a href="configuration.html#secrets">environment variable</a>.</p>
+      <p>Tokens, passwords and webhook addresses are secrets. Each can be in a file, with the setting that ends with <code>_file</code>, except the <a href="#sns-login"><code>secret_key</code></a> of AWS. The file is read for each notification, so you can renew the secret without a reload. Use its full path. In the configuration, <code>%{NAME}</code> is also replaced with an <a href="configuration.html#secrets">environment variable</a>.</p>
       <h3 id="global">Settings for all the receivers</h3>
       <p>In <code>global</code>, you can set a server or a token once for all the receivers that do not have their own. The tables give the name of these settings in the column of the default values.</p>
       <h3 id="http">HTTP settings</h3>
@@ -155,6 +172,10 @@ receivers:
           <dd>Those that all the alerts have, with the same value.</dd>
           <dt><code>.Receiver</code>, <code>.ExternalURL</code></dt>
           <dd>Name of the receiver, and address of bealerted.</dd>
+          <dt><code>.NotificationReason</code></dt>
+          <dd>Why it is sent: <code>first notification</code>, <code>new alerts added</code>, <code>some alerts resolved</code>, <code>all alerts resolved</code> or <code>repeat interval elapsed</code>.</dd>
+          <dt><code>.RouteLabels</code></dt>
+          <dd>The <a href="alertmanager.html#route-labels"><code>labels</code></a> of the route.</dd>
         </dl>
       <p>The functions are those of Alertmanager, such as <code>toUpper</code>, <code>join</code>, <code>match</code>, <code>reReplaceAll</code>, <code>date</code>, <code>tz</code> and <code>humanizeDuration</code>: see their <a href="https://prometheus.io/docs/alerting/latest/notifications/#functions">list</a>.</p>
       <p>To use a text in several receivers, define it in a file:</p>
@@ -215,7 +236,7 @@ ntfy[0]: sent, with the end of the alert</code></pre>
           <dt><code>region</code> <span>default: the one of AWS_REGION or of the files</span></dt>
           <dd>Region of the topic.</dd>
           <dt><code>access_key</code>, <code>secret_key</code></dt>
-          <dd>Keys of an account, both or none.</dd>
+          <dd>Keys of an account, both or none. There is no <code>secret_key_file</code>: use <code>%{NAME}</code>, a profile or a role.</dd>
           <dt><code>profile</code></dt>
           <dd>Profile in the files of AWS.</dd>
           <dt><code>role_arn</code></dt>
@@ -434,7 +455,7 @@ receivers:
             <tr><td><code>resolve_transition</code></td><td></td><td>Transition that closes the issue. Without it, the issue stays open</td></tr>
             <tr><td><code>reopen_transition</code></td><td></td><td>Transition that opens a closed issue again. Without it, there is a new issue</td></tr>
             <tr><td><code>reopen_duration</code></td><td></td><td>How long after its end an issue can be opened again. Needed with <code>reopen_transition</code></td></tr>
-            <tr><td><code>wont_fix_resolution</code></td><td></td><td>Leave the issues that have this resolution closed</td></tr>
+            <tr><td><code>wont_fix_resolution</code></td><td></td><td>Leave the issues that have this resolution closed. If the alerts fire again, there is a new issue</td></tr>
             <tr><td><code>fields</code></td><td></td><td>Other fields of the issue, by name or as <code>customfield_10001</code>. Their texts are templates</td></tr>
             <tr><td><code>send_resolved</code></td><td><code>true</code></td><td>Also notify the end of the alerts</td></tr>
             <tr><td><code>http_config</code></td><td></td><td><a href="#http">HTTP settings</a></td></tr>
@@ -494,6 +515,7 @@ receivers:
         </table>
       </div>
       <ul>
+        <li>If a recipient fails, the others receive the message and the error is logged. bealerted does not send it again to the one that failed: use a channel for each person who must not miss it.</li>
         <li>The defaults that start with <code>line_</code> are settings of <code>global</code>.</li>
         <li><code>message</code> is cut at 5,000 characters. Some emojis count for two.</li>
         <li>The number of messages per month depends on your plan. Once they are used, bealerted does not insist.</li>
@@ -690,7 +712,7 @@ receivers:
   - name: ops
     pagerduty_configs:
       - routing_key_file: /etc/bealerted/pagerduty-key
-        severity: '{{ or .CommonLabels.severity "error" }}'</code></pre>
+        severity: '{{ if eq .CommonLabels.severity "error" "warning" "info" }}{{ .CommonLabels.severity }}{{ else }}critical{{ end }}'</code></pre>
       <div class="table" tabindex="0" role="region" aria-label="Settings of PagerDuty">
         <table>
           <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
@@ -699,7 +721,7 @@ receivers:
             <tr><td><code>service_key</code>* or <code>service_key_file</code></td><td></td><td>Key of an older integration, of the type Prometheus or Events API v1. It replaces <code>routing_key</code></td></tr>
             <tr><td><code>url</code></td><td><code>pagerduty_url</code>, or the address of PagerDuty</td><td>Address of the Events API v2</td></tr>
             <tr><td><code>description</code>*</td><td>Status and labels</td><td>Title of the incident</td></tr>
-            <tr><td><code>severity</code>*</td><td><code>error</code></td><td><code>critical</code>, <code>error</code>, <code>warning</code> or <code>info</code></td></tr>
+            <tr><td><code>severity</code>*</td><td><code>error</code></td><td><code>critical</code>, <code>error</code>, <code>warning</code> or <code>info</code>. PagerDuty has no other value: translate those of your labels, as in the example</td></tr>
             <tr><td><code>details</code></td><td>List and number of the alerts</td><td>Names and values to add. Their texts are templates. The defaults are <code>firing</code>, <code>resolved</code>, <code>num_firing</code> and <code>num_resolved</code></td></tr>
             <tr><td><code>client</code>*, <code>client_url</code>*</td><td><code>Alertmanager</code>, address of bealerted</td><td>Name and address of the sender</td></tr>
             <tr><td><code>source</code>*</td><td>Value of <code>client</code></td><td>What has the problem</td></tr>
@@ -814,6 +836,9 @@ receivers:
           </tbody>
         </table>
       </div>
+      <ul>
+        <li>If a recipient fails, the others receive the message and the error is logged. bealerted does not send it again to the one that failed: use a channel for each person who must not miss it.</li>
+      </ul>
       <p>The defaults that start with <code>signal_</code> are settings of <code>global</code>.</p>
       <h2 id="slack">Slack</h2>
       <p>Create a <a href="https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/">Slack app</a>, activate its incoming webhooks and add one to your channel.</p>
@@ -897,7 +922,7 @@ receivers:
       </div>
       <ul>
         <li>An SMS has 160 characters, or 153 in a longer message. With other characters than those of SMS, such as emojis or some accents, it only has 70, or 67.</li>
-        <li>If a phone number is refused, the others receive the message and the error is logged.</li>
+        <li>If a phone number fails, the others receive the message and the error is logged. bealerted does not send it again to the one that failed: use a channel for each person who must not miss it.</li>
       </ul>
       <h3 id="sms-ovh">OVHcloud</h3>
       <p>Create keys on <a href="https://eu.api.ovh.com/createToken/">the page of the API</a>, with the right <code>POST</code> on <code>/sms/*/jobs</code> and an unlimited validity. The clock of the machine must be right.</p>
@@ -1139,12 +1164,14 @@ receivers:
         <li>If a server does not answer, is overloaded or has an internal error, bealerted tries again after 0.5 seconds, then waits longer, up to one minute. It respects the delay asked by the server.</li>
         <li>If a server refuses a message, for example because of a wrong token, bealerted does not insist.</li>
         <li>In both cases, a notification that is not sent before the next <code>group_interval</code> is due again at that time, with the current alerts.</li>
+        <li>With LINE, Signal and SMS, if only some of the recipients fail, the notification counts as sent, so that the others do not receive it twice. Those that failed do not get it: the error is logged.</li>
         <li>A slow channel does not delay the others.</li>
         <li>Errors are logged, without passwords or webhook addresses, and counted in the <a href="api.html#metrics">metrics</a>.</li>
         <li>Slack messages are updated until the group is resolved, even after a restart.</li>
       </ul>
       <p>The links of the messages use <code>external_url</code> of the <a href="configuration.html#global">configuration</a>, or <a href="command-line.html#run"><code>--external-url</code></a>. They open the <a href="web-interface.html#links">web interface</a>.</p>
       <p class="next">Next: <a href="digests.html">Digests</a></p>
+      <p class="to-contents"><a href="#contents">On this page</a></p>
     </main>
   </div>
 

@@ -6,6 +6,12 @@
   <title>Passwords and HTTPS - BeAlerted documentation</title>
   <meta name="description" content="Protect the API and the web interface of bealerted with passwords, HTTPS and client certificates.">
   <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Passwords and HTTPS - BeAlerted documentation">
+  <meta property="og:description" content="Protect the API and the web interface of bealerted with passwords, HTTPS and client certificates.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -22,36 +28,39 @@
 
   <div class="docs wrap">
     <nav class="docs-nav" aria-label="Documentation">
-      <p>Start</p>
-      <ul>
-        <li><a href="./">Get started</a></li>
-        <li><a href="installation.html">Installation</a></li>
-        <li><a href="migration.html">Migration</a></li>
-      </ul>
-      <p>Rules</p>
-      <ul>
-        <li><a href="configuration.html">Configuration</a></li>
-        <li><a href="rules.html">Rule files</a></li>
-        <li><a href="templates.html">Templates</a></li>
-        <li><a href="evaluation.html">Evaluation</a></li>
-        <li><a href="unit-tests.html">Unit tests</a></li>
-        <li><a href="replay.html">Replay</a></li>
-      </ul>
-      <p>Notifications</p>
-      <ul>
-        <li><a href="alertmanager.html">Routes and silences</a></li>
-        <li><a href="channels.html">Notification channels</a></li>
-        <li><a href="digests.html">Digests</a></li>
-        <li><a href="high-availability.html">High availability</a></li>
-      </ul>
-      <p>Reference</p>
-      <ul>
-        <li><a href="web-interface.html">Web interface</a></li>
-        <li><a href="security.html" aria-current="page">Passwords and HTTPS</a></li>
-        <li><a href="command-line.html">Command line</a></li>
-        <li><a href="api.html">HTTP API and metrics</a></li>
-        <li><a href="api-reference.html">API reference</a></li>
-      </ul>
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html" aria-current="page">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+      </details>
     </nav>
 
     <main id="main">
@@ -95,7 +104,7 @@
       <pre tabindex="0" aria-label="Configuration of amtool"><code>basic_auth:
   username: alice
   password_file: /home/alice/.bealerted-password</code></pre>
-      <p>These addresses never need a password, for the probes of Docker, Kubernetes or a load balancer. They only answer <code>OK</code>: <code>/-/healthy</code>, <code>/-/ready</code> and <code>/health</code>. Prometheus and Alertmanager protect them too.</p>
+      <p>These addresses never need a password, for the probes of Docker, Kubernetes or a load balancer. They only answer <code>OK</code>: <code>/-/healthy</code>, <code>/-/ready</code> and <code>/health</code>. Prometheus and Alertmanager protect them too. If you require client certificates, the probes need one, as for any connection.</p>
       <p>The instances of a <a href="high-availability.html#security">cluster</a> use their token instead of a password.</p>
 
       <h2 id="changes">Change a password or a certificate</h2>

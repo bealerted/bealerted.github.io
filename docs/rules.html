@@ -6,6 +6,12 @@
   <title>Rule files - BeAlerted documentation</title>
   <meta name="description" content="How to write alerting rules for bealerted, and how they differ from Prometheus and vmalert.">
   <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Rule files - BeAlerted documentation">
+  <meta property="og:description" content="How to write alerting rules for bealerted, and how they differ from Prometheus and vmalert.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -22,36 +28,39 @@
 
   <div class="docs wrap">
     <nav class="docs-nav" aria-label="Documentation">
-      <p>Start</p>
-      <ul>
-        <li><a href="./">Get started</a></li>
-        <li><a href="installation.html">Installation</a></li>
-        <li><a href="migration.html">Migration</a></li>
-      </ul>
-      <p>Rules</p>
-      <ul>
-        <li><a href="configuration.html">Configuration</a></li>
-        <li><a href="rules.html" aria-current="page">Rule files</a></li>
-        <li><a href="templates.html">Templates</a></li>
-        <li><a href="evaluation.html">Evaluation</a></li>
-        <li><a href="unit-tests.html">Unit tests</a></li>
-        <li><a href="replay.html">Replay</a></li>
-      </ul>
-      <p>Notifications</p>
-      <ul>
-        <li><a href="alertmanager.html">Routes and silences</a></li>
-        <li><a href="channels.html">Notification channels</a></li>
-        <li><a href="digests.html">Digests</a></li>
-        <li><a href="high-availability.html">High availability</a></li>
-      </ul>
-      <p>Reference</p>
-      <ul>
-        <li><a href="web-interface.html">Web interface</a></li>
-        <li><a href="security.html">Passwords and HTTPS</a></li>
-        <li><a href="command-line.html">Command line</a></li>
-        <li><a href="api.html">HTTP API and metrics</a></li>
-        <li><a href="api-reference.html">API reference</a></li>
-      </ul>
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html" aria-current="page">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+      </details>
     </nav>
 
     <main id="main">
@@ -109,7 +118,7 @@
           <dt><code>concurrency</code> <span>default: 1</span></dt>
           <dd>Number of rules evaluated at the same time.</dd>
           <dt><code>eval_offset</code></dt>
-          <dd>Evaluate at this offset within the interval. With <code>interval: 1h</code> and <code>eval_offset: 10m</code>, the group is evaluated at ten past each hour.</dd>
+          <dd>Evaluate at this offset within the interval. With <code>interval: 1h</code> and <code>eval_offset: 10m</code>, the group is evaluated at ten past each hour. The group must have its own <code>interval</code>.</dd>
           <dt><code>eval_delay</code></dt>
           <dd>Query the data as it was this long ago, for data that arrives late. Prometheus calls it <code>query_offset</code>, which also works.</dd>
           <dt><code>eval_alignment</code></dt>
@@ -117,9 +126,9 @@
           <dt><code>params</code></dt>
           <dd>URL parameters added to every query, as lists: <code>nocache: ["1"]</code>. With VictoriaMetrics, <code>step</code> is how far to look back for the last sample, <code>5m</code> by default as in vmalert.</dd>
           <dt><code>headers</code></dt>
-          <dd>HTTP headers added to every query. They replace those of the data source with the same name.</dd>
+          <dd>HTTP headers added to every query. They replace those of the data source with the same name. It is a list, such as <code>["AccountID: 1"]</code>.</dd>
           <dt><code>notifier_headers</code></dt>
-          <dd>HTTP headers added when the alerts of the group are sent to the Alertmanagers.</dd>
+          <dd>HTTP headers added when the alerts of the group are sent to the Alertmanagers, as a list too.</dd>
           <dt><code>debug</code> <span>default: false</span></dt>
           <dd>Log every evaluation.</dd>
         </dl>
@@ -152,6 +161,7 @@
       <p>These files are valid for one of the tools, but bealerted refuses them because a part would be ignored:</p>
       <ul>
         <li>a recording rule with <code>for</code>, <code>keep_firing_for</code> or <code>annotations</code>, which vmalert accepts;</li>
+        <li>a template with <code>$alertID</code> or <code>$groupID</code>, which only <a href="templates.html#unsupported">vmalert</a> has;</li>
         <li>two identical rules in a group, which Prometheus accepts.</li>
       </ul>
       <p>Groups with <code>type: graphite</code> are not supported.</p>

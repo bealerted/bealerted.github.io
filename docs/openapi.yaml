@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: bealerted API
-  version: 0.5.0
+  version: 0.6.1
   description: |
     Read the rules and the alerts, send alerts, and manage the silences of
     [bealerted](https://bealerted.github.io/docs/).
@@ -27,7 +27,7 @@ servers:
         enum: [http, https]
       address:
         default: localhost:8880
-        description: Address of --listen
+        description: Address of `listen`, in `web`
 security:
   - {}
   - password: []
@@ -99,6 +99,8 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/PrometheusError'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
   /api/v1/alerts:
     get:
       tags: [Rules]
@@ -128,6 +130,8 @@ paths:
                         type: array
                         items: {$ref: '#/components/schemas/RuleAlert'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
 
   /api/v2/alerts:
     get:
@@ -159,6 +163,8 @@ paths:
                 items: {$ref: '#/components/schemas/Alert'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoAlertmanager'}
     post:
       tags: [Alerts]
@@ -187,6 +193,8 @@ paths:
         '200': {description: All the alerts are accepted. The answer is empty}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoAlertmanager'}
         '413': {$ref: '#/components/responses/TooLarge'}
   /api/v2/alerts/groups:
@@ -221,6 +229,8 @@ paths:
                 items: {$ref: '#/components/schemas/AlertGroup'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoAlertmanager'}
 
   /api/v2/silences:
@@ -261,6 +271,8 @@ paths:
                 items: {$ref: '#/components/schemas/Silence'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoAlertmanager'}
     post:
       tags: [Silences]
@@ -305,6 +317,8 @@ paths:
                   silenceID: {type: string, format: uuid}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '404':
           description: No silence has this `id`, or the configuration has no `route`
           content:
@@ -333,6 +347,8 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Silence'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoSilence'}
     delete:
       tags: [Silences]
@@ -347,6 +363,8 @@ paths:
       responses:
         '200': {description: The silence is over. The answer is empty}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoSilence'}
 
   /api/v2/receivers:
@@ -380,6 +398,8 @@ paths:
                       example: {name: team-db}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoAlertmanager'}
   /api/v2/status:
     get:
@@ -397,6 +417,8 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Status'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoAlertmanager'}
 
   /-/reload:
@@ -413,8 +435,9 @@ paths:
       responses:
         '200': {$ref: '#/components/responses/OK'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '403':
-          description: The feature `http_reload` is disabled in the configuration
+          description: The feature `http_reload` is disabled in the configuration, the host name is not in `allowed_hosts`, or the page of another site asks for the reload
           content:
             text/plain:
               schema: {type: string}
@@ -457,9 +480,11 @@ paths:
             text/plain:
               schema: {type: string}
               example: |
-                bealerted_alerts{state="firing"} 2
-                bealerted_alerts{state="pending"} 0
+                bealerted_alerts{file="/etc/bealerted/rules.yml",group="api",rule="HighLatency",state="firing"} 2
+                bealerted_alerts{file="/etc/bealerted/rules.yml",group="api",rule="HighLatency",state="pending"} 0
         '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
         '404':
           description: The feature `metrics` is disabled in the configuration
           content:
@@ -522,6 +547,16 @@ components:
         text/plain:
           schema: {type: string}
           example: a valid user name and password are required
+    Forbidden:
+      description: The host name of the request is not in `allowed_hosts`, or the page of another site asks for a change
+      content:
+        text/plain:
+          schema: {type: string}
+    TooManyRequests:
+      description: There are more requests than `rate_limit` allows
+      content:
+        text/plain:
+          schema: {type: string}
     NoAlertmanager:
       description: The configuration has no `route`
       content:
@@ -762,7 +797,7 @@ components:
           description: The fields that Alertmanager has and bealerted does not are empty
           required: [version, goVersion, revision, branch, buildUser, buildDate]
           properties:
-            version: {type: string, example: 0.5.0}
+            version: {type: string, example: 0.6.1}
             goVersion: {type: string, example: go1.26.12}
             revision: {type: string, example: ''}
             branch: {type: string, example: ''}
