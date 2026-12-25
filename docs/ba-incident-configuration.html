@@ -128,6 +128,7 @@ web:
 
       <h2 id="database">Database</h2>
       <p>SQLite is enough for most teams: it is a file, without any server to install. With MySQL, MariaDB or PostgreSQL, create an empty database, and a user that can create tables in it. ba-incident does the rest, at the first start and at each upgrade.</p>
+      <p>Make a <a href="ba-incident-backups.html">backup</a> before an upgrade: once a new version has updated the database, such as 0.11.0, the older ones refuse it.</p>
       <dl class="fields">
         <dt><code>type</code> <span>default: sqlite</span></dt>
         <dd><code>sqlite</code>, <code>mysql</code>, also for MariaDB, or <code>postgresql</code>.</dd>

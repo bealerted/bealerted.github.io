@@ -258,7 +258,7 @@ web:
         <dt><code>ba_status_subscriptions</code></dt>
         <dd>People who wait, by <code>product</code>.</dd>
         <dt><code>ba_status_subscription_messages_total</code></dt>
-        <dd>Messages to them, by <code>result</code>: <code>sent</code> or <code>failed</code>. One that failed is sent again later.</dd>
+        <dd>Messages to them, by <code>result</code>: <code>sent</code>, <code>failed</code> or <code>unknown</code>. One that failed is sent again later, not one that is unknown: it may have arrived.</dd>
         <dt><code>ba_status_cluster_peer_up</code></dt>
         <dd>1 if the instance <code>peer</code> answers, else 0.</dd>
         <dt><code>ba_status_cluster_position</code></dt>
