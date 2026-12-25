@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BeAlerted: open source alerting for Prometheus and VictoriaMetrics</title>
-  <meta name="description" content="Open source alerting for Prometheus, VictoriaMetrics and VictoriaLogs. Evaluates your rules and notifies people, in place of vmalert and Alertmanager.">
+  <meta name="description" content="Open source alerting for Prometheus, VictoriaMetrics and VictoriaLogs. Evaluates your rules and notifies people, in place of vmalert and Alertmanager, with other programs for the work around the alerts.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="BeAlerted">
   <meta property="og:description" content="Open source alerting for Prometheus, VictoriaMetrics and VictoriaLogs. Evaluates your rules and notifies people.">
@@ -22,6 +22,7 @@
     <a class="name" href="./"><img src="favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
     <nav aria-label="Main">
       <a href="docs/">Documentation</a>
+      <a href="#programs">Programs</a>
       <a href="#roadmap">Roadmap</a>
       <a href="https://github.com/bealerted/bealerted">GitHub</a>
     </nav>
@@ -30,7 +31,7 @@
   <main id="main">
     <section class="hero wrap">
       <h1>Alerting for Prometheus and VictoriaMetrics, fully open source</h1>
-      <p class="lead">bealerted evaluates your rules, then groups the alerts and notifies the right people. It replaces vmalert, Alertmanager, or both, with the files you already have.</p>
+      <p class="lead">bealerted evaluates your rules, then groups the alerts and notifies the right people. It replaces vmalert, Alertmanager, or both, with the files you already have. Around it, <a href="#programs">seven other programs</a> will handle the rest: dashboard, status page, incidents and more.</p>
       <p class="status"><strong>bealerted is young.</strong> Its <a href="https://github.com/bealerted/bealerted/releases">first releases</a> are available. Do not rely on it alone for monitoring.</p>
       <p class="actions">
         <a class="button" href="docs/">Get started</a>
@@ -93,7 +94,7 @@ receivers:
     </section>
 
     <section class="wrap" aria-labelledby="today-title">
-      <h2 id="today-title">What it does</h2>
+      <h2 id="today-title">What bealerted does today</h2>
       <div class="features">
         <div>
           <h3>Evaluate rules</h3>
@@ -139,12 +140,41 @@ receivers:
       </div>
     </section>
 
+    <section class="wrap" id="programs" aria-labelledby="family-title">
+      <h2 id="family-title">One service, seven programs around it</h2>
+      <p>bealerted works alone, and will always do. These programs will add what a team needs around its alerts. Each one only needs bealerted, never another one: install those that you want. They are not published yet.</p>
+      <div class="family">
+        <p class="core"><strong>bealerted</strong><span>Evaluates the rules, groups the alerts and notifies people</span></p>
+        <ul aria-label="Programs that use bealerted">
+          <li><a href="docs/ba-tool.html"><strong>ba-tool</strong></a><span>Use and check bealerted from a terminal</span></li>
+          <li><a href="docs/ba-dashboard.html"><strong>ba-dashboard</strong></a><span>Follow and handle the firing alerts</span></li>
+          <li><a href="docs/ba-display.html"><strong>ba-display</strong></a><span>Show the alerts on a screen, in a web page or in a README</span></li>
+          <li><a href="docs/ba-incident.html"><strong>ba-incident</strong></a><span>Keep a log of each incident, and learn from the previous ones</span></li>
+          <li><a href="docs/ba-status.html"><strong>ba-status</strong></a><span>Tell your customers whether your products work</span></li>
+          <li><a href="docs/ba-inventory.html"><strong>ba-inventory</strong></a><span>Know which versions run, and which updates exist</span></li>
+          <li><a href="docs/ba-action.html"><strong>ba-action</strong></a><span>Run your own action when several conditions are met</span></li>
+        </ul>
+      </div>
+      <p class="more">Some do more together: ba-status can show the public messages of ba-incident, for example. See the <a href="docs/programs.html">overview of the programs</a>.</p>
+    </section>
+
     <section class="wrap" id="roadmap" aria-labelledby="road-title">
       <h2 id="road-title">Roadmap</h2>
-      <p>bealerted now replaces vmalert and Alertmanager. These features come next, in no particular order. The list is open: <a href="https://github.com/bealerted/bealerted/issues">tell us what you are missing</a>.</p>
+      <p>bealerted now replaces vmalert and Alertmanager. The other programs and new features come next. The list is open: <a href="https://github.com/bealerted/bealerted/issues">tell us what you are missing</a>.</p>
+      <h3>The programs, in this order</h3>
+      <ol class="steps">
+        <li><a href="docs/ba-tool.html">ba-tool</a>: it takes the commands that check and test the files, then manages the alerts, the silences and the routes. <strong>In progress.</strong></li>
+        <li><a href="docs/ba-dashboard.html">ba-dashboard</a>: bealerted also learns to tell each change at once, for all the pages that follow the alerts.</li>
+        <li><a href="docs/ba-display.html">ba-display</a>: screens, widgets and images.</li>
+        <li><a href="docs/ba-incident.html">ba-incident</a>: incidents, messages, maintenances and backups.</li>
+        <li><a href="docs/ba-status.html">ba-status</a>: the status page, which can show the messages of ba-incident.</li>
+        <li><a href="docs/ba-inventory.html">ba-inventory</a>: versions, updates and vulnerabilities.</li>
+        <li><a href="docs/ba-action.html">ba-action</a>: last, as a wrong action can do more harm than an alert.</li>
+      </ol>
+      <h3>New features of bealerted, without a particular order</h3>
       <div class="features">
         <div>
-          <h3>Less noise</h3>
+          <h4>Less noise</h4>
           <ul>
             <li>Noisy alerts: a page with those that fire too often, end at once or last for weeks.</li>
             <li>Unstable alerts: one message when an alert keeps starting and ending, instead of one each time.</li>
@@ -152,34 +182,33 @@ receivers:
           </ul>
         </div>
         <div>
-          <h3>No missed alert</h3>
+          <h4>No missed alert</h4>
           <ul>
             <li>A fallback receiver, if a channel refuses a message or does not answer.</li>
             <li>Missing data: a warning when a rule no longer finds the series that it had.</li>
           </ul>
         </div>
         <div>
-          <h3>Daily work</h3>
+          <h4>Daily work</h4>
           <ul>
             <li>Recurring silences, such as every Sunday from 2 to 4 am.</li>
-            <li>A route simulator in ba-ui: give labels, and see who is notified, or what mutes the alert.</li>
+            <li>A route simulator in ba-ui and ba-tool: give labels, and see who is notified, or what mutes the alert.</li>
             <li>The graph of an alert in ba-ui, around the time when it fired.</li>
           </ul>
         </div>
         <div>
-          <h3>More systems</h3>
+          <h4>More systems</h4>
           <ul>
             <li>Kubernetes: rules from <code>PrometheusRule</code> objects, and discovery of the servers.</li>
             <li>Loki, with rules in LogQL.</li>
           </ul>
         </div>
       </div>
-      <p class="more">Other programs will also come around bealerted, such as a dashboard, a status page and a log of the incidents. See the <a href="docs/programs.html">companion programs</a>.</p>
     </section>
 
     <section class="wrap" aria-labelledby="open-title">
       <h2 id="open-title">Open source, not open core</h2>
-      <p>There is no paid edition, and no feature is held back for one. bealerted is licensed under the <a href="https://github.com/bealerted/bealerted/blob/main/LICENSE">AGPL-3.0-or-later</a>, and contributors keep their copyright.</p>
+      <p>There is no paid edition, and no feature or program is held back for one. bealerted and its programs are licensed under the <a href="https://github.com/bealerted/bealerted/blob/main/LICENSE">AGPL-3.0-or-later</a>, and contributors keep their copyright.</p>
       <p>Contributions are welcome, including those made with AI tools. Start with the <a href="https://github.com/bealerted/bealerted/blob/main/CONTRIBUTING.md">contributing guide</a>.</p>
     </section>
   </main>

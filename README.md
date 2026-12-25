@@ -4,7 +4,7 @@ Website of [bealerted](https://github.com/bealerted/bealerted), open source
 alerting for Prometheus, VictoriaMetrics and VictoriaLogs.
 
 The documentation is in `docs/`. It describes the `main` branch of bealerted: update
-both together. The navigation is repeated in each page.
+both together. Each program around bealerted has its own page, even before it exists. The navigation is repeated in each page.
 
 Plain HTML and CSS: no build step, no external resources, and no JavaScript except in the API
 reference. This page shows `docs/openapi.yaml`, to update with the API of bealerted, with

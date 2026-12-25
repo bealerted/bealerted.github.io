@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ba-incident - BeAlerted documentation</title>
+  <meta name="description" content="The log of the response to an incident: messages, public or not, and the previous incidents that look like it.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="ba-incident - BeAlerted documentation">
+  <meta property="og:description" content="The log of the response to an incident: messages, public or not, and the previous incidents that look like it.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+        <p>Other programs</p>
+        <ul>
+          <li><a href="programs.html">Overview</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html" aria-current="page">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>ba-incident</h1>
+      <p class="status"><strong>ba-incident does not exist yet.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
+      <p>The log of the response to an incident. The technical team turns one or several alerts into an incident, then adds messages until it is solved.</p>
+      <h2 id="goal">What it will do</h2>
+      <ul>
+        <li><strong>Messages, internal or public.</strong> The public ones can be sent by the <a href="channels.html">receivers</a> of bealerted.</li>
+        <li><strong>Memory:</strong> closed incidents are kept with all their steps. When similar alerts fire, with the same name and labels in common, they are suggested, with the reason.</li>
+        <li><strong>Planned maintenances</strong>, which create the silence in bealerted.</li>
+        <li><strong>Your choice of storage:</strong> SQLite by default, MySQL or PostgreSQL.</li>
+        <li><strong>Backups</strong> to a directory or to an S3 storage, and an alert if one fails: this knowledge is valuable.</li>
+      </ul>
+      <h2 id="needs">What it needs</h2>
+      <p>ba-incident only needs bealerted, never another program. Everything above works with bealerted alone.</p>
+      <p>If you also have these programs, they add something to it:</p>
+      <ul>
+        <li><a href="ba-status.html">ba-status</a>: the public messages and the maintenances are also on your status page.</li>
+        <li><a href="ba-action.html">ba-action</a>: a button runs the action that solved a similar alert.</li>
+      </ul>
+      <p class="next">Next: <a href="ba-status.html">ba-status</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
