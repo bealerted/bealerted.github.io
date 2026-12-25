@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Companion programs - BeAlerted documentation</title>
+  <meta name="description" content="The programs planned around bealerted: command line, dashboard, screens, status page, incidents, inventory and automatic actions.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Companion programs - BeAlerted documentation">
+  <meta property="og:description" content="The programs planned around bealerted: command line, dashboard, screens, status page, incidents, inventory and automatic actions.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="./">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+        <p>Project</p>
+        <ul>
+          <li><a href="programs.html" aria-current="page">Companion programs</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Companion programs</h1>
+      <p class="status"><strong>These programs do not exist yet.</strong> This page tells where the project goes. The details will change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
+      <p>bealerted evaluates the rules and notifies people. Other programs will use it for the rest of the work around an alert, each with its own binary. You will install only those that you need.</p>
+      <div class="table" tabindex="0" role="region" aria-label="Companion programs">
+        <table>
+          <thead><tr><th scope="col">Program</th><th scope="col">Type</th><th scope="col">Goal</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#tool"><code>ba-tool</code></a></td><td>Command</td><td>Use and check bealerted from a terminal</td></tr>
+            <tr><td><a href="#dashboard"><code>ba-dashboard</code></a></td><td>Service</td><td>Follow the firing alerts, with filters and actions</td></tr>
+            <tr><td><a href="#display"><code>ba-display</code></a></td><td>Service</td><td>Show the alerts on a wall screen, in another page or in a README</td></tr>
+            <tr><td><a href="#status"><code>ba-status</code></a></td><td>Service</td><td>Tell your customers whether your products work</td></tr>
+            <tr><td><a href="#incident"><code>ba-incident</code></a></td><td>Service</td><td>Keep a log of each incident, and learn from the previous ones</td></tr>
+            <tr><td><a href="#inventory"><code>ba-inventory</code></a></td><td>Service</td><td>Know which versions run, and which updates exist</td></tr>
+            <tr><td><a href="#action"><code>ba-action</code></a></td><td>Service</td><td>Run your own action when several conditions are met</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>bealerted does not need them: if one of them stops, your alerts are still evaluated and sent.</li>
+        <li>bealerted and these programs evolve together. Its API will get what they need, even if Alertmanager and vmalert have nothing similar.</li>
+        <li>Like bealerted, they are open source, without a paid edition.</li>
+      </ul>
+
+      <h2 id="tool">ba-tool</h2>
+      <p>The equivalent of <code>amtool</code> and <code>vmalert-tool</code>, made for bealerted. From a terminal or a script, you will list the alerts, manage the silences, see which receiver gets an alert, and check or test your files.</p>
+      <p>Until then, <code>amtool</code> <a href="alertmanager.html#mute">works with bealerted</a>, which also has its own commands to <a href="command-line.html#check">check</a> the files and <a href="unit-tests.html">test the rules</a>.</p>
+
+      <h2 id="dashboard">ba-dashboard</h2>
+      <p>A page with the alerts that are firing now, in the spirit of <a href="https://github.com/prymitive/karma">karma</a>. It is for the people who handle the alerts: they filter them, open them and act on them. <a href="web-interface.html">ba-ui</a> remains the interface to manage one bealerted, with its rules, data sources and history.</p>
+
+      <h2 id="display">ba-display</h2>
+      <p>The same alerts, for places where nobody can click or scroll:</p>
+      <ul>
+        <li><strong>Screens</strong>, for example on the wall of an office. Everything fits on the screen and follows the alerts by itself.</li>
+        <li><strong>Widgets</strong>, to show one or several alerts in another web page, in an <code>iframe</code>.</li>
+        <li><strong>Images</strong> that follow the state of an alert, for example in a README on GitHub.</li>
+      </ul>
+
+      <h2 id="status">ba-status</h2>
+      <p>A status page for your customers, on the internet or on your own network. You choose which alerts mean that a product is degraded, and which ones mean that it is unavailable. The customers see the state of the products, not your alerts.</p>
+      <p>They will be able to subscribe, to know by email or in their browser that a product works again.</p>
+
+      <h2 id="incident">ba-incident</h2>
+      <p>The log of the response to an incident. The technical team turns one or several alerts into an incident, then adds messages until it is solved.</p>
+      <ul>
+        <li>Each message is internal or public. A public one can be sent by <a href="channels.html">notification channels</a>, shown on the page of the incident in <a href="#status">ba-status</a>, or both.</li>
+        <li>Closed incidents are kept with all their steps. When similar alerts fire, ba-incident suggests them, to find again what worked.</li>
+        <li>This knowledge is valuable, so backups are part of the program.</li>
+      </ul>
+
+      <h2 id="inventory">ba-inventory</h2>
+      <p>The list of your internal services. For each one, you give the address that tells its version, and the page of its project, on GitHub or elsewhere. ba-inventory compares them, and can create an alert when there is an update.</p>
+
+      <h2 id="action">ba-action</h2>
+      <p>Runs an action that you define when several conditions are met together, for example when an alert is firing and a metric is above 9,000. As a wrong action can do more harm than the alert, limits and a trial mode come before anything else.</p>
+
+      <h2 id="together">An example with all of them</h2>
+      <ol>
+        <li>A queue is stuck. bealerted notifies the team, and the alert appears in ba-dashboard and on the screens of ba-display.</li>
+        <li>ba-action restarts the program that reads the queue, as the team planned. This time, it is not enough.</li>
+        <li>ba-status shows to the customers that the product is degraded.</li>
+        <li>The team opens an incident in ba-incident. It suggests the one of last month, which came after an update.</li>
+        <li>ba-inventory shows that this program runs an old version, and that a newer one exists.</li>
+        <li>The team updates it and writes a public message. The customers who subscribed learn that the product works again.</li>
+      </ol>
+      <p>The features planned for bealerted itself are in the <a href="../#roadmap">roadmap</a>.</p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
