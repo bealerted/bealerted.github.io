@@ -129,6 +129,8 @@ th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line);
 .features { display: grid; gap: 2rem 3rem; margin-top: 2rem; }
 .features ul { margin: 0; padding-left: 1.25rem; }
 .features li + li { margin-top: 0.35rem; }
+.more { margin-top: 2rem; }
+td:first-child a code { white-space: nowrap; }
 
 @media (min-width: 48rem) {
   .docs { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 3.5rem; }
