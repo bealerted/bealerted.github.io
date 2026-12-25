@@ -847,7 +847,7 @@ receivers:
             <tr><td><code>callback_id</code>*</td><td></td><td>Identifier of the message for the buttons</td></tr>
             <tr><td><code>link_names</code></td><td><code>false</code></td><td>Turn <code>@name</code> and <code>#name</code> into links</td></tr>
             <tr><td><code>mrkdwn_in</code></td><td><code>fallback</code>, <code>pretext</code>, <code>text</code></td><td>Texts written in the format of Slack</td></tr>
-            <tr><td><code>update_message</code></td><td><code>false</code></td><td>Change the first message of a group instead of sending new ones. Requires a token</td></tr>
+            <tr><td><code>update_message</code></td><td><code>false</code></td><td>Change the first message of a group instead of sending new ones. If it was deleted, a new one replaces it. Requires a token</td></tr>
             <tr><td><code>post_updates_to_thread</code></td><td><code>false</code></td><td>Send the changes of a group in the thread of its first message. Requires a token</td></tr>
             <tr><td><code>timeout</code></td><td><code>30s</code></td><td>Maximum duration of an attempt</td></tr>
             <tr><td><code>send_resolved</code></td><td><code>false</code></td><td>Also notify the end of the alerts</td></tr>

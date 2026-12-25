@@ -59,6 +59,7 @@
       <p>Anyone who can use the <a href="api.html">API</a> or <a href="web-interface.html">ba-ui</a> can silence your alerts. By default, only the machine of bealerted can. Before you open them to a team, ask for a password and use HTTPS. This needs bealerted 0.3.0 or later.</p>
       <p>The settings are those of the <code>--web.config.file</code> of Prometheus, Alertmanager and their exporters. If you already have such a file, use it as it is, with <code>config_file</code> in <a href="configuration.html#web"><code>web</code></a> or the option <code>--web-config-file</code>.</p>
 
+      <p>Without a password, limit who can connect, but also protect the browsers that can: a page of another site can use a name that it points to the address of your bealerted, to read the alerts or to create a silence. This is called DNS rebinding, and a password prevents it.</p>
       <h2 id="start">Set it up</h2>
       <ol>
         <li>Compute the hash of each password with <code>htpasswd</code>, from the package <code>apache2-utils</code> or <code>httpd-tools</code>. It asks for the password, then shows the user name, a colon and the hash:

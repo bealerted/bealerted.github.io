@@ -71,7 +71,7 @@
     period: 7d
     group_by: [alertname, team]</code></pre>
       <p>The first one sends the critical alerts of the night on working days, and nothing if there was none. The second one is always sent, even to say that there is nothing to report.</p>
-      <p>The page <b>Digests</b> of the <a href="web-interface.html">web interface</a> shows when each one is next, and how the last one went. <b>Preview</b> shows its text with the alerts of now, and <b>Send now</b> sends it at once.</p>
+      <p>The page <b>Digests</b> of the <a href="web-interface.html">web interface</a> shows when each one is next, and how the last one went. <b>Preview</b> shows its text with the alerts of now, <b>Send a test</b> sends it to one channel or all of them, with a title that starts with <code>[TEST]</code>, and <b>Send now</b> sends it at once as it is. Both send it even if there is no alert, and the next one is still sent.</p>
 
       <h2 id="settings">Settings</h2>
       <dl class="fields">
