@@ -103,6 +103,8 @@ web:
         <dd>Labels that make a card, unless someone chooses others on the page. With <code>[]</code>, all the alerts are in one card.</dd>
         <dt id="read-only"><code>read_only</code> <span>default: false</span></dt>
         <dd>Refuse to create, change or end silences.</dd>
+        <dt><code>accounts</code></dt>
+        <dd>Who can log in, and who can change the silences. See <a href="#accounts">Accounts</a>.</dd>
         <dt><code>web</code></dt>
         <dd>Address and protection of the page. See <a href="#web">Protect the page</a>.</dd>
       </dl>
@@ -129,18 +131,39 @@ web:
       </ul>
 
       <h2 id="web">Protect the page</h2>
-      <p>By default, only the machine of ba-dashboard can open the page. Whoever opens it can silence the alerts of all the servers, unless <code>read_only</code> is set. Before you open it to a team, ask for a password and use HTTPS:</p>
-      <pre tabindex="0" aria-label="Passwords and HTTPS of ba-dashboard"><code>web:
+      <p>By default, only the machine of ba-dashboard can open the page. Whoever opens it can silence the alerts of all the servers, unless <code>read_only</code> is set. Before you open it to a team, add <a href="#accounts">accounts</a> and use HTTPS, here or on a proxy:</p>
+      <pre tabindex="0" aria-label="HTTPS of ba-dashboard"><code>web:
   listen: :8881
   tls_server_config:
     cert_file: server.crt
-    key_file: server.key
-  basic_auth_users:
-    alice: HASH_OF_ALICE</code></pre>
-      <p><code>web</code> has the <a href="configuration.html#web">same settings</a> as in bealerted, with <code>localhost:8881</code> as default address, and <a href="security.html">Passwords and HTTPS</a> explains them. The name <code>alice</code> becomes the author of the silences that this person creates.</p>
+    key_file: server.key</code></pre>
+      <p><code>web</code> has the <a href="configuration.html#web">same settings</a> as in bealerted, with <code>localhost:8881</code> as default address, and <a href="security.html">Passwords and HTTPS</a> explains them.</p>
+
+      <h2 id="accounts">Accounts</h2>
+      <p>From version 0.10.0, each person can have an account. The page then asks to log in, and has a button to log out.</p>
+      <pre tabindex="0" aria-label="Accounts of ba-dashboard"><code>accounts:
+  users:
+    - name: alice
+      password_hash: HASH_OF_ALICE
+      role: editor
+    - name: bob
+      password_hash: HASH_OF_BOB</code></pre>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>It becomes the author of the silences that this person creates.</dd>
+        <dt><code>password_hash</code> <span>required</span></dt>
+        <dd>Hash of the password, from <code>htpasswd -nBC 10 alice</code>: see <a href="security.html">Passwords and HTTPS</a>. Only copy what follows the colon.</dd>
+        <dt><code>role</code> <span>default: viewer</span></dt>
+        <dd>An <code>editor</code> changes the silences, a <code>viewer</code> only reads.</dd>
+        <dt><code>session_duration</code> <span>default: 7d</span></dt>
+        <dd>Next to <code>users</code>: how long a person stays logged in, at least <code>1m</code>. A restart of ba-dashboard also asks to log in again.</dd>
+      </dl>
+      <p>A program, such as the Prometheus that reads <code>/metrics</code>, sends the name and the password of an account with HTTP basic authentication.</p>
+      <p>Two ba-dashboard with accounts need two host names. On the same one, even with another port, logging in to one logs out of the other.</p>
+      <p>The <code>basic_auth_users</code> of <code>web</code> still work, but not with <code>accounts</code>: the browser asks for the password, and everyone can change the silences.</p>
 
       <h2 id="reload">Reload</h2>
-      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. Only a change of the address in <code>web</code> needs a restart, as does starting or stopping to use passwords or HTTPS.</p>
+      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. Only a change of the address in <code>web</code> needs a restart, as does starting or stopping to use accounts, passwords or HTTPS.</p>
 
       <h2 id="metrics">Metrics</h2>
       <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>

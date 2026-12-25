@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ba-incident - BeAlerted documentation</title>
-  <meta name="description" content="The log of the response to an incident: messages, public or not, and the previous incidents that look like it.">
+  <meta name="description" content="The log of the response to an incident: messages, public or not, similar incidents of the past, and planned maintenances.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="ba-incident - BeAlerted documentation">
-  <meta property="og:description" content="The log of the response to an incident: messages, public or not, and the previous incidents that look like it.">
+  <meta property="og:description" content="The log of the response to an incident: messages, public or not, similar incidents of the past, and planned maintenances.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
@@ -30,14 +30,20 @@
     <nav class="docs-nav" aria-label="Documentation">
       <details>
         <summary>Menu</summary>
-        <p>Programs</p>
+        <p>ba-incident</p>
+        <ul>
+          <li><a href="ba-incident.html" aria-current="page">Incidents and maintenances</a></li>
+          <li><a href="ba-incident-configuration.html">Installation and settings</a></li>
+          <li><a href="ba-incident-backups.html">Backups</a></li>
+        </ul>
+        <p class="others">Programs</p>
         <ul>
           <li><a href="./">All programs</a></li>
           <li><a href="get-started.html">bealerted</a></li>
           <li><a href="ba-tool.html">ba-tool</a></li>
           <li><a href="ba-dashboard.html">ba-dashboard</a></li>
           <li><a href="ba-display.html">ba-display</a></li>
-          <li><a href="ba-incident.html" aria-current="page">ba-incident</a></li>
+          <li><a href="ba-incident.html" aria-current="true">ba-incident</a></li>
           <li><a href="ba-status.html">ba-status</a></li>
           <li><a href="ba-inventory.html">ba-inventory</a></li>
           <li><a href="ba-action.html">ba-action</a></li>
@@ -48,24 +54,66 @@
 
     <main id="main">
       <h1>ba-incident</h1>
-      <p class="status"><strong>ba-incident does not exist yet.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
-      <p>The log of the response to an incident. The technical team turns one or several alerts into an incident, then adds messages until it is solved.</p>
-      <h2 id="goal">What it will do</h2>
+      <p>ba-incident keeps the log of the response to each incident. The team turns alerts into an incident, writes what it finds and does, and tells the customers if needed. The next time, the log helps to solve the same problem faster.</p>
+      <p>It exists from version 0.10.0. It only needs bealerted, and also accepts an Alertmanager, except for the <a href="#public">public messages</a>.</p>
+      <img src="ba-incident.png" width="1200" height="760" alt="An incident in ba-incident: the messages of the team, one of them public and sent to the customers, its two alerts, and a similar incident of the past with its last message.">
+
+      <h2 id="start">Try it</h2>
+      <ol>
+        <li>Install <code>ba-utils</code>, the package or the archive: see <a href="ba-incident-configuration.html#install">Installation</a>.</li>
+        <li>Write the address of your bealerted in <code>ba-incident.yml</code>:
+          <pre tabindex="0" aria-label="Smallest configuration of ba-incident"><code>servers:
+  - name: main
+    url: http://localhost:8880</code></pre></li>
+        <li>Start it, then open <a href="http://localhost:8883/">localhost:8883</a>:
+          <pre tabindex="0" aria-label="Start ba-incident"><code>ba-incident run --config ba-incident.yml</code></pre></li>
+      </ol>
+      <p>The incidents are in the file <code>ba-incident.db</code>, next to the configuration. For a team, choose <a href="ba-incident-configuration.html#database">another database</a> if you prefer, and set up <a href="ba-incident-configuration.html#accounts">accounts</a> and <a href="ba-incident-backups.html">backups</a>.</p>
+
+      <h2 id="incidents">Incidents</h2>
+      <p>On the page <em>Alerts</em>, choose one or several alerts, then <em>Create an incident</em> or <em>Add to an incident</em>. An incident can also start without any alert, such as after a call from a customer.</p>
       <ul>
-        <li><strong>Messages, internal or public.</strong> The public ones can be sent by the <a href="channels.html">receivers</a> of bealerted.</li>
-        <li><strong>Memory:</strong> closed incidents are kept with all their steps. When similar alerts fire, with the same name and labels in common, they are suggested, with the reason.</li>
-        <li><strong>Planned maintenances</strong>, which create the silence in bealerted.</li>
-        <li><strong>Your choice of storage:</strong> SQLite by default, MySQL or PostgreSQL.</li>
-        <li><strong>Backups</strong> to a directory or to an S3 storage, and an alert if one fails: this knowledge is valuable.</li>
+        <li><strong>The log</strong> has the messages, the changes of status (<em>Investigating</em>, <em>Identified</em>, <em>Monitoring</em>, <em>Resolved</em>) and who did what. A message can be corrected later.</li>
+        <li><strong>The alerts</strong> tell whether they still fire. An alert is in one open incident at most.</li>
+        <li><strong>You decide when it ends.</strong> When all its alerts are over, the page says it, but the incident stays open until you set it to <em>Resolved</em>.</li>
+        <li><strong>Nothing is lost:</strong> the resolved incidents stay, with a search on their title.</li>
       </ul>
-      <h2 id="needs">What it needs</h2>
-      <p>ba-incident only needs bealerted, never another program. Everything above works with bealerted alone.</p>
-      <p>If you also have these programs, they add something to it:</p>
+
+      <h2 id="similar">Similar incidents</h2>
+      <p>For each alert without an incident, when you create one, and on its page, ba-incident suggests the incidents that look like it, open ones included. It shows why, and their last message, which often tells the solution.</p>
+      <p>An incident is similar if it had an alert with the same name, and at least one other label in common. The 5000 most recent alerts that have these names are compared.</p>
+
+      <h2 id="public">Public messages</h2>
+      <p>A message is for the team only, unless you choose <em>Everyone (public)</em>. You then choose who gets it, among the <a href="channels.html">receivers</a> of bealerted that your configuration allows:</p>
+      <pre tabindex="0" aria-label="Receivers of the public messages"><code>public_receivers:
+  - receiver: customers   # One of the receivers of bealerted.
+    name: Customers</code></pre>
+      <ul>
+        <li><strong>The title of the team is never sent.</strong> A public message has its own title, and the status.</li>
+        <li><strong>The log tells who got it.</strong> If a channel failed, <em>Send again</em> only uses this one.</li>
+        <li><strong>If the answer is lost</strong>, the log says <em>Maybe not sent</em>. Nothing is sent again without you, as it could come twice.</li>
+        <li>This needs bealerted 0.10.0 or later. The channels that open an incident for each message, such as PagerDuty, do not get them.</li>
+      </ul>
+
+      <h2 id="maintenances">Planned maintenances</h2>
+      <p>On the page <em>Maintenances</em>, give a start, an end, and the labels of the alerts that must stay quiet. <em>Preview the alerts</em> shows those that match now.</p>
+      <ul>
+        <li><strong>The silence is created at once</strong> on each server that you choose. It works even if ba-incident is stopped that day.</li>
+        <li><strong>The silence follows the maintenance:</strong> if you change, end or cancel it, the silence changes too.</li>
+        <li><strong>If a server does not answer</strong>, the page says it, and ba-incident tries again until it does.</li>
+        <li><strong>If someone ends the silence on the server</strong>, it stays so. The page tells it, with a button to mute again.</li>
+      </ul>
+
+      <h2 id="outage">If a server no longer answers</h2>
+      <p>The page says it, and the alerts of this server are never considered over: an outage never closes anything. If the database no longer answers, the page says it too and no change is accepted.</p>
+
+      <h2 id="needs">With the other programs</h2>
+      <p>ba-incident never needs another program than bealerted. These two are planned, and will add something to it:</p>
       <ul>
         <li><a href="ba-status.html">ba-status</a>: the public messages and the maintenances are also on your status page.</li>
         <li><a href="ba-action.html">ba-action</a>: a button runs the action that solved a similar alert.</li>
       </ul>
-      <p class="next">Next: <a href="ba-status.html">ba-status</a></p>
+      <p class="next">Next: <a href="ba-incident-configuration.html">Installation and settings</a></p>
     </main>
   </div>
 

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backups of ba-incident - BeAlerted documentation</title>
+  <meta name="description" content="Copy the incidents to a directory or to an S3 storage on a schedule, know when it fails, and restore them.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Backups of ba-incident - BeAlerted documentation">
+  <meta property="og:description" content="Copy the incidents to a directory or to an S3 storage on a schedule, know when it fails, and restore them.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-incident</p>
+        <ul>
+          <li><a href="ba-incident.html">Incidents and maintenances</a></li>
+          <li><a href="ba-incident-configuration.html">Installation and settings</a></li>
+          <li><a href="ba-incident-backups.html" aria-current="page">Backups</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html" aria-current="true">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Backups</h1>
+      <p>ba-incident copies its database by itself, to a directory, to an S3 storage, or both. A backup is one compressed file, the same for SQLite, MySQL and PostgreSQL.</p>
+      <p class="status"><strong>A backup has all the messages of the team, and is not encrypted.</strong> Protect the directory or the bucket.</p>
+
+      <h2 id="directory">To a directory</h2>
+      <pre tabindex="0" aria-label="Backups to a directory"><code>backups:
+  directory: /var/backups/ba-incident</code></pre>
+      <p>Choose another disk than the one of the database, and a directory only for this ba-incident. It must exist: if its disk is not mounted, the backup fails instead of going to the wrong place. For the service of the package:</p>
+      <pre tabindex="0" aria-label="Create the directory of the backups"><code>sudo install -d -o ba-incident -g ba-incident -m 0700 /var/backups/ba-incident
+sudo systemctl restart ba-incident</code></pre>
+      <p>The service cannot write in another directory, unless you run <code>sudo systemctl edit ba-incident</code>, add these lines, then restart it:</p>
+      <pre tabindex="0" aria-label="Allow another directory"><code>[Service]
+ReadWritePaths=/mnt/backups</code></pre>
+
+      <h2 id="s3">To an S3 storage</h2>
+      <p>Amazon S3, or any storage that has the same API:</p>
+      <pre tabindex="0" aria-label="Backups to S3"><code>backups:
+  s3:
+    bucket: backups
+    prefix: ba-incident
+    region: eu-west-3
+    access_key: "%{S3_ACCESS_KEY}"
+    secret_key_file: s3-secret</code></pre>
+      <dl class="fields">
+        <dt><code>bucket</code> <span>required</span></dt>
+        <dd>Name of the bucket, which must exist.</dd>
+        <dt><code>prefix</code></dt>
+        <dd>Start of the names of the files, such as a directory.</dd>
+        <dt><code>region</code></dt>
+        <dd>Required for Amazon.</dd>
+        <dt><code>endpoint</code></dt>
+        <dd>Address of the storage, if it is not Amazon, such as <code>https://s3.example.com</code>.</dd>
+        <dt><code>access_key</code>, with <code>secret_key</code> or <code>secret_key_file</code></dt>
+        <dd>The key to use. Without it, ba-incident finds the one of the machine, as the tools of AWS do.</dd>
+        <dt><code>tls</code></dt>
+        <dd><code>ca_file</code>, <code>cert_file</code>, <code>key_file</code>, <code>server_name</code> and <code>insecure_skip_verify</code>, for your own certificates.</dd>
+      </dl>
+      <p>The key needs to write, read, list and delete the files of the bucket. It can also be allowed to write only, which protects the old backups: the page then says that it can neither list nor remove them.</p>
+
+      <h2 id="schedule">When, and how long</h2>
+      <dl class="fields">
+        <dt><code>schedule</code> <span>default: 0 3 * * *</span></dt>
+        <dd><a href="digests.html#schedule">Cron expression</a>, by default each day at 3:00. A backup that was missed during a stop is done at the start.</dd>
+        <dt><code>timezone</code> <span>default: the one of the machine</span></dt>
+        <dd>Such as <code>Europe/Paris</code>.</dd>
+        <dt><code>retention</code> <span>default: 30d</span></dt>
+        <dd>How long the backups are kept, at least <code>1h</code>. <code>0</code> keeps them all. The three most recent ones always stay.</dd>
+      </dl>
+      <p>The page <em>Backups</em> has the list, and a button to back up now, such as before an upgrade.</p>
+
+      <h2 id="failures">If a backup fails</h2>
+      <p>Each page of ba-incident says it, and it is tried again every 5 minutes. From the second failure, ba-incident sends the alert <code>BaIncidentBackupFailed</code> to its servers, until a backup succeeds. Your <a href="alertmanager.html">routes</a> then notify the right team:</p>
+      <pre tabindex="0" aria-label="Labels of the alert"><code>backups:
+  directory: /var/backups/ba-incident
+  alert_labels:
+    team: infra</code></pre>
+      <p>The alert has these labels, <code>level="high"</code>, and the <code>destination</code>, <code>directory</code> or <code>s3</code>.</p>
+      <p>If ba-incident itself is stopped, it cannot tell you. A rule can, if you collect its <a href="ba-incident-configuration.html#metrics">metrics</a>:</p>
+      <pre tabindex="0" aria-label="Rule for old backups"><code>groups:
+  - name: ba-incident
+    rules:
+      - alert: BaIncidentBackupOld
+        expr: time() - last_over_time(ba_incident_backup_last_success_timestamp_seconds[7d]) &gt; 2 * 86400
+        labels:
+          severity: high</code></pre>
+
+      <h2 id="restore">Restore a backup</h2>
+      <p>A backup is restored into a new database, so nothing is erased. Try it once before you need it.</p>
+      <ol>
+        <li>Look at the backups, then stop ba-incident:
+          <pre tabindex="0" aria-label="List the backups"><code>ba-incident backups --config ba-incident.yml</code></pre></li>
+        <li>Choose a new database in the configuration. It can have another <a href="ba-incident-configuration.html#database">type</a>:
+          <pre tabindex="0" aria-label="A new database"><code>database:
+  path: restored.db</code></pre></li>
+        <li>Restore a backup of the list, or a file, then start ba-incident:
+          <pre tabindex="0" aria-label="Restore a backup"><code>ba-incident restore --config ba-incident.yml ba-incident-20261225T030000Z.jsonl.gz</code></pre></li>
+      </ol>
+      <h3 id="restore-package">With the package</h3>
+      <p>Run the commands as the user of the service, so that it can use the database, with <code>path: /var/lib/ba-incident/restored.db</code>:</p>
+      <pre tabindex="0" aria-label="Restore a backup with the package"><code>sudo systemctl stop ba-incident
+sudo -u ba-incident ba-incident restore --config /etc/ba-incident/ba-incident.yml ba-incident-20261225T030000Z.jsonl.gz
+sudo systemctl start ba-incident</code></pre>
+      <h3 id="restore-docker">With Docker Compose</h3>
+      <p>With the same <code>path</code>:</p>
+      <pre tabindex="0" aria-label="Restore a backup with Docker Compose"><code>docker compose -f ba-incident.yml stop ba-incident
+docker compose -f ba-incident.yml run --rm ba-incident restore --config /etc/ba-incident/ba-incident.yml ba-incident-20261225T030000Z.jsonl.gz
+docker compose -f ba-incident.yml up -d</code></pre>
+      <p>A backup can be restored by the same version of ba-incident or a later one.</p>
+      <p class="next">Next: <a href="ba-status.html">ba-status</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installation and settings of ba-incident - BeAlerted documentation</title>
+  <meta name="description" content="Install ba-incident as a service or with Docker, choose its database, and give accounts to the team.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Installation and settings of ba-incident - BeAlerted documentation">
+  <meta property="og:description" content="Install ba-incident as a service or with Docker, choose its database, and give accounts to the team.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-incident</p>
+        <ul>
+          <li><a href="ba-incident.html">Incidents and maintenances</a></li>
+          <li><a href="ba-incident-configuration.html" aria-current="page">Installation and settings</a></li>
+          <li><a href="ba-incident-backups.html">Backups</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html" aria-current="true">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Installation and settings</h1>
+      <p>ba-incident is a single program with a single YAML file, and a database.</p>
+
+      <h2 id="install">Installation</h2>
+      <h3 id="package">Debian and RPM packages</h3>
+      <p>The package <code>ba-utils</code> has the service. It can be on another machine than bealerted. Install it as in <a href="installation.html#packages">Installation</a>, then:</p>
+      <ol>
+        <li>Install your file. Only the group <code>ba-incident</code> can read it, as it may have passwords:
+          <pre tabindex="0" aria-label="Install the configuration of ba-incident"><code>sudo install -m 0640 -g ba-incident ba-incident.yml /etc/ba-incident/</code></pre></li>
+        <li>Start the service, now and at each boot:
+          <pre tabindex="0" aria-label="Start the service of ba-incident"><code>sudo systemctl enable --now ba-incident
+journalctl -u ba-incident</code></pre></li>
+      </ol>
+      <p>The SQLite database is in <code>/var/lib/ba-incident</code>. The service can only write there and in <code>/var/backups/ba-incident</code>. After a change of the file, use <code>sudo systemctl reload ba-incident</code>.</p>
+
+      <h3 id="docker">Docker</h3>
+      <p>The image is <code>ghcr.io/bealerted/ba-incident</code>. Put <code>ba-incident.yml</code> in a directory, readable by the user <code>65532</code>, with <code>listen: ":8883"</code> in <code>web</code>: the default address is only open inside the container.</p>
+      <pre tabindex="0" aria-label="Run the image of ba-incident"><code>docker run -d --name ba-incident -p 127.0.0.1:8883:8883 \
+  -v "$PWD/incident:/etc/ba-incident:ro" \
+  -v incidents:/var/lib/ba-incident \
+  ghcr.io/bealerted/ba-incident:latest</code></pre>
+      <p>The volume <code>incidents</code> has the SQLite database. Keep it with another database too: ba-incident prepares its backups there.</p>
+      <p>In a container, <code>localhost</code> is the container itself: use the name or address of your bealerted. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-incident.yml">Docker Compose</a>, alone or next to bealerted, with a directory for the backups. Reload with <code>docker kill -s HUP ba-incident</code>.</p>
+
+      <h2 id="example">A complete example</h2>
+      <pre tabindex="0" aria-label="Configuration of ba-incident"><code>servers:
+  - name: paris
+    url: http://localhost:8880
+database:
+  type: postgresql
+  address: db.example.com:5432
+  name: incidents
+  username: ba-incident
+  password_file: db-password
+  tls: {}
+accounts:
+  users:
+    - name: alice
+      password_hash: HASH_OF_ALICE
+      role: editor
+    - name: bob
+      password_hash: HASH_OF_BOB
+public_receivers:
+  - receiver: customers
+    name: Customers
+backups:
+  directory: /var/backups/ba-incident
+web:
+  listen: localhost:8883</code></pre>
+      <p>Check a file before you use it. This does not connect to anything:</p>
+      <pre tabindex="0" aria-label="Check the configuration of ba-incident"><code>ba-incident check --config ba-incident.yml</code></pre>
+      <p>Relative paths start from the directory of the file. As in bealerted, <a href="configuration.html#secrets">environment variables</a> can hold the passwords.</p>
+
+      <h2 id="settings">Settings</h2>
+      <dl class="fields">
+        <dt><code>servers</code> <span>required</span></dt>
+        <dd>The bealerted that have the alerts, at least one, with the <a href="ba-dashboard-configuration.html#servers">same settings</a> as in ba-dashboard. To use the Unix socket of the package of bealerted, the user to add to its group is <code>ba-incident</code>.</dd>
+        <dt><code>refresh_interval</code> <span>default: 15s</span></dt>
+        <dd>How often each server is read, at least <code>1s</code>.</dd>
+        <dt><code>database</code> <span>default: SQLite</span></dt>
+        <dd>Where the incidents are. See <a href="#database">Database</a>.</dd>
+        <dt><code>accounts</code></dt>
+        <dd>Who can log in. See <a href="#accounts">Accounts</a>.</dd>
+        <dt><code>public_receivers</code></dt>
+        <dd>Who can get the public messages. See <a href="#public">Public messages</a>.</dd>
+        <dt><code>public_statuses</code></dt>
+        <dd>Names of the statuses in these messages.</dd>
+        <dt><code>backups</code></dt>
+        <dd>When and where to copy the database. See <a href="ba-incident-backups.html">Backups</a>.</dd>
+        <dt><code>web</code></dt>
+        <dd>Address and protection of the page, with the <a href="configuration.html#web">same settings</a> as in bealerted. The default address is <code>localhost:8883</code>.</dd>
+      </dl>
+
+      <h2 id="database">Database</h2>
+      <p>SQLite is enough for most teams: it is a file, without any server to install. With MySQL, MariaDB or PostgreSQL, create an empty database, and a user that can create tables in it. ba-incident does the rest, at the first start and at each upgrade.</p>
+      <dl class="fields">
+        <dt><code>type</code> <span>default: sqlite</span></dt>
+        <dd><code>sqlite</code>, <code>mysql</code>, also for MariaDB, or <code>postgresql</code>.</dd>
+        <dt><code>path</code> <span>default: ba-incident.db</span></dt>
+        <dd>File of SQLite. By default, it is next to the configuration, or in <code>/var/lib/ba-incident</code> for the service and the image. This is the only setting of SQLite.</dd>
+        <dt><code>address</code> <span>required</span></dt>
+        <dd>Name of the server, with the port if it is not the usual one.</dd>
+        <dt><code>name</code>, <code>username</code> <span>required</span></dt>
+        <dd>The database and its user.</dd>
+        <dt><code>password</code>, <code>password_file</code></dt>
+        <dd>The password, or the file that has it.</dd>
+        <dt><code>tls</code></dt>
+        <dd>Connect with TLS, which is not the default. <code>{}</code> checks the certificate with the authorities of the system. Otherwise, it has <code>ca_file</code>, <code>cert_file</code>, <code>key_file</code>, <code>server_name</code> and <code>insecure_skip_verify</code>.</dd>
+      </dl>
+      <p>Only one ba-incident at a time can use a database. A change of the database needs a restart, and does not copy the incidents: for this, <a href="ba-incident-backups.html#restore">restore a backup</a> in the new one.</p>
+
+      <h2 id="accounts">Accounts</h2>
+      <p>By default, only the machine of ba-incident can open the page, and everyone writes the name that they want. Before you open it to a team, add <code>accounts</code>, and use <a href="security.html">HTTPS</a>, here or on a proxy.</p>
+      <p>The <a href="ba-dashboard-configuration.html#accounts">settings</a> are the same as in ba-dashboard. An <code>editor</code> writes, a <code>viewer</code> only reads. The author of a message is the person who is logged in.</p>
+
+      <h2 id="public">Public messages</h2>
+      <p>List the receivers that can get the <a href="ba-incident.html#public">public messages</a>. Without this list, nothing is ever sent.</p>
+      <pre tabindex="0" aria-label="Receivers and statuses of the public messages"><code>public_receivers:
+  - receiver: customers
+    server: paris
+    name: Customers
+public_statuses:
+  investigating: We are looking into it
+  monitoring: ""   # Not shown.</code></pre>
+      <dl class="fields">
+        <dt><code>receiver</code> <span>required</span></dt>
+        <dd>One of the <code>receivers</code> of bealerted. All its channels get the message, except those that open incidents.</dd>
+        <dt><code>server</code></dt>
+        <dd>The server that has this receiver. Required if there are several servers.</dd>
+        <dt><code>name</code> <span>default: the name of the receiver</span></dt>
+        <dd>Name on the page.</dd>
+      </dl>
+      <p><code>public_statuses</code> can rename <code>investigating</code>, <code>identified</code>, <code>monitoring</code> and <code>resolved</code>. A status with an empty name is not in the messages.</p>
+      <p>ba-incident checks the receivers every minute, and the page tells which ones cannot work.</p>
+
+      <h2 id="reload">Reload</h2>
+      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. Only a change of the database or of the address in <code>web</code> needs a restart, as does starting or stopping to use accounts, passwords or HTTPS.</p>
+
+      <h2 id="metrics">Metrics</h2>
+      <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
+      <dl class="fields">
+        <dt><code>ba_incident_open_incidents</code></dt>
+        <dd>Incidents that are not resolved.</dd>
+        <dt><code>ba_incident_database_up</code></dt>
+        <dd>1 if the database answers, else 0.</dd>
+        <dt><code>ba_incident_failing_maintenance_silences</code></dt>
+        <dd>Silences of the maintenances that could not be created or removed yet.</dd>
+        <dt><code>ba_incident_backup_failing</code></dt>
+        <dd>1 if the last backup failed, by <code>destination</code>: <code>directory</code> or <code>s3</code>.</dd>
+        <dt><code>ba_incident_backup_last_success_timestamp_seconds</code></dt>
+        <dd>When the last backup that succeeded was done, with the same label, or 0.</dd>
+        <dt><code>ba_incident_server_up</code></dt>
+        <dd>1 if the <code>server</code> answered to the last request, else 0.</dd>
+        <dt><code>ba_incident_server_last_success_timestamp_seconds</code></dt>
+        <dd>When its alerts were read.</dd>
+        <dt><code>ba_incident_server_failures_total</code></dt>
+        <dd>Reads that failed.</dd>
+        <dt><code>ba_incident_server_alerts</code></dt>
+        <dd>Its alerts, muted ones included.</dd>
+        <dt><code>ba_incident_config_last_reload_successful</code></dt>
+        <dd>0 if the last reload failed.</dd>
+        <dt><code>ba_incident_build_info</code></dt>
+        <dd>The <code>version</code>.</dd>
+      </dl>
+      <p class="next">Next: <a href="ba-incident-backups.html">Backups</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
