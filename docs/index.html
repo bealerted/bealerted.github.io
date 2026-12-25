@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Get started - BeAlerted documentation</title>
-  <meta name="description" content="Build bealerted, write a configuration, then check and evaluate your first rule.">
+  <title>BeAlerted documentation</title>
+  <meta name="description" content="Documentation of bealerted, which evaluates the rules and notifies people, and of each program around it.">
   <meta name="color-scheme" content="light dark">
-  <meta property="og:title" content="Get started - BeAlerted documentation">
-  <meta property="og:description" content="Build bealerted, write a configuration, then check and evaluate your first rule.">
+  <meta property="og:title" content="BeAlerted documentation">
+  <meta property="og:description" content="Documentation of bealerted, which evaluates the rules and notifies people, and of each program around it.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
@@ -30,39 +30,10 @@
     <nav class="docs-nav" aria-label="Documentation">
       <details>
         <summary>Menu</summary>
-        <p>Start</p>
+        <p>Programs</p>
         <ul>
-          <li><a href="./" aria-current="page">Get started</a></li>
-          <li><a href="installation.html">Installation</a></li>
-          <li><a href="migration.html">Migration</a></li>
-        </ul>
-        <p>Rules</p>
-        <ul>
-          <li><a href="configuration.html">Configuration</a></li>
-          <li><a href="rules.html">Rule files</a></li>
-          <li><a href="templates.html">Templates</a></li>
-          <li><a href="evaluation.html">Evaluation</a></li>
-          <li><a href="unit-tests.html">Unit tests</a></li>
-          <li><a href="replay.html">Replay</a></li>
-        </ul>
-        <p>Notifications</p>
-        <ul>
-          <li><a href="alertmanager.html">Routes and silences</a></li>
-          <li><a href="channels.html">Notification channels</a></li>
-          <li><a href="digests.html">Digests</a></li>
-          <li><a href="high-availability.html">High availability</a></li>
-        </ul>
-        <p>Reference</p>
-        <ul>
-          <li><a href="web-interface.html">Web interface</a></li>
-          <li><a href="security.html">Passwords and HTTPS</a></li>
-          <li><a href="command-line.html">Command line</a></li>
-          <li><a href="api.html">HTTP API and metrics</a></li>
-          <li><a href="api-reference.html">API reference</a></li>
-        </ul>
-        <p>Other programs</p>
-        <ul>
-          <li><a href="programs.html">Overview</a></li>
+          <li><a href="./" aria-current="page">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
           <li><a href="ba-tool.html">ba-tool</a></li>
           <li><a href="ba-dashboard.html">ba-dashboard</a></li>
           <li><a href="ba-display.html">ba-display</a></li>
@@ -70,76 +41,51 @@
           <li><a href="ba-status.html">ba-status</a></li>
           <li><a href="ba-inventory.html">ba-inventory</a></li>
           <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
         </ul>
       </details>
     </nav>
 
     <main id="main">
-      <h1>Get started</h1>
-      <p class="status"><strong>bealerted is young.</strong> Do not rely on it alone for monitoring.</p>
+      <h1>Documentation</h1>
+      <p>Each program has its own documentation. Start with bealerted: the others only add to it.</p>
 
-      <p>bealerted is the service that evaluates your rules and notifies people. It works alone. The <a href="programs.html">other programs</a> of the project will add to it.</p>
-      <p>This page goes from a rule to a notification on your phone. If you already use vmalert or Alertmanager, follow the <a href="migration.html">migration guide</a> instead: bealerted reads their files.</p>
+      <h2 id="bealerted"><a href="get-started.html">bealerted</a></h2>
+      <p>The service that evaluates your rules and notifies people. It works alone. <a href="get-started.html">Get started</a> goes from a rule to a notification on your phone, and the <a href="migration.html">migration guide</a> starts from the files of vmalert or Alertmanager.</p>
+      <dl class="pages">
+        <dt>Start</dt>
+        <dd><a href="get-started.html">Get started</a>, <a href="installation.html">Installation</a>, <a href="migration.html">Migration</a></dd>
+        <dt>Rules</dt>
+        <dd><a href="configuration.html">Configuration</a>, <a href="rules.html">Rule files</a>, <a href="templates.html">Templates</a>, <a href="evaluation.html">Evaluation</a></dd>
+        <dt>Notifications</dt>
+        <dd><a href="alertmanager.html">Routes and silences</a>, <a href="channels.html">Notification channels</a>, <a href="digests.html">Digests</a></dd>
+        <dt>Operation</dt>
+        <dd><a href="web-interface.html">Web interface</a>, <a href="high-availability.html">High availability</a>, <a href="security.html">Passwords and HTTPS</a></dd>
+        <dt>Reference</dt>
+        <dd><a href="command-line.html">Command line</a>, <a href="api.html">HTTP API and metrics</a>, <a href="api-reference.html">API reference</a></dd>
+      </dl>
 
-      <h2 id="install">Download bealerted</h2>
-      <p>From the <a href="https://github.com/bealerted/bealerted/releases/latest">latest release</a>, download the two archives of your system to an empty directory: <code>bealerted</code>, the service, and <code>ba-utils</code>, which has <a href="ba-tool.html"><code>ba-tool</code></a> to check your files. Then extract them there. For example, on Linux:</p>
-      <pre tabindex="0" aria-label="Extract the archive"><code>tar -xzf bealerted_*_linux_amd64.tar.gz
-tar -xzf ba-utils_*_linux_amd64.tar.gz
-./bealerted --version</code></pre>
-      <p><a href="installation.html">Installation</a> describes the packages, the Docker image and how to build it yourself.</p>
+      <h2 id="ba-tool"><a href="ba-tool.html">ba-tool</a></h2>
+      <p>The command line: check and test your files, manage the alerts and the silences, know who is notified.</p>
+      <dl class="pages">
+        <dt>Files</dt>
+        <dd><a href="ba-tool-files.html">Check and test the files</a>, <a href="unit-tests.html">Unit tests</a>, <a href="replay.html">Replay</a></dd>
+        <dt>Server</dt>
+        <dd><a href="ba-tool-server.html">Alerts and silences</a>, <a href="ba-tool-routes.html">Who is notified</a></dd>
+      </dl>
 
-      <h2 id="configure">Describe your servers</h2>
-      <p>Create <code>bealerted.yml</code> with the server that holds your metrics or logs:</p>
-      <pre tabindex="0" aria-label="Example configuration"><code>datasources:
-  - name: metrics
-    type: victoriametrics
-    url: http://localhost:8428
-rule_files: [rules.yml]</code></pre>
-      <p>For Prometheus, use <code>type: prometheus</code>. For VictoriaLogs, use <code>type: victorialogs</code>. The <a href="configuration.html">configuration</a> page lists every setting.</p>
-
-      <h2 id="rule">Write a rule</h2>
-      <p>If you already have rule files for Prometheus or vmalert, use them. Otherwise, create <code>rules.yml</code>:</p>
-      <pre tabindex="0" aria-label="Example rule file"><code>groups:
-  - name: api
-    interval: 1m
-    rules:
-      - alert: HighLatency
-        expr: latency_seconds &gt; 0.5
-        for: 5m
-        labels:
-          severity: page
-        annotations:
-          summary: '{{ $labels.host }} answers in {{ $value | humanizeDuration }}'</code></pre>
-
-      <h2 id="check">Check both files</h2>
-      <pre tabindex="0" aria-label="Check command and its output"><code>$ ./ba-tool check --config bealerted.yml
-bealerted.yml: valid, data sources: 1, Alertmanagers: 0
-rules.yml: valid, groups: 1, rules: 1</code></pre>
-      <p>If something is wrong, each problem is listed with its line and column:</p>
-      <pre tabindex="0" aria-label="Example of an error"><code>rules.yml:6:15: group "api": rule "HighLatency": invalid expr: ...</code></pre>
-
-      <h2 id="run">Evaluate the rule</h2>
-      <pre tabindex="0" aria-label="Run command"><code>./bealerted run --config bealerted.yml</code></pre>
-      <p>bealerted evaluates the rule every minute and logs when the alert becomes pending, firing or resolved. Press Ctrl+C to stop it.</p>
-      <p>While it runs, open <a href="http://localhost:8880/">localhost:8880</a> to see the rule and its alerts in the <a href="web-interface.html">web interface</a>. After a change of the files, <a href="command-line.html#reload">reload</a> them.</p>
-
-      <h2 id="send">Get a notification</h2>
-      <p>bealerted can notify people by itself, with routes and receivers in the format of Alertmanager. This example uses <a href="https://ntfy.sh/">ntfy</a>, which needs no account: install its application and subscribe to a topic. Anyone who knows its name can read it, so choose one that is hard to guess. Then add to <code>bealerted.yml</code>:</p>
-      <pre tabindex="0" aria-label="Example of a receiver"><code>route:
-  receiver: me
-receivers:
-  - name: me
-    ntfy_configs:
-      - topic: my-secret-topic</code></pre>
-      <p>Then start bealerted again, with the same command.</p>
-      <p>To see it work at once, <a href="channels.html#test">send a test alert</a>. There are 28 other <a href="channels.html">channels</a>, such as email, Slack or PagerDuty. You choose who receives what with <a href="alertmanager.html#new">routes</a>.</p>
-
-      <h2 id="alertmanager">Or keep your Alertmanager</h2>
-      <p>If you prefer to send the alerts to an existing Alertmanager, put this in <code>bealerted.yml</code> instead of <code>route</code> and <code>receivers</code>:</p>
-      <pre tabindex="0" aria-label="Alertmanager in the configuration"><code>alertmanagers:
-  - name: main
-    url: http://localhost:9093</code></pre>
-      <p class="next">Next: <a href="installation.html">Installation</a></p>
+      <h2 id="planned">Planned programs</h2>
+      <p>They are not published yet. Their page tells what they will do.</p>
+      <ul>
+        <li><a href="ba-dashboard.html">ba-dashboard</a>: follow and handle the firing alerts</li>
+        <li><a href="ba-display.html">ba-display</a>: show the alerts on a screen, in a web page or in a README</li>
+        <li><a href="ba-incident.html">ba-incident</a>: keep a log of each incident, and learn from the previous ones</li>
+        <li><a href="ba-status.html">ba-status</a>: tell your customers whether your products work</li>
+        <li><a href="ba-inventory.html">ba-inventory</a>: know which versions run, and which updates exist</li>
+        <li><a href="ba-action.html">ba-action</a>: run your own action when several conditions are met</li>
+      </ul>
+      <p><a href="programs.html">Programs together</a> describes what they have in common, and an example with all of them.</p>
+      <p class="next">Next: <a href="get-started.html">Get started</a></p>
     </main>
   </div>
 

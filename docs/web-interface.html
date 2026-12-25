@@ -32,7 +32,7 @@
         <summary>Menu</summary>
         <p>Start</p>
         <ul>
-          <li><a href="./">Get started</a></li>
+          <li><a href="get-started.html">Get started</a></li>
           <li><a href="installation.html">Installation</a></li>
           <li><a href="migration.html">Migration</a></li>
         </ul>
@@ -42,27 +42,29 @@
           <li><a href="rules.html">Rule files</a></li>
           <li><a href="templates.html">Templates</a></li>
           <li><a href="evaluation.html">Evaluation</a></li>
-          <li><a href="unit-tests.html">Unit tests</a></li>
-          <li><a href="replay.html">Replay</a></li>
         </ul>
         <p>Notifications</p>
         <ul>
           <li><a href="alertmanager.html">Routes and silences</a></li>
           <li><a href="channels.html">Notification channels</a></li>
           <li><a href="digests.html">Digests</a></li>
+        </ul>
+        <p>Operation</p>
+        <ul>
+          <li><a href="web-interface.html" aria-current="page">Web interface</a></li>
           <li><a href="high-availability.html">High availability</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
         </ul>
         <p>Reference</p>
         <ul>
-          <li><a href="web-interface.html" aria-current="page">Web interface</a></li>
-          <li><a href="security.html">Passwords and HTTPS</a></li>
           <li><a href="command-line.html">Command line</a></li>
           <li><a href="api.html">HTTP API and metrics</a></li>
           <li><a href="api-reference.html">API reference</a></li>
         </ul>
-        <p>Other programs</p>
+        <p class="others">Programs</p>
         <ul>
-          <li><a href="programs.html">Overview</a></li>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html" aria-current="true">bealerted</a></li>
           <li><a href="ba-tool.html">ba-tool</a></li>
           <li><a href="ba-dashboard.html">ba-dashboard</a></li>
           <li><a href="ba-display.html">ba-display</a></li>
@@ -70,6 +72,7 @@
           <li><a href="ba-status.html">ba-status</a></li>
           <li><a href="ba-inventory.html">ba-inventory</a></li>
           <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
         </ul>
       </details>
     </nav>
@@ -158,11 +161,11 @@
         <li>Choose how long, and say why.</li>
         <li>Select Preview the alerts to see which ones match, then Create.</li>
       </ol>
-      <p>A silence works <a href="alertmanager.html#mute">like in Alertmanager</a>, and <a href="ba-tool.html#silences"><code>ba-tool</code></a> or <code>amtool</code> see it too.</p>
+      <p>A silence works <a href="alertmanager.html#mute">like in Alertmanager</a>, and <a href="ba-tool-server.html#silences"><code>ba-tool</code></a> or <code>amtool</code> see it too.</p>
 
       <h2 id="routes">Who is notified</h2>
       <p>Write the labels of an alert in the page Routes, such as <code>HighLatency, team="db"</code>, or select <b>Who is notified</b> in an alert. The page shows each receiver with its channels, its route and its group, and what mutes the alert: a silence, another alert or a time interval. Choose a time to know what happens at night, for example. Nothing is sent.</p>
-      <p><a href="ba-tool.html#route"><code>ba-tool route</code></a> does the same in a terminal, and can test your routes before you change them.</p>
+      <p><a href="ba-tool-routes.html"><code>ba-tool route</code></a> does the same in a terminal, and can test your routes before you change them.</p>
 
       <h2 id="links">Links of the notifications</h2>
       <p>The links to Alertmanager in the messages open the same page in ba-ui. The source of an alert opens its rule, if the configuration has an <a href="configuration.html#global"><code>external_url</code></a>. Set it to the address that people use.</p>
@@ -172,7 +175,7 @@
 
       <h2 id="access">Open it to other machines</h2>
       <p>Anyone who can open ba-ui can silence your alerts and reload the configuration. By default, only the machine of bealerted can. For the others, <a href="security.html">set passwords and HTTPS</a>, or put a reverse proxy in front of <code>localhost:8880</code>. The proxy may add a path, such as <code>https://example.com/alerts/</code>, and must remove it from the requests that it passes on.</p>
-      <p class="next">Next: <a href="security.html">Passwords and HTTPS</a></p>
+      <p class="next">Next: <a href="high-availability.html">High availability</a></p>
     </main>
   </div>
 

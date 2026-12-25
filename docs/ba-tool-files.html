@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check and test the files - BeAlerted documentation</title>
+  <meta name="description" content="Check the configuration and the rules of bealerted with ba-tool, and send a test alert to a receiver.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Check and test the files - BeAlerted documentation">
+  <meta property="og:description" content="Check the configuration and the rules of bealerted with ba-tool, and send a test alert to a receiver.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-tool</p>
+        <ul>
+          <li><a href="ba-tool.html">Overview</a></li>
+          <li><a href="ba-tool-files.html" aria-current="page">Check and test the files</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+          <li><a href="ba-tool-server.html">Alerts and silences</a></li>
+          <li><a href="ba-tool-routes.html">Who is notified</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html" aria-current="true">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Check and test the files</h1>
+      <p>These commands of <a href="ba-tool.html">ba-tool</a> read your files, before you give them to bealerted, which does not need to run.</p>
+
+      <h2 id="check"><code>check</code></h2>
+      <pre tabindex="0" aria-label="Syntax of check"><code>ba-tool check [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--web-config-file &lt;file&gt;] [--templates &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
+      <p>Checks the configuration and the files that it names: rules, templates, passwords and certificates. It does not contact any server:</p>
+      <pre tabindex="0" aria-label="Check the configuration"><code>ba-tool check --config bealerted.yml</code></pre>
+      <p>Rule files can also be given, instead of those of the configuration, or without any. Put the patterns in quotes, so that the shell does not expand them:</p>
+      <pre tabindex="0" aria-label="Check with a pattern"><code>ba-tool check --config bealerted.yml 'rules/*.yml'</code></pre>
+      <p><code>*</code> matches a part of a name, <code>**</code> any number of directories, as in <code>'rules/**/*.yml'</code>, and <code>{a,b}</code> one of several texts.</p>
+      <p>With <code>--config</code>, each expression is checked in the language of its data source. Without it, metrics are checked as MetricsQL, which accepts nearly all of PromQL.</p>
+      <p><code>--alertmanager-config</code> checks the <a href="alertmanager.html#file">file of an Alertmanager</a>. With <code>--config</code> too, it tells what the configuration replaces. <code>--web-config-file</code> checks the file of the <a href="security.html">passwords and HTTPS</a>, and <code>--templates</code> gives the <a href="templates.html#files">template files</a> that the rules call.</p>
+      <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
+
+      <h2 id="test-receiver"><code>test-receiver</code></h2>
+      <pre tabindex="0" aria-label="Syntax of test-receiver"><code>ba-tool test-receiver [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--channel &lt;name&gt;] [--label &lt;name&gt;=&lt;value&gt;...] [--annotation &lt;name&gt;=&lt;value&gt;...] [--external-url &lt;address&gt;] &lt;receiver&gt;</code></pre>
+      <p>Sends a <a href="channels.html#test">test alert</a> to the channels of a receiver, and shows the result of each one. The exit code is <code>1</code> if one fails. bealerted does not need to run.</p>
+      <ul>
+        <li><code>--channel</code> only tests one channel, such as <code>'slack[0]'</code>, the first item of <code>slack_configs</code>.</li>
+        <li><code>--label</code> and <code>--annotation</code>, repeated, add a label or an annotation to the alert, or replace one. An empty value removes it.</li>
+        <li><code>--external-url</code> is the address of bealerted in the message.</li>
+      </ul>
+
+      <h2 id="others">Test the rules</h2>
+      <p><a href="unit-tests.html"><code>test-rules</code></a> runs the unit tests of rules, <a href="replay.html"><code>replay</code></a> evaluates them in the past, and <a href="ba-tool-routes.html"><code>route</code></a> tells who is notified.</p>
+      <p class="next">Next: <a href="unit-tests.html">Unit tests</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

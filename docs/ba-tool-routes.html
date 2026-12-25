@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who is notified - BeAlerted documentation</title>
+  <meta name="description" content="Know who would be notified of an alert with ba-tool, and test your routes before a change.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Who is notified - BeAlerted documentation">
+  <meta property="og:description" content="Know who would be notified of an alert with ba-tool, and test your routes before a change.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-tool</p>
+        <ul>
+          <li><a href="ba-tool.html">Overview</a></li>
+          <li><a href="ba-tool-files.html">Check and test the files</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+          <li><a href="ba-tool-server.html">Alerts and silences</a></li>
+          <li><a href="ba-tool-routes.html" aria-current="page">Who is notified</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html" aria-current="true">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Who is notified</h1>
+      <p><a href="ba-tool.html">ba-tool</a> follows your routes. Give the labels of an alert, real or not, to see its receivers, its group, and what mutes it: a silence, another alert, or a time interval. Nothing is sent:</p>
+      <pre tabindex="0" aria-label="Usage of route"><code>ba-tool route [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--at &lt;time&gt;] [--expect &lt;receiver&gt;,...] [--output text|json] &lt;label&gt;...</code></pre>
+      <pre tabindex="0" aria-label="Ask who is notified"><code>ba-tool route HighLatency team=db severity=page</code></pre>
+      <pre tabindex="0" aria-label="Answer"><code>Notified: dba
+
+Receiver dba
+  Channels: slack[0], email[0]
+  Route: first route &gt; {team="db"}
+  Group: {alertname="HighLatency"}
+  Times: after 30s, then at most every 5m, repeated every 4h</code></pre>
+      <p>The page <a href="web-interface.html#routes">Routes</a> of ba-ui shows the same.</p>
+      <ul>
+        <li><code>--at</code> asks for another time, for the time intervals and the silences. The inhibition always uses the alerts that fire now.</li>
+        <li><code>--config</code> or <code>--alertmanager-config</code> reads the routes of your files instead of asking a server. The silences and the inhibition then do not count.</li>
+        <li><code>--expect</code> fails if the receivers that are notified are not those of the list. <code>--expect ''</code> wants nobody. A receiver without channel notifies nobody.</li>
+      </ul>
+      <p>In a CI pipeline, check your routes before a change. Give the time if they have time intervals:</p>
+      <pre tabindex="0" aria-label="Test the routes"><code>ba-tool route --config bealerted.yml --at 2026-01-05T10:00:00Z --expect dba HighLatency team=db</code></pre>
+      <p>The labels are those of the alert when it is sent: add your <code>external_labels</code>, and what <code>alert_relabel_configs</code> changes.</p>
+      <p>The options <code>--url</code> and <code>--http-config-file</code> <a href="ba-tool-server.html#server">choose the server</a>.</p>
+      <p class="next">Next: <a href="programs.html">Programs together</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

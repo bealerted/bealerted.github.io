@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alerts and silences - BeAlerted documentation</title>
+  <meta name="description" content="List and send alerts, manage the silences and show the state of bealerted with ba-tool.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Alerts and silences - BeAlerted documentation">
+  <meta property="og:description" content="List and send alerts, manage the silences and show the state of bealerted with ba-tool.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-tool</p>
+        <ul>
+          <li><a href="ba-tool.html">Overview</a></li>
+          <li><a href="ba-tool-files.html">Check and test the files</a></li>
+          <li><a href="unit-tests.html">Unit tests</a></li>
+          <li><a href="replay.html">Replay</a></li>
+          <li><a href="ba-tool-server.html" aria-current="page">Alerts and silences</a></li>
+          <li><a href="ba-tool-routes.html">Who is notified</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html" aria-current="true">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Alerts and silences</h1>
+      <p>These commands of <a href="ba-tool.html">ba-tool</a> manage the alerts and the silences of a bealerted that runs, from a terminal or a script.</p>
+
+      <h2 id="server">Choose the server</h2>
+      <p>They call a bealerted that runs, at <code>http://localhost:8880</code> by default. The commands of the alerts and of the silences also work with an Alertmanager.</p>
+      <dl class="fields">
+        <dt><code>--url</code></dt>
+        <dd>Address of the server, such as <code>https://alerts.example.com</code>, or <code>unix:///run/bealerted.sock</code> for a <a href="security.html">Unix socket</a>. The variable <code>BEALERTED_URL</code> replaces the default.</dd>
+        <dt><code>--http-config-file</code></dt>
+        <dd>File with the password and the certificates, like <code>http_config</code> of Prometheus. A password in the address also works, but other users of the machine can see it.</dd>
+      </dl>
+      <pre tabindex="0" aria-label="File for --http-config-file"><code>basic_auth:
+  username: alice
+  password_file: password.txt</code></pre>
+      <p>The options can be before or after the other arguments. A matcher is like <code>team=db</code> or <code>'severity=~"page|high"'</code>, and the first one can be the name of the alert alone. A time is like <code>2026-01-31T08:00:00Z</code>, or <code>now</code>. <code>--output json</code> is for scripts.</p>
+
+      <h2 id="alerts">Alerts</h2>
+      <pre tabindex="0" aria-label="Commands of the alerts"><code>ba-tool alerts [--state &lt;state&gt;] [--receiver &lt;name&gt;] [--output text|json] [&lt;matcher&gt;...]
+ba-tool send-alert [--annotation &lt;name&gt;=&lt;value&gt;...] [--start &lt;time&gt;] [--end &lt;time&gt;] [--generator-url &lt;address&gt;] &lt;label&gt;...</code></pre>
+      <p><code>alerts</code> lists the current alerts. The state is <code>firing</code>, <code>silenced</code>, <code>inhibited</code>, or <code>muted</code> by a time interval. <code>send-alert</code> sends one, for example at the end of a script, and <code>--end now</code> resolves it:</p>
+      <pre tabindex="0" aria-label="Send an alert, list the alerts, and end it"><code>ba-tool send-alert BackupFailed host=db1 severity=critical --annotation 'summary=The backup of db1 failed'
+ba-tool alerts --state firing severity=critical
+ba-tool send-alert BackupFailed host=db1 severity=critical --end now</code></pre>
+      <p>Without an end, the alert is resolved after the <code>resolve_timeout</code>, 5 minutes by default, unless it is sent again.</p>
+
+      <h2 id="silences">Silences</h2>
+      <pre tabindex="0" aria-label="Commands of the silences"><code>ba-tool silences [--state active|pending|expired|all] [--output text|json|id] [&lt;matcher&gt;...]
+ba-tool add-silence --comment &lt;text&gt; [--author &lt;name&gt;] [--start &lt;time&gt;] [--for &lt;duration&gt; | --end &lt;time&gt;] &lt;matcher&gt;...
+ba-tool update-silence [--comment &lt;text&gt;] [--author &lt;name&gt;] [--start &lt;time&gt;] [--for &lt;duration&gt; | --end &lt;time&gt;] &lt;id&gt; [&lt;matcher&gt;...]
+ba-tool end-silence &lt;id&gt;...
+ba-tool import-silences &lt;file&gt;</code></pre>
+      <p>Mute the alerts of a team for two hours, then make it last three hours from now, and end it:</p>
+      <pre tabindex="0" aria-label="Create, change and end a silence"><code>ba-tool add-silence team=db --for 2h --comment "Maintenance of db1"
+ba-tool update-silence &lt;id&gt; --for 3h
+ba-tool end-silence &lt;id&gt;</code></pre>
+      <p><code>add-silence</code> lasts one hour by default, and shows the identifier of the silence. Without <code>--author</code>, it is your user name. <code>update-silence</code> only changes what you give; new matchers replace all the others, and may give a new identifier.</p>
+      <p><code>silences</code> lists those that are active or pending, and only those that have the matchers that you give. Copy them to a file, and restore them there or on another server, an Alertmanager included:</p>
+      <pre tabindex="0" aria-label="Copy and restore the silences"><code>ba-tool silences --output json &gt; silences.json
+ba-tool import-silences silences.json</code></pre>
+      <p>The silences that are over are left out, and those that are already there are not created twice. A silence of the file that was changed since gets its old values back. The files of <code>amtool silence query -o json</code> work too.</p>
+
+      <h2 id="status">State of bealerted</h2>
+      <pre tabindex="0" aria-label="Usage of status"><code>ba-tool status [--output text|json]</code></pre>
+      <p>Shows the version, the data sources, the channels and the <a href="high-availability.html">cluster</a>. The exit code is 1 if one has a problem, such as a data source that is down, a channel in error, an Alertmanager or a <code>remote_write</code> that does not answer, a reload that failed or an instance that does not answer.</p>
+      <p class="next">Next: <a href="ba-tool-routes.html">Who is notified</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
