@@ -156,6 +156,7 @@
   -d '{"receiver": "customers", "title": "Slow payments", "text": "We are looking at it."}'</code></pre>
       <ul>
         <li>The answer comes after 25 seconds at most, with the result of each channel.</li>
+        <li>Nobody gets it twice: it is only tried again if it certainly did not arrive. Otherwise, the result has <code>unknown</code>.</li>
         <li>The silences and the time intervals do not apply.</li>
         <li>The channels that open incidents, such as PagerDuty, are left out.</li>
         <li>To forbid it, disable the feature <a href="configuration.html#features"><code>messages</code></a>.</li>

@@ -159,6 +159,7 @@ web:
         <dd>Next to <code>users</code>: how long a person stays logged in, at least <code>1m</code>. A restart of ba-dashboard also asks to log in again.</dd>
       </dl>
       <p>A program, such as the Prometheus that reads <code>/metrics</code>, sends the name and the password of an account with HTTP basic authentication.</p>
+      <p>Two ba-dashboard with accounts need two host names. On the same one, even with another port, logging in to one logs out of the other.</p>
       <p>The <code>basic_auth_users</code> of <code>web</code> still work, but not with <code>accounts</code>: the browser asks for the password, and everyone can change the silences.</p>
 
       <h2 id="reload">Reload</h2>

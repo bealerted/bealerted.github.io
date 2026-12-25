@@ -517,7 +517,8 @@ paths:
       summary: Send a message with a receiver
       description: |
         The text is yours, without any alert: the silences and the time intervals do not apply. The
-        answer comes after 25 seconds at most, once each channel has succeeded or failed.
+        answer comes after 25 seconds at most, once each channel has succeeded or failed. The message
+        is only tried again if it certainly did not arrive.
 
         ```sh
         curl http://localhost:8880/api/bealerted/v1/messages \
@@ -897,10 +898,11 @@ components:
         details: {type: object, description: Names and values that only the webhooks get, additionalProperties: {type: string}, example: {Status: Investigating}}
     MessageResult:
       type: object
-      required: [channel, sent, error]
+      required: [channel, sent, unknown, error]
       properties:
         channel: {type: string, example: 'webhook[0]'}
         sent: {type: boolean}
+        unknown: {type: boolean, description: The message may be sent despite the error. It is not tried again}
         error: {type: string, description: 'Why it is not sent, or why some of the recipients do not have it', example: ''}
     Datasource:
       type: object
