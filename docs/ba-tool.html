@@ -163,11 +163,11 @@ Receiver dba
       </ul>
       <p>In a CI pipeline, check your routes before a change. Give the time if they have time intervals:</p>
       <pre tabindex="0" aria-label="Test the routes"><code>ba-tool route --config bealerted.yml --at 2026-01-05T10:00:00Z --expect dba HighLatency team=db</code></pre>
-      <p>The labels are those of the alert when it arrives, after <code>alert_relabel_configs</code>.</p>
+      <p>The labels are those of the alert when it is sent: add your <code>external_labels</code>, and what <code>alert_relabel_configs</code> changes.</p>
 
       <h2 id="status">State of bealerted</h2>
       <pre tabindex="0" aria-label="Usage of status"><code>ba-tool status [--output text|json]</code></pre>
-      <p>Shows the version, the data sources, the channels and the <a href="high-availability.html">cluster</a>. The exit code is 1 if one has a problem, such as a data source that is down, a channel in error, a reload that failed or an instance that does not answer.</p>
+      <p>Shows the version, the data sources, the channels and the <a href="high-availability.html">cluster</a>. The exit code is 1 if one has a problem, such as a data source that is down, a channel in error, an Alertmanager or a <code>remote_write</code> that does not answer, a reload that failed or an instance that does not answer.</p>
 
       <h2 id="version"><code>version</code></h2>
       <p>Shows the version, like <code>ba-tool --version</code>. Use the same version as bealerted, so that both read the files in the same way.</p>

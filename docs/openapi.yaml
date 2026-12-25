@@ -720,7 +720,7 @@ components:
               mutedBy: {type: array, items: {type: string}, description: Time intervals that mute the route, example: []}
     ServerState:
       type: object
-      required: [name, sent, refused, dropped, failedRequests, pending]
+      required: [name, sent, refused, dropped, failedRequests, pending, failing]
       properties:
         name: {type: string}
         sent: {type: integer}
@@ -728,6 +728,7 @@ components:
         dropped: {type: integer}
         failedRequests: {type: integer}
         pending: {type: integer}
+        failing: {type: boolean, description: Whether the last request failed}
     DiscoveryState:
       type: object
       required: [servers, error]
