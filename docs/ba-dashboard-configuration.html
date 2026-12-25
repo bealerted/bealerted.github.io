@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installation and settings of ba-dashboard - BeAlerted documentation</title>
+  <meta name="description" content="Install ba-dashboard as a service or with Docker, connect it to your servers and protect it.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Installation and settings of ba-dashboard - BeAlerted documentation">
+  <meta property="og:description" content="Install ba-dashboard as a service or with Docker, connect it to your servers and protect it.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-dashboard</p>
+        <ul>
+          <li><a href="ba-dashboard.html">Overview</a></li>
+          <li><a href="ba-dashboard-configuration.html" aria-current="page">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html" aria-current="true">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Installation and settings</h1>
+      <p>ba-dashboard is a single program with a single YAML file. It stores nothing.</p>
+
+      <h2 id="install">Installation</h2>
+      <h3 id="package">Debian and RPM packages</h3>
+      <p>The package <code>ba-utils</code> has the service. It can be on another machine than bealerted. Install it as in <a href="installation.html#packages">Installation</a>, then:</p>
+      <ol>
+        <li>Install your file. Only the group <code>ba-dashboard</code> can read it, as it may have passwords:
+          <pre tabindex="0" aria-label="Install the configuration of ba-dashboard"><code>sudo install -m 0640 -g ba-dashboard ba-dashboard.yml /etc/ba-dashboard/</code></pre></li>
+        <li>Start the service, now and at each boot:
+          <pre tabindex="0" aria-label="Start the service of ba-dashboard"><code>sudo systemctl enable --now ba-dashboard
+journalctl -u ba-dashboard</code></pre></li>
+      </ol>
+      <p>After a change of the file, use <code>sudo systemctl reload ba-dashboard</code>.</p>
+
+      <h3 id="docker">Docker</h3>
+      <p>The image is <code>ghcr.io/bealerted/ba-dashboard</code>. Put <code>ba-dashboard.yml</code> in a directory, readable by the user <code>65532</code>, with <code>listen: ":8881"</code> in <code>web</code>: the default address is only open inside the container.</p>
+      <pre tabindex="0" aria-label="Run the image of ba-dashboard"><code>docker run -d --name ba-dashboard -p 127.0.0.1:8881:8881 \
+  -v "$PWD/dashboard:/etc/ba-dashboard:ro" \
+  ghcr.io/bealerted/ba-dashboard:latest</code></pre>
+      <p>In a container, <code>localhost</code> is the container itself: use the name or address of your bealerted. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-dashboard.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-dashboard</code>.</p>
+
+      <h2 id="example">A complete example</h2>
+      <pre tabindex="0" aria-label="Configuration of ba-dashboard"><code>servers:
+  - name: paris
+    url: http://localhost:8880
+    external_url: https://alerts.example.com
+  - name: lyon   # The instances of a cluster.
+    urls: [https://lyon-1.example.com:8880, https://lyon-2.example.com:8880]
+    basic_auth:
+      username: dashboard
+      password_file: lyon-password
+refresh_interval: 15s
+group_by: [alertname]
+read_only: false
+web:
+  listen: localhost:8881</code></pre>
+      <p>Check a file before you use it. This does not connect to the servers:</p>
+      <pre tabindex="0" aria-label="Check the configuration of ba-dashboard"><code>ba-dashboard check --config ba-dashboard.yml</code></pre>
+      <p>Relative paths start from the directory of the file. As in bealerted, <a href="configuration.html#secrets">environment variables</a> can hold the passwords.</p>
+
+      <h2 id="settings">Settings</h2>
+      <dl class="fields">
+        <dt><code>servers</code> <span>required</span></dt>
+        <dd>The bealerted to show, at least one. See <a href="#servers">Servers</a>.</dd>
+        <dt><code>refresh_interval</code> <span>default: 15s</span></dt>
+        <dd>How often each server is read, at least <code>1s</code>. The number of people who open the page changes nothing for the servers.</dd>
+        <dt><code>group_by</code> <span>default: [alertname]</span></dt>
+        <dd>Labels that make a card, unless someone chooses others on the page. With <code>[]</code>, all the alerts are in one card.</dd>
+        <dt id="read-only"><code>read_only</code> <span>default: false</span></dt>
+        <dd>Refuse to create, change or end silences.</dd>
+        <dt><code>web</code></dt>
+        <dd>Address and protection of the page. See <a href="#web">Protect the page</a>.</dd>
+      </dl>
+
+      <h2 id="servers">Servers</h2>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Name on the page, different for each server.</dd>
+        <dt><code>url</code></dt>
+        <dd>Address of bealerted, of an Alertmanager, or path of a Unix socket, such as <code>unix:///run/bealerted/bealerted.sock</code>.</dd>
+        <dt><code>urls</code></dt>
+        <dd>Instead of <code>url</code>, the addresses of the instances of a <a href="high-availability.html">cluster</a>: if one no longer answers, another one is used.</dd>
+        <dt><code>external_url</code></dt>
+        <dd>Address of its interface for the people, for the links of the page.</dd>
+        <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>tls</code>, <code>headers</code></dt>
+        <dd>How to connect, as for a <a href="configuration.html#datasources">data source</a> of bealerted.</dd>
+        <dt><code>timeout</code> <span>default: 10s</span></dt>
+        <dd>Time that a server has to answer.</dd>
+      </dl>
+      <ul>
+        <li>An <strong>Alertmanager</strong> works too.</li>
+        <li>A bealerted that <strong>only evaluates rules</strong> shows its alerts, but has no silences.</li>
+        <li>To use the <strong>Unix socket</strong> of the package of bealerted, add the user to its group with <code>sudo usermod -aG bealerted ba-dashboard</code>, then restart ba-dashboard. This group can also read the configuration of bealerted: prefer <code>http://localhost:8880</code> if this is a problem.</li>
+      </ul>
+
+      <h2 id="web">Protect the page</h2>
+      <p>By default, only the machine of ba-dashboard can open the page. Whoever opens it can silence the alerts of all the servers, unless <code>read_only</code> is set. Before you open it to a team, ask for a password and use HTTPS:</p>
+      <pre tabindex="0" aria-label="Passwords and HTTPS of ba-dashboard"><code>web:
+  listen: :8881
+  tls_server_config:
+    cert_file: server.crt
+    key_file: server.key
+  basic_auth_users:
+    alice: HASH_OF_ALICE</code></pre>
+      <p><code>web</code> has the <a href="configuration.html#web">same settings</a> as in bealerted, with <code>localhost:8881</code> as default address, and <a href="security.html">Passwords and HTTPS</a> explains them. The name <code>alice</code> becomes the author of the silences that this person creates.</p>
+
+      <h2 id="reload">Reload</h2>
+      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. Only a change of the address in <code>web</code> needs a restart, as does starting or stopping to use passwords or HTTPS.</p>
+
+      <h2 id="metrics">Metrics</h2>
+      <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
+      <dl class="fields">
+        <dt><code>ba_dashboard_server_up</code></dt>
+        <dd>1 if the <code>server</code> answered to the last request, else 0.</dd>
+        <dt><code>ba_dashboard_server_last_success_timestamp_seconds</code></dt>
+        <dd>When its alerts were read.</dd>
+        <dt><code>ba_dashboard_server_failures_total</code></dt>
+        <dd>Reads that failed.</dd>
+        <dt><code>ba_dashboard_server_alerts</code></dt>
+        <dd>Its alerts, muted ones included.</dd>
+        <dt><code>ba_dashboard_config_last_reload_successful</code></dt>
+        <dd>0 if the last reload failed.</dd>
+        <dt><code>ba_dashboard_build_info</code></dt>
+        <dd>The <code>version</code>.</dd>
+      </dl>
+      <p class="next">Next: <a href="ba-display.html">ba-display</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
