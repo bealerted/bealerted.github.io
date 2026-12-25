@@ -153,6 +153,8 @@ storage:
         <dd>Path of a <a href="#socket">Unix socket</a> that gives the same, in addition to <code>listen</code>.</dd>
         <dt><code>socket_mode</code> <span>default: 0660</span></dt>
         <dd>Permissions of the socket: by default, only its user and its group can connect.</dd>
+        <dt><code>allowed_hosts</code></dt>
+        <dd>Names that people and programs use to reach bealerted, without port. The others are refused. By default, all the names are accepted. See <a href="security.html#hosts">Names of bealerted</a>.</dd>
         <dt><code>tls_server_config, http_server_config, rate_limit, basic_auth_users</code></dt>
         <dd><a href="security.html">Passwords and HTTPS</a>, in the format of the <code>--web.config.file</code> of Prometheus.</dd>
         <dt><code>config_file</code></dt>

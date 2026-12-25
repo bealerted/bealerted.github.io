@@ -59,7 +59,6 @@
       <p>Anyone who can use the <a href="api.html">API</a> or <a href="web-interface.html">ba-ui</a> can silence your alerts. By default, only the machine of bealerted can. Before you open them to a team, ask for a password and use HTTPS. This needs bealerted 0.3.0 or later.</p>
       <p>The settings are those of the <code>--web.config.file</code> of Prometheus, Alertmanager and their exporters. If you already have such a file, use it as it is, with <code>config_file</code> in <a href="configuration.html#web"><code>web</code></a> or the option <code>--web-config-file</code>.</p>
 
-      <p>Without a password, limit who can connect, but also protect the browsers that can: a page of another site can use a name that it points to the address of your bealerted, to read the alerts or to create a silence. This is called DNS rebinding, and a password prevents it.</p>
       <h2 id="start">Set it up</h2>
       <ol>
         <li>Compute the hash of each password with <code>htpasswd</code>, from the package <code>apache2-utils</code> or <code>httpd-tools</code>. It asks for the password, then shows the user name, a colon and the hash:
@@ -138,6 +137,17 @@
         <dt><code>burst</code></dt>
         <dd>How many requests may come at once. At least 1.</dd>
       </dl>
+
+      <h2 id="hosts">Names of bealerted</h2>
+      <p>Without a password, a page of another site can point its own name to the address of your bealerted. The browser of someone who can connect to it then lets this page read the alerts or create a silence. This is called DNS rebinding. A password prevents it. Otherwise, list the names of your bealerted, which needs version 0.6.1 or later:</p>
+      <pre tabindex="0" aria-label="Accepted names"><code>web:
+  allowed_hosts: [alerts.example.com, bealerted]</code></pre>
+      <ul>
+        <li>A request for another name gets the status 403. A <a href="command-line.html#reload">reload</a> is enough to change the list.</li>
+        <li>IP addresses, <code>localhost</code>, the name of <code>external_url</code> and those of the <code>peers</code> of a <a href="high-availability.html">cluster</a> are always accepted, as a page cannot use them. So are the health checks.</li>
+        <li>Think of the programs that use a name too, such as the Prometheus that reads the metrics or sends its alerts.</li>
+        <li>Behind a proxy that keeps the name of the request, this is the name that people use.</li>
+      </ul>
 
       <h2 id="proxy">With a reverse proxy</h2>
       <p>A reverse proxy can do all this instead, for example to use the accounts of your organization. Keep <code>--listen localhost:8880</code> if it is on the same machine, so that nobody goes around it. It may <a href="web-interface.html#access">add a path</a>.</p>
