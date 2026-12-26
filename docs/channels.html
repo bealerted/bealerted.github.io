@@ -1185,6 +1185,7 @@ receivers:
         <li>With LINE, Signal and SMS, if only some of the recipients fail, the notification counts as sent, so that the others do not receive it twice. Those that failed do not get it: the error is logged.</li>
         <li>A slow channel does not delay the others.</li>
         <li>A receiver can have a <a href="alertmanager.html#fallback">fallback</a>, used when one of its channels fails.</li>
+        <li>A receiver can have a <a href="alertmanager.html#limit">limit of messages</a>, from version 0.16.0.</li>
         <li>Errors are logged, without passwords or webhook addresses, and counted in the <a href="api.html#metrics">metrics</a>.</li>
         <li>Slack messages are updated until the group is resolved, even after a restart.</li>
       </ul>

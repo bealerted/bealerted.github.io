@@ -1154,6 +1154,19 @@ components:
                     failures: {type: array, description: Recent failures, items: {type: object}}
                     recentlySent: {type: integer}
                     recentlyLost: {type: integer}
+                    limit:
+                      type: object
+                      nullable: true
+                      description: Limit of messages, or null. From version 0.16.0
+                      required: [messages, within, summary, sent, reached, waiting]
+                      properties:
+                        messages: {type: integer, example: 20}
+                        within: {type: number, description: 'Period of the limit, in seconds', example: 3600}
+                        summary: {type: number, description: 'Least time between two summaries, in seconds', example: 900}
+                        sent: {type: integer, description: Messages sent in the period}
+                        reached: {type: boolean, description: Whether a summary replaces the next messages}
+                        waiting: {type: integer, description: Messages that the next summary will replace}
+                        summaryAt: {type: string, format: date-time, description: When it is sent at the earliest}
         alertmanagers: {type: array, items: {$ref: '#/components/schemas/ServerState'}}
         discoveries: {type: array, items: {$ref: '#/components/schemas/DiscoveryState'}}
         remoteWrite: {type: array, items: {$ref: '#/components/schemas/ServerState'}}
