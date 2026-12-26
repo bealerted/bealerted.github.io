@@ -102,7 +102,9 @@ web:
         <dt><code>group_by</code> <span>default: [alertname]</span></dt>
         <dd>Labels that make a card, unless someone chooses others on the page. With <code>[]</code>, all the alerts are in one card.</dd>
         <dt id="read-only"><code>read_only</code> <span>default: false</span></dt>
-        <dd>Refuse to create, change or end silences.</dd>
+        <dd>Refuse to create, change or end silences, and to approve actions.</dd>
+        <dt><code>actions</code></dt>
+        <dd>The ba-action whose runs people can approve on the page. See <a href="#actions">Actions</a>.</dd>
         <dt><code>accounts</code></dt>
         <dd>Who can log in, and who can change the silences. See <a href="#accounts">Accounts</a>.</dd>
         <dt><code>web</code></dt>
@@ -154,13 +156,31 @@ web:
         <dt><code>password_hash</code> <span>required</span></dt>
         <dd>Hash of the password, from <code>htpasswd -nBC 10 alice</code>: see <a href="security.html">Passwords and HTTPS</a>. Only copy what follows the colon.</dd>
         <dt><code>role</code> <span>default: viewer</span></dt>
-        <dd>An <code>editor</code> changes the silences, a <code>viewer</code> only reads.</dd>
+        <dd>An <code>editor</code> changes the silences and approves the <a href="#actions">actions</a>, a <code>viewer</code> only reads.</dd>
         <dt><code>session_duration</code> <span>default: 7d</span></dt>
         <dd>Next to <code>users</code>: how long a person stays logged in, at least <code>1m</code>. A restart of ba-dashboard also asks to log in again.</dd>
       </dl>
       <p>A program, such as the Prometheus that reads <code>/metrics</code>, sends the name and the password of an account with HTTP basic authentication.</p>
       <p>Two ba-dashboard with accounts need two host names. On the same one, even with another port, logging in to one logs out of the other.</p>
       <p>The <code>basic_auth_users</code> of <code>web</code> still work, but not with <code>accounts</code>: the browser asks for the password, and everyone can change the silences.</p>
+
+      <h2 id="actions">Actions</h2>
+      <p>From version 0.13.0, the page can show the runs of <a href="ba-action.html">ba-action</a> that wait for an <a href="ba-dashboard.html#actions">approval</a>.</p>
+      <pre tabindex="0" aria-label="ba-action in the configuration of ba-dashboard"><code>actions:
+  - name: main
+    url: http://localhost:8886
+    basic_auth:
+      username: dashboard
+      password_file: action-password</code></pre>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Name on the page, different for each ba-action.</dd>
+        <dt><code>url</code> <span>required</span></dt>
+        <dd>Address of ba-action.</dd>
+        <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>tls</code>, <code>headers</code>, <code>timeout</code></dt>
+        <dd>How to connect, as for a server. The account is one of the <code>accounts</code> of ba-action, with the role <code>editor</code>.</dd>
+      </dl>
+      <p>The file is refused without <a href="#accounts">accounts</a>, or without the <code>basic_auth_users</code> of <code>web</code>: otherwise, anyone who opens the page could approve. With <code>read_only</code>, it is accepted: the page only shows what waits.</p>
 
       <h2 id="reload">Reload</h2>
       <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. Only a change of the address in <code>web</code> needs a restart, as does starting or stopping to use accounts, passwords or HTTPS.</p>

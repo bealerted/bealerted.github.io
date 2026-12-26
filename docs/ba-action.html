@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ba-action - BeAlerted documentation</title>
-  <meta name="description" content="Runs an action that you define when several conditions are met, on the alerts and on the metrics.">
+  <meta name="description" content="Run a command or send a request when alerts and metrics meet your conditions, with limits, alerts and the approval of a person.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="ba-action - BeAlerted documentation">
-  <meta property="og:description" content="Runs an action that you define when several conditions are met, on the alerts and on the metrics.">
+  <meta property="og:description" content="Run a command or send a request when alerts and metrics meet your conditions, with limits, alerts and the approval of a person.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
@@ -30,7 +30,12 @@
     <nav class="docs-nav" aria-label="Documentation">
       <details>
         <summary>Menu</summary>
-        <p>Programs</p>
+        <p>ba-action</p>
+        <ul>
+          <li><a href="ba-action.html" aria-current="page">Actions and approvals</a></li>
+          <li><a href="ba-action-configuration.html">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
         <ul>
           <li><a href="./">All programs</a></li>
           <li><a href="get-started.html">bealerted</a></li>
@@ -40,7 +45,7 @@
           <li><a href="ba-incident.html">ba-incident</a></li>
           <li><a href="ba-status.html">ba-status</a></li>
           <li><a href="ba-inventory.html">ba-inventory</a></li>
-          <li><a href="ba-action.html" aria-current="page">ba-action</a></li>
+          <li><a href="ba-action.html" aria-current="true">ba-action</a></li>
           <li><a href="programs.html">Programs together</a></li>
         </ul>
       </details>
@@ -48,24 +53,116 @@
 
     <main id="main">
       <h1>ba-action</h1>
-      <p class="status"><strong>ba-action does not exist yet.</strong> This page tells what it will do. The details may change: <a href="https://github.com/bealerted/bealerted/issues">tell us what you need</a>.</p>
-      <p>Runs an action that you define when several conditions are met together, for example when an alert is firing and a metric is above 9,000.</p>
-      <h2 id="goal">What it will do</h2>
+      <p>ba-action runs what you planned when several conditions are met together, for example when an alert is firing and a queue has more than 9,000 messages. It runs a command, or sends an HTTP request.</p>
+      <p>It exists from version 0.13.0. It only needs bealerted, and also accepts an Alertmanager.</p>
+      <img src="ba-action.png" width="1200" height="672" alt="The page of ba-action: a table with the conditions, the runs and the state of each action. The first one waits for an approval, with the buttons Approve and Refuse, and the second one needs someone, as it did not help.">
+
+      <h2 id="start">Try it</h2>
+      <ol>
+        <li>Install <code>ba-utils</code>, the package or the archive: see <a href="ba-action-configuration.html#install">Installation</a>.</li>
+        <li>Write an action in <code>ba-action.yml</code>. With <code>dry_run</code>, nothing really runs:
+          <pre tabindex="0" aria-label="Small configuration of ba-action"><code>dry_run: true
+servers:
+  - name: main
+    url: http://localhost:8880
+datasources:
+  - name: metrics
+    type: victoriametrics
+    url: http://localhost:8428
+actions:
+  - name: restart-worker
+    when:
+      - matchers: [alertname="QueueStuck"]
+      - query: queue_length{queue="mails"} &gt; 9000
+    command: [/usr/local/bin/restart-worker, mails]</code></pre></li>
+        <li>Start it, then open <a href="http://localhost:8886/">localhost:8886</a>:
+          <pre tabindex="0" aria-label="Start ba-action"><code>ba-action run --config ba-action.yml</code></pre></li>
+      </ol>
+      <p>The page and the log tell when the action would have run, and why. When you agree with what you see, remove <code>dry_run</code>.</p>
+      <p>The actions are only in this file. Nobody can add or change one on the page.</p>
+
+      <h2 id="conditions">Conditions</h2>
+      <p>All the conditions of an action must be met at the same time. A condition is one of these:</p>
       <ul>
-        <li><strong>Two kinds of actions</strong> at first: an HTTP request, or a command on the same machine.</li>
-        <li><strong>Automatic or not:</strong> you choose for each action whether someone must approve it.</li>
-        <li><strong>Trial mode:</strong> it tells what it would do, and does nothing.</li>
-        <li><strong>Limits:</strong> an action that fails or changes nothing is not repeated without end. You get an alert instead.</li>
-        <li><strong>No guess:</strong> if a data source does not answer, the condition is not met.</li>
+        <li><strong>An alert</strong> (<code>matchers</code>): at least one alert that fires has these labels. An alert that is silenced, inhibited or muted does not count, as someone already knows about it, unless you add <code>muted: true</code>.</li>
+        <li><strong>Metrics</strong> (<code>query</code>): the query finds something, as in a rule. Write the limit in the query, such as <code>&gt; 9000</code>.</li>
       </ul>
-      <h2 id="needs">What it needs</h2>
-      <p>ba-action only needs bealerted, never another program. The automatic actions work with bealerted alone.</p>
-      <p>If you also have these programs, they add something to it:</p>
+      <p>With <code>for</code>, they must also remain met for some time.</p>
+      <p id="doubt"><strong>In doubt, nothing runs.</strong> If a data source does not answer, or only in part, the condition is <em>Unknown</em>. An alert condition is also unknown if a server does not answer and no other one has a matching alert.</p>
+
+      <h2 id="limits">Limits</h2>
+      <p>An action never runs without end:</p>
+      <ol>
+        <li>It runs once, or up to <code>runs</code> times, with at least <code>wait</code> between two runs, 5 minutes by default.</li>
+        <li>Then it stops, even if its conditions come and go.</li>
+        <li>It can run again once its conditions have not been met for <code>reset_after</code>, one hour by default.</li>
+      </ol>
+      <p>Choose a <code>wait</code> that is long enough for the metrics and the alerts to show the effect of the action.</p>
+      <p>Each run is written on the disk before it starts. So an action that restarts the machine does not do it in a loop. If the disk refuses, nothing runs.</p>
+
+      <h2 id="approval">Approval</h2>
+      <p>With <code>approval: true</code>, someone must agree before each run. The page shows what waits, with the buttons <em>Approve</em> and <em>Refuse</em>. This needs <a href="ba-action-configuration.html#accounts">accounts</a>, and only an <code>editor</code> can answer.</p>
       <ul>
-        <li><a href="ba-dashboard.html">ba-dashboard</a>: a button approves the actions that wait for someone.</li>
-        <li><a href="ba-incident.html">ba-incident</a>: the same button is on the incidents with similar alerts.</li>
+        <li>The conditions must still be met when the person approves.</li>
+        <li>If two people approve at the same time, the action runs only once.</li>
+        <li>After a refusal, the action does not ask again until its conditions have not been met for <code>reset_after</code>.</li>
+        <li>The page keeps the name of the person with the run.</li>
       </ul>
-      <p class="next">Next: <a href="../#roadmap">Roadmap</a></p>
+      <p>The same buttons can be in <a href="#needs">ba-dashboard and ba-incident</a>.</p>
+
+      <h2 id="alerts">Alerts</h2>
+      <p>ba-action sends two alerts to its <code>servers</code>:</p>
+      <div class="table" tabindex="0" role="region" aria-label="Alerts of ba-action">
+        <table>
+          <thead><tr><th scope="col">Alert</th><th scope="col">When</th></tr></thead>
+          <tbody>
+            <tr><td><code>ActionToApprove</code></td><td>A run waits for an approval</td></tr>
+            <tr><td><code>ActionFailed</code></td><td>The action has no run left, and the last one failed or the conditions are still met after <code>wait</code>. Also if a run cannot be written on the disk</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>They have the labels <code>action</code> and <code>level</code>, which is <code>high</code> by default, and <a href="ba-action-configuration.html#alerts">those that you add</a>. The <a href="alertmanager.html">routes</a> of bealerted decide who is told, and it needs at least one.</li>
+        <li>These two alerts never start an action.</li>
+        <li>In trial mode, there is no alert.</li>
+      </ul>
+
+      <h2 id="input">What an action receives</h2>
+      <p>The command receives the reasons of the run in JSON, on its standard input. A request has the same content as its body, unless you write another one:</p>
+      <pre tabindex="0" aria-label="Input of an action"><code>{
+  "action": "restart-worker",
+  "time": "2026-12-26T09:12:04Z",
+  "alerts": [
+    {
+      "labels": {"alertname": "QueueStuck", "queue": "mails"},
+      "annotations": {"summary": "The queue mails is stuck"},
+      "startsAt": "2026-12-26T09:10:00Z"
+    }
+  ],
+  "queries": [
+    {
+      "query": "queue_length{queue=\"mails\"} &gt; 9000",
+      "series": [{"labels": {"queue": "mails"}, "value": "9500"}]
+    }
+  ]
+}</code></pre>
+      <p>These values are never in the arguments of the command. Someone else may choose the labels of an alert: check them before you use them in a script.</p>
+
+      <h2 id="results">Results</h2>
+      <ul>
+        <li>A command works if its exit code is 0. The page shows the end of its output: do not write secrets there.</li>
+        <li>A request works if the status of the answer is 2xx. It is sent only once. If the answer is lost, the result is unknown, and it counts as a run.</li>
+        <li>The page keeps the last 20 runs of each action, with their reasons.</li>
+      </ul>
+
+      <h2 id="needs">With the other programs</h2>
+      <p>ba-action never needs another program than bealerted. With these two, people can approve an action where they already work:</p>
+      <ul>
+        <li><a href="ba-dashboard.html#actions">ba-dashboard</a>: the runs that wait are above the alerts.</li>
+        <li><a href="ba-incident.html#actions">ba-incident</a>: they are in the open incidents that have similar alerts, and the log keeps the answer.</li>
+      </ul>
+      <p>Your own programs can use <code>/api/ba-action/v1/actions</code>, which has the whole page as JSON, and the <a href="ba-action-configuration.html#metrics">metrics</a>.</p>
+      <p class="next">Next: <a href="ba-action-configuration.html">Installation and settings</a></p>
     </main>
   </div>
 

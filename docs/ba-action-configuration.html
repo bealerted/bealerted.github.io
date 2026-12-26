@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ba-action: installation and settings - BeAlerted documentation</title>
+  <meta name="description" content="Install ba-action, then set up its actions, their conditions, the rights of the commands and the approvals.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="ba-action: installation and settings - BeAlerted documentation">
+  <meta property="og:description" content="Install ba-action, then set up its actions, their conditions, the rights of the commands and the approvals.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>ba-action</p>
+        <ul>
+          <li><a href="ba-action.html">Actions and approvals</a></li>
+          <li><a href="ba-action-configuration.html" aria-current="page">Installation and settings</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html" aria-current="true">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Installation and settings</h1>
+      <p>ba-action is a single program with a single YAML file, and a directory for the runs.</p>
+
+      <h2 id="install">Installation</h2>
+      <h3 id="package">Debian and RPM packages</h3>
+      <p>The package <code>ba-utils</code> has the service. Install it as in <a href="installation.html#packages">Installation</a>, on the machine where your commands must run, then:</p>
+      <ol>
+        <li>Install your file. Only the group <code>ba-action</code> can read it, as it may have passwords:
+          <pre tabindex="0" aria-label="Install the configuration of ba-action"><code>sudo install -m 0640 -g ba-action ba-action.yml /etc/ba-action/</code></pre></li>
+        <li>Start the service, now and at each boot:
+          <pre tabindex="0" aria-label="Start the service of ba-action"><code>sudo systemctl enable --now ba-action
+journalctl -u ba-action</code></pre></li>
+      </ol>
+      <p>The runs are in <code>/var/lib/ba-action</code>. After a change of the file, use <code>sudo systemctl reload ba-action</code>.</p>
+
+      <h3 id="rights">Rights of the commands</h3>
+      <p>In the service, the commands run as the user <code>ba-action</code>. They can read the system, but only write in <code>/var/lib/ba-action</code> and in a private <code>/tmp</code>. They cannot see <code>/home</code>, and <code>sudo</code> does not work.</p>
+      <p>To let them <strong>restart a service</strong>, use this command:</p>
+      <pre tabindex="0" aria-label="Command that restarts a service"><code>command: [/usr/bin/systemctl, restart, worker.service]</code></pre>
+      <p>Then allow it, for this service only, in <code>/etc/polkit-1/rules.d/50-ba-action.rules</code>:</p>
+      <pre tabindex="0" aria-label="polkit rule for one service"><code>polkit.addRule(function (action, subject) {
+  if (subject.user == "ba-action" &amp;&amp; action.id == "org.freedesktop.systemd1.manage-units" &amp;&amp;
+      action.lookup("unit") == "worker.service" &amp;&amp; action.lookup("verb") == "restart") {
+    return polkit.Result.YES;
+  }
+});</code></pre>
+      <p>To let them <strong>write somewhere else</strong>, run <code>sudo systemctl edit ba-action</code>, add these lines, then restart it:</p>
+      <pre tabindex="0" aria-label="Another directory for the commands"><code>[Service]
+ReadWritePaths=/srv/shop</code></pre>
+      <p>A stop or an upgrade waits for the end of the commands, up to 5 minutes, then kills them. If an action can last longer, add <code>TimeoutStopSec=</code> in the same place.</p>
+
+      <h3 id="docker">Docker</h3>
+      <p>The image is <code>ghcr.io/bealerted/ba-action</code>. Put <code>ba-action.yml</code> in a directory, readable by the user <code>65532</code>, with <code>listen: ":8886"</code> in <code>web</code>: the default address is only open inside the container.</p>
+      <pre tabindex="0" aria-label="Run the image of ba-action"><code>docker run -d --name ba-action --init --stop-timeout 300 -p 127.0.0.1:8886:8886 \
+  -v "$PWD/action:/etc/ba-action:ro" \
+  -v actions:/var/lib/ba-action \
+  ghcr.io/bealerted/ba-action:latest</code></pre>
+      <p>The volume <code>actions</code> has the runs: without it, an action could run again after a restart. <code>--stop-timeout</code> leaves 5 minutes to the commands when the container stops.</p>
+      <p>In a container, <code>localhost</code> is the container itself: use the names or addresses of your servers. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-action.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-action</code>.</p>
+      <p id="own-image"><strong>For the commands, build your own image.</strong> The one of ba-action has no shell and no other program, which is enough for the requests only. This <code>Dockerfile</code> adds <code>curl</code> and a script, <code>restart-worker</code>:</p>
+      <pre tabindex="0" aria-label="Dockerfile with your own programs"><code>FROM docker.io/library/alpine:3
+RUN apk add --no-cache ca-certificates curl
+COPY --from=ghcr.io/bealerted/ba-action:latest /usr/bin/ba-action /usr/bin/
+COPY --from=ghcr.io/bealerted/ba-action:latest --chown=65532:65532 /var/lib/ba-action /var/lib/ba-action
+COPY --chmod=0755 restart-worker /usr/local/bin/
+USER 65532:65532
+WORKDIR /var/lib/ba-action
+ENTRYPOINT ["/usr/bin/ba-action"]
+CMD ["run", "--config", "/etc/ba-action/ba-action.yml"]</code></pre>
+
+      <h2 id="example">A complete example</h2>
+      <pre tabindex="0" aria-label="Configuration of ba-action"><code>servers:
+  - name: main
+    url: http://localhost:8880
+datasources:
+  - name: metrics
+    type: victoriametrics
+    url: http://localhost:8428
+actions:
+  - name: restart-worker
+    title: Restart the worker of the mails
+    when:
+      - matchers: ['alertname="QueueStuck"', 'queue="mails"']
+      - query: queue_length{queue="mails"} &gt; 9000
+    for: 2m
+    command: [/usr/local/bin/restart-worker, mails]
+    timeout: 1m
+    runs: 2
+    wait: 10m
+    reset_after: 2h
+  - name: failover
+    title: Move the database
+    when:
+      - matchers: [alertname="DatabaseDown"]
+    request:
+      url: https://ci.example.com/hooks/failover
+      bearer_token_file: ci-token
+      body: '{"target": "db-2"}'
+    approval: true
+alerts:
+  level: high
+  labels:
+    team: infra
+external_url: https://actions.example.com
+accounts:
+  users:
+    - name: alice
+      password_hash: HASH_OF_ALICE
+      role: editor
+web:
+  listen: localhost:8886</code></pre>
+      <p>Check a file before you use it. This runs nothing, and does not connect to anything:</p>
+      <pre tabindex="0" aria-label="Check the configuration of ba-action"><code>ba-action check --config ba-action.yml</code></pre>
+      <p>Relative paths start from the directory of the file. As in bealerted, <a href="configuration.html#secrets">environment variables</a> can hold the passwords.</p>
+
+      <h2 id="settings">Settings</h2>
+      <dl class="fields">
+        <dt><code>servers</code> <span>required</span></dt>
+        <dd>The bealerted, or the Alertmanagers, whose alerts are read, at least one, with the <a href="ba-dashboard-configuration.html#servers">same settings</a> as in ba-dashboard. They also receive the <a href="#alerts">alerts</a> of ba-action. To use the Unix socket of the package of bealerted, the user to add to its group is <code>ba-action</code>. The commands then have the rights of this group too.</dd>
+        <dt><code>actions</code> <span>required</span></dt>
+        <dd>What to run, and when. See <a href="#actions">Actions</a>.</dd>
+        <dt><code>datasources</code></dt>
+        <dd>Where <code>query</code> reads the metrics, with the settings of a <a href="configuration.html#datasources">data source</a> of bealerted, but without service discovery. The type is <code>victoriametrics</code> or <code>prometheus</code>. The default <code>timeout</code> is <code>10s</code>.</dd>
+        <dt><code>dry_run</code> <span>default: false</span></dt>
+        <dd>Run nothing, and only tell what would run. An action cannot turn it off.</dd>
+        <dt><code>refresh_interval</code> <span>default: 15s</span></dt>
+        <dd>How often the servers are read and the conditions are evaluated, at least <code>1s</code>.</dd>
+        <dt><code>alerts</code></dt>
+        <dd>About the actions that need someone. See <a href="#alerts">Alerts</a>.</dd>
+        <dt><code>external_url</code></dt>
+        <dd>Address of the page for the people, for the link of these alerts.</dd>
+        <dt><code>storage_path</code> <span>default: ba-action-data</span></dt>
+        <dd>Directory that remembers the runs. By default, it is next to the configuration, or <code>/var/lib/ba-action</code> for the service and the image. Only one ba-action at a time can use it.</dd>
+        <dt><code>accounts</code></dt>
+        <dd>Who can log in. See <a href="#accounts">Accounts</a>.</dd>
+        <dt><code>web</code></dt>
+        <dd>Address and protection of the page, with the <a href="configuration.html#web">same settings</a> as in bealerted. The default address is <code>localhost:8886</code>. The page shows the output of the commands: protect it before you open it to others.</dd>
+      </dl>
+
+      <h2 id="actions">Actions</h2>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Different for each action. It is the label <code>action</code> of the alerts.</dd>
+        <dt><code>title</code> <span>default: the name</span></dt>
+        <dd>Name on the page.</dd>
+        <dt><code>when</code> <span>required</span></dt>
+        <dd>The conditions, which must all be met. See <a href="#conditions">below</a>.</dd>
+        <dt><code>command</code> or <code>request</code> <span>required</span></dt>
+        <dd>What to do. See <a href="#command">Command</a> and <a href="#request">Request</a>.</dd>
+        <dt><code>for</code> <span>default: 0s</span></dt>
+        <dd>How long the conditions must be met before a run. If one becomes unknown, the count starts again.</dd>
+        <dt><code>runs</code> <span>default: 1</span></dt>
+        <dd>How many times the action runs at most, until <code>reset_after</code>.</dd>
+        <dt><code>wait</code> <span>default: 5m</span></dt>
+        <dd>Time between two runs, and time after the last one before <code>ActionFailed</code> if the conditions are still met. At least <code>1s</code>.</dd>
+        <dt><code>reset_after</code> <span>default: 1h</span></dt>
+        <dd>How long the conditions must not be met before the runs count from zero again. At least <code>1s</code>.</dd>
+        <dt><code>approval</code> <span>default: false</span></dt>
+        <dd>Wait for the <a href="ba-action.html#approval">approval</a> of someone before each run.</dd>
+        <dt><code>dry_run</code> <span>default: false</span></dt>
+        <dd>Only tell what would run, for this action.</dd>
+      </dl>
+
+      <h3 id="conditions">Conditions</h3>
+      <p>Each condition has <code>matchers</code> or <code>query</code>, and not both.</p>
+      <dl class="fields">
+        <dt><code>matchers</code></dt>
+        <dd>Labels of an alert, as in the <a href="alertmanager.html">routes</a>. One alert that has all of them is enough.</dd>
+        <dt><code>muted</code> <span>default: false</span></dt>
+        <dd>Next to <code>matchers</code>: also take the alerts that are silenced, inhibited or muted.</dd>
+        <dt><code>query</code></dt>
+        <dd>A query in MetricsQL or PromQL. It is met if it finds at least one series, whatever its value.</dd>
+        <dt><code>datasource</code></dt>
+        <dd>Next to <code>query</code>: name of the data source, if there are several.</dd>
+      </dl>
+
+      <h3 id="command">Command</h3>
+      <p><code>command</code> is a list: a program, then its arguments. There is no shell, so <code>|</code>, <code>&gt;</code> or <code>$HOME</code> do nothing there: put them in a script.</p>
+      <dl class="fields">
+        <dt><code>timeout</code> <span>default: 30s</span></dt>
+        <dd>Next to <code>command</code>: after this time, the command is stopped and the run failed. <code>1h</code> at most.</dd>
+      </dl>
+      <p>The command starts in the directory of the file. It only has the environment variables <code>PATH</code>, <code>HOME</code>, <code>USER</code>, <code>LANG</code> and <code>TZ</code>, and <code>BA_ACTION</code>, the name of the action. Its standard input has the <a href="ba-action.html#input">reasons</a>.</p>
+
+      <h3 id="request">Request</h3>
+      <dl class="fields">
+        <dt><code>url</code> <span>required</span></dt>
+        <dd>Where to send it. The page only shows the name of the server, as the rest may be a secret.</dd>
+        <dt><code>method</code> <span>default: POST</span></dt>
+        <dd><code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code> or <code>GET</code>.</dd>
+        <dt><code>body</code> <span>default: the reasons</span></dt>
+        <dd>Another body than the <a href="ba-action.html#input">reasons</a>. Not with <code>GET</code>.</dd>
+        <dt><code>timeout</code> <span>default: 30s</span></dt>
+        <dd>Time that the server has to answer.</dd>
+        <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>headers</code>, <code>tls</code></dt>
+        <dd>How to connect, as for a <a href="configuration.html#datasources">data source</a> of bealerted. The body is sent as <code>application/json</code>. A redirection is an error: write the final address.</dd>
+      </dl>
+
+      <h2 id="alerts">Alerts</h2>
+      <dl class="fields">
+        <dt><code>level</code> <span>default: high</span></dt>
+        <dd>Label <code>level</code> of the <a href="ba-action.html#alerts">two alerts</a>: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, or <code>none</code> for no alert.</dd>
+        <dt><code>labels</code></dt>
+        <dd>Added to them. The names <code>alertname</code>, <code>action</code> and <code>level</code> are already used.</dd>
+      </dl>
+
+      <h2 id="accounts">Accounts</h2>
+      <p>The <a href="ba-dashboard-configuration.html#accounts">settings</a> are the same as in ba-dashboard. An <code>editor</code> approves or refuses the actions, a <code>viewer</code> only reads.</p>
+      <p>A file with <code>approval</code> is refused without accounts, or without the <code>basic_auth_users</code> of <code>web</code>: otherwise, anyone who opens the page could approve.</p>
+
+      <h2 id="reload">Reload</h2>
+      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. A command that runs is not stopped.</p>
+      <p>If you change the conditions, the command, the request, <code>approval</code> or <code>dry_run</code> of an action, its runs count from zero again: it can run at once. These changes need a restart: <code>storage_path</code>, <code>listen</code>, <code>socket</code>, <code>socket_mode</code> or <code>config_file</code> in <code>web</code>, and turning on or off the accounts, the passwords or HTTPS.</p>
+
+      <h2 id="metrics">Metrics</h2>
+      <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
+      <dl class="fields">
+        <dt><code>ba_action_needs_attention</code></dt>
+        <dd>1 if the <code>action</code> did not help and does not run again, else 0.</dd>
+        <dt><code>ba_action_approval_waiting</code></dt>
+        <dd>1 if a run waits for an approval, else 0. Only for the actions with <code>approval</code>.</dd>
+        <dt><code>ba_action_conditions_met</code></dt>
+        <dd>1 if all the conditions are met, else 0. There is none if it is unknown.</dd>
+        <dt><code>ba_action_runs</code>, <code>ba_action_runs_limit</code></dt>
+        <dd>Runs that count now, and how many are allowed.</dd>
+        <dt><code>ba_action_runs_total</code></dt>
+        <dd>Runs that ended since the start, by <code>result</code>: <code>success</code>, <code>failed</code>, <code>unknown</code> or, in trial mode, <code>trial</code>.</dd>
+        <dt><code>ba_action_server_up</code></dt>
+        <dd>1 if the <code>server</code> answered to the last request, else 0.</dd>
+        <dt><code>ba_action_server_received</code></dt>
+        <dd>1 if the <code>server</code> received the last alerts of ba-action, else 0.</dd>
+        <dt><code>ba_action_config_last_reload_successful</code></dt>
+        <dd>0 if the last reload failed.</dd>
+        <dt><code>ba_action_build_info</code></dt>
+        <dd>The <code>version</code>.</dd>
+      </dl>
+      <p class="next">Next: <a href="programs.html">Programs together</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

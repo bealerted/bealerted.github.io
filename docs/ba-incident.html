@@ -105,6 +105,15 @@
         <li><strong>If someone ends the silence on the server</strong>, it stays so. The page tells it, with a button to mute again.</li>
       </ul>
 
+      <h2 id="actions">Approve actions</h2>
+      <p>If you use <a href="ba-action.html">ba-action</a>, from version 0.13.0, an open incident can show the runs that wait for an <a href="ba-action.html#approval">approval</a>, with the buttons <em>Approve</em> and <em>Refuse</em>.</p>
+      <ul>
+        <li>It only shows those that have an alert similar to one of its own: the same name, and at least one other label in common. An action that only depends on metrics is never there, but in ba-action and <a href="ba-dashboard.html#actions">ba-dashboard</a>.</li>
+        <li>Only an <code>editor</code> can answer. The log of the incident keeps who approved or refused.</li>
+        <li>If ba-action does not answer, the page says it, and the incidents work as usual.</li>
+      </ul>
+      <p>See its <a href="ba-incident-configuration.html#actions">settings</a>.</p>
+
       <h2 id="outage">If a server no longer answers</h2>
       <p>The page says it, and the alerts of this server are never considered over: an outage never closes anything. If the database no longer answers, the page says it too and no change is accepted.</p>
 
@@ -112,7 +121,7 @@
       <p>ba-incident never needs another program than bealerted. These two add something to it:</p>
       <ul>
         <li><a href="ba-status.html">ba-status</a>: the public messages and the maintenances are also on your status page, from version 0.11.0.</li>
-        <li><a href="ba-action.html">ba-action</a>, which is planned: a button will run the action that solved a similar alert.</li>
+        <li><a href="ba-action.html">ba-action</a>: people approve the <a href="#actions">actions</a> in the incident, from version 0.13.0.</li>
       </ul>
       <p class="next">Next: <a href="ba-incident-configuration.html">Installation and settings</a></p>
     </main>

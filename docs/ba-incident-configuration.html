@@ -116,6 +116,8 @@ web:
         <dd>Where the incidents are. See <a href="#database">Database</a>.</dd>
         <dt><code>accounts</code></dt>
         <dd>Who can log in. See <a href="#accounts">Accounts</a>.</dd>
+        <dt><code>actions</code></dt>
+        <dd>The ba-action whose runs people can approve in the incidents. See <a href="#actions">Actions</a>.</dd>
         <dt><code>public_receivers</code></dt>
         <dd>Who can get the public messages. See <a href="#public">Public messages</a>.</dd>
         <dt><code>public_statuses</code></dt>
@@ -168,6 +170,24 @@ public_statuses:
       </dl>
       <p><code>public_statuses</code> can rename <code>investigating</code>, <code>identified</code>, <code>monitoring</code> and <code>resolved</code>. A status with an empty name is not in the messages.</p>
       <p>ba-incident checks the receivers every minute, and the page tells which ones cannot work.</p>
+
+      <h2 id="actions">Actions</h2>
+      <p>From version 0.13.0, the open incidents can show the runs of <a href="ba-action.html">ba-action</a> that wait for an <a href="ba-incident.html#actions">approval</a>.</p>
+      <pre tabindex="0" aria-label="ba-action in the configuration of ba-incident"><code>actions:
+  - name: main
+    url: http://localhost:8886
+    basic_auth:
+      username: incidents
+      password_file: action-password</code></pre>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Name on the page, different for each ba-action.</dd>
+        <dt><code>url</code> <span>required</span></dt>
+        <dd>Address of ba-action.</dd>
+        <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>tls</code>, <code>headers</code>, <code>timeout</code></dt>
+        <dd>How to connect, as for a server. The account is one of the <code>accounts</code> of ba-action, with the role <code>editor</code>.</dd>
+      </dl>
+      <p>The file is refused without <a href="#accounts">accounts</a>, or without the <code>basic_auth_users</code> of <code>web</code>: otherwise, anyone who opens the page could approve.</p>
 
       <h2 id="reload">Reload</h2>
       <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. Only a change of the database or of the address in <code>web</code> needs a restart, as does starting or stopping to use accounts, passwords or HTTPS.</p>

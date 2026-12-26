@@ -90,13 +90,22 @@
         <li><a href="ba-dashboard-configuration.html#read-only"><code>read_only</code></a> refuses any change.</li>
       </ul>
 
+      <h2 id="actions">Approve actions</h2>
+      <p>If you use <a href="ba-action.html">ba-action</a>, from version 0.13.0, the runs that wait for an <a href="ba-action.html#approval">approval</a> can be above the alerts. Each one tells what would run and why, with the buttons <em>Approve</em> and <em>Refuse</em>.</p>
+      <ul>
+        <li>Only an <code>editor</code> can answer. The others see what waits.</li>
+        <li>ba-action keeps the name of the person, such as <em>alice, through dashboard</em>.</li>
+        <li>If ba-action does not answer, the page says it, and the alerts remain as usual.</li>
+      </ul>
+      <p>See its <a href="ba-dashboard-configuration.html#actions">settings</a>.</p>
+
       <h2 id="outage">If a server no longer answers</h2>
       <p>The page says it, and keeps the last alerts of this server, marked as outdated. So an outage never looks like a quiet day. If another server has the same alert, its answer wins.</p>
 
       <h2 id="needs">With the other programs</h2>
-      <p>ba-dashboard never needs another program than bealerted. Two links with other programs are planned:</p>
+      <p>ba-dashboard never needs another program than bealerted. ba-action adds something to it, and a link with ba-incident is planned:</p>
       <ul>
-        <li><a href="ba-action.html">ba-action</a>: a button approves an action that waits for someone.</li>
+        <li><a href="ba-action.html">ba-action</a>: people approve here the <a href="#actions">actions</a> that wait for someone.</li>
         <li><a href="ba-incident.html">ba-incident</a>: an alert shows its incident and the similar ones of the past.</li>
       </ul>
       <p class="next">Next: <a href="ba-dashboard-configuration.html">Installation and settings</a></p>
