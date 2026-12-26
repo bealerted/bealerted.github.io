@@ -88,7 +88,7 @@ actions:
         <li><strong>Metrics</strong> (<code>query</code>): the query finds something, as in a rule. Write the limit in the query, such as <code>&gt; 9000</code>.</li>
       </ul>
       <p>With <code>for</code>, they must also remain met for some time.</p>
-      <p id="doubt"><strong>In doubt, nothing runs.</strong> If a data source does not answer, or only in part, the condition is <em>Unknown</em>. An alert condition is also unknown if a server does not answer and no other one has a matching alert.</p>
+      <p id="doubt"><strong>In doubt, nothing runs.</strong> If a data source does not answer, answers only in part or gives a warning, the condition is <em>Unknown</em>. An alert condition is also unknown if a server does not answer and no other one has a matching alert.</p>
 
       <h2 id="limits">Limits</h2>
       <p>An action never runs without end:</p>
@@ -104,6 +104,7 @@ actions:
       <p>With <code>approval: true</code>, someone must agree before each run. The page shows what waits, with the buttons <em>Approve</em> and <em>Refuse</em>. This needs <a href="ba-action-configuration.html#accounts">accounts</a>, and only an <code>editor</code> can answer.</p>
       <ul>
         <li>The conditions must still be met when the person approves.</li>
+        <li>An approval only covers what the page showed. If another alert comes, someone must answer again.</li>
         <li>If two people approve at the same time, the action runs only once.</li>
         <li>After a refusal, the action does not ask again until its conditions have not been met for <code>reset_after</code>.</li>
         <li>The page keeps the name of the person with the run.</li>
