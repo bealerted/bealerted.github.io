@@ -122,6 +122,12 @@ actions:
     runs: 2
     wait: 10m
     reset_after: 2h
+    limits: [machines]
+    hours:
+      - times:
+          - start_time: "20:00"
+            end_time: "24:00"
+        location: Europe/Paris
   - name: failover
     title: Move the database
     when:
@@ -131,6 +137,13 @@ actions:
       bearer_token_file: ci-token
       body: '{"target": "db-2"}'
     approval: true
+limits:
+  - name: machines
+    at_once: 1
+    runs: 3
+    per: 1h
+incidents:
+  url: http://localhost:8883
 alerts:
   level: high
   labels:
@@ -155,6 +168,10 @@ web:
         <dd>What to run, and when. See <a href="#actions">Actions</a>.</dd>
         <dt><code>datasources</code></dt>
         <dd>Where <code>query</code> reads the metrics, with the settings of a <a href="configuration.html#datasources">data source</a> of bealerted, but without service discovery. The type is <code>victoriametrics</code> or <code>prometheus</code>. The default <code>timeout</code> is <code>10s</code>.</dd>
+        <dt><code>limits</code></dt>
+        <dd>Limits that several actions share. See <a href="#limits">Limits</a>.</dd>
+        <dt><code>incidents</code></dt>
+        <dd>A ba-incident, whose maintenances hold the actions. See <a href="#incidents">Maintenances</a>.</dd>
         <dt><code>dry_run</code> <span>default: false</span></dt>
         <dd>Run nothing, and only tell what would run. An action cannot turn it off.</dd>
         <dt><code>refresh_interval</code> <span>default: 15s</span></dt>
@@ -191,6 +208,12 @@ web:
         <dd>How long the conditions must not be met before the runs count from zero again. At least <code>1s</code>.</dd>
         <dt><code>approval</code> <span>default: false</span></dt>
         <dd>Wait for the <a href="ba-action.html#approval">approval</a> of someone before each run.</dd>
+        <dt><code>hours</code> <span>default: always</span></dt>
+        <dd>When the action can run: a list with the format of the <code>time_intervals</code> of Alertmanager. One that matches is enough. Without <code>location</code>, the hours are in UTC. A night needs two <code>times</code>, before and after midnight.</dd>
+        <dt><code>limits</code></dt>
+        <dd>Names of the <a href="#limits">limits</a> that this action shares with others. All of them must allow a run.</dd>
+        <dt><code>during_maintenance</code> <span>default: false</span></dt>
+        <dd>Run even during a <a href="#incidents">maintenance</a>, or if ba-incident does not answer.</dd>
         <dt><code>dry_run</code> <span>default: false</span></dt>
         <dd>Only tell what would run, for this action.</dd>
       </dl>
@@ -230,6 +253,27 @@ web:
         <dd>How to connect, as for a <a href="configuration.html#datasources">data source</a> of bealerted. The body is sent as <code>application/json</code>. A redirection is an error: write the final address.</dd>
       </dl>
 
+      <h2 id="limits">Limits</h2>
+      <p>From version 0.14.0. Each limit is <a href="ba-action.html#shared">common to the actions</a> that have its name in <code>limits</code>. It needs <code>at_once</code>, or <code>runs</code> and <code>per</code>, or all three.</p>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Different for each limit. The page shows it when an action waits.</dd>
+        <dt><code>at_once</code></dt>
+        <dd>How many of these actions can run at the same time.</dd>
+        <dt><code>runs</code>, <code>per</code></dt>
+        <dd>How many runs are allowed in this period, all actions together, whatever their result. A run counts from its start until <code>per</code> after its end.</dd>
+      </dl>
+      <p>An action in trial mode sees the runs of the others, but its own do not count for them.</p>
+
+      <h2 id="incidents">Maintenances</h2>
+      <p>From version 0.14.0, with ba-incident 0.10.0 or later. The <a href="ba-action.html#hold">maintenances</a> in progress hold the actions about the same labels.</p>
+      <dl class="fields">
+        <dt><code>url</code> <span>required</span></dt>
+        <dd>Address of ba-incident.</dd>
+        <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>tls</code> and the others</dt>
+        <dd>How to connect, as for a server. If ba-incident has accounts, the role <code>viewer</code> is enough.</dd>
+      </dl>
+
       <h2 id="alerts">Alerts</h2>
       <dl class="fields">
         <dt><code>level</code> <span>default: high</span></dt>
@@ -244,7 +288,7 @@ web:
 
       <h2 id="reload">Reload</h2>
       <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. A command that runs is not stopped.</p>
-      <p>If you change the conditions, the command, the request, <code>approval</code> or <code>dry_run</code> of an action, its runs count from zero again: it can run at once. These changes need a restart: <code>storage_path</code>, <code>listen</code>, <code>socket</code>, <code>socket_mode</code> or <code>config_file</code> in <code>web</code>, and turning on or off the accounts, the passwords or HTTPS.</p>
+      <p>If you change the conditions, the command, the request, <code>approval</code> or <code>dry_run</code> of an action, its runs count from zero again: it can run at once. The <a href="#limits">limits</a> keep their count. These changes need a restart: <code>storage_path</code>, <code>listen</code>, <code>socket</code>, <code>socket_mode</code> or <code>config_file</code> in <code>web</code>, and turning on or off the accounts, the passwords or HTTPS.</p>
 
       <h2 id="metrics">Metrics</h2>
       <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
@@ -253,6 +297,10 @@ web:
         <dd>1 if the <code>action</code> did not help and does not run again, else 0.</dd>
         <dt><code>ba_action_approval_waiting</code></dt>
         <dd>1 if a run waits for an approval, else 0. Only for the actions with <code>approval</code>.</dd>
+        <dt><code>ba_action_held</code></dt>
+        <dd>1 if the conditions are met but the hours, a maintenance or a limit hold the action, else 0. From version 0.14.0.</dd>
+        <dt><code>ba_action_incident_up</code></dt>
+        <dd>1 if ba-incident answered to the last request, else 0. Only with <code>incidents</code>, from version 0.14.0.</dd>
         <dt><code>ba_action_conditions_met</code></dt>
         <dd>1 if all the conditions are met, else 0. There is none if it is unknown.</dd>
         <dt><code>ba_action_runs</code>, <code>ba_action_runs_limit</code></dt>

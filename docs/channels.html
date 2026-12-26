@@ -191,6 +191,9 @@ receivers:
           <dt><code>.RouteLabels</code></dt>
           <dd>The <a href="alertmanager.html#route-labels"><code>labels</code></a> of the route.</dd>
         </dl>
+      <h3 id="runbook">Runbook</h3>
+      <p>From version 0.14.0, the default texts have a clear link to the runbook of the alerts that fire: the annotation <code>runbook_url</code>, or <code>runbook</code>. It must be an <code>http</code> or <code>https</code> address. It is a button in the emails, and a link of the event in PagerDuty. The SMS do not have it, as they would be longer. Your own texts do not change: write <code>{{ .CommonAnnotations.runbook_url }}</code> in them.</p>
+      <h3 id="functions">Functions and files</h3>
       <p>The functions are those of Alertmanager, such as <code>toUpper</code>, <code>join</code>, <code>match</code>, <code>reReplaceAll</code>, <code>date</code>, <code>tz</code> and <code>humanizeDuration</code>: see their <a href="https://prometheus.io/docs/alerting/latest/notifications/#functions">list</a>.</p>
       <p>To use a text in several receivers, define it in a file:</p>
       <pre tabindex="0" aria-label="Template file"><code>{{ define "my.message" }}{{ range .Alerts }}{{ .Annotations.summary }}
@@ -1180,6 +1183,7 @@ receivers:
         <li>In both cases, a notification that is not sent before the next <code>group_interval</code> is due again at that time, with the current alerts.</li>
         <li>With LINE, Signal and SMS, if only some of the recipients fail, the notification counts as sent, so that the others do not receive it twice. Those that failed do not get it: the error is logged.</li>
         <li>A slow channel does not delay the others.</li>
+        <li>A receiver can have a <a href="alertmanager.html#fallback">fallback</a>, used when one of its channels fails.</li>
         <li>Errors are logged, without passwords or webhook addresses, and counted in the <a href="api.html#metrics">metrics</a>.</li>
         <li>Slack messages are updated until the group is resolved, even after a restart.</li>
       </ul>

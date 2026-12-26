@@ -141,6 +141,7 @@
           <thead><tr><th scope="col">Request</th><th scope="col">Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>GET /api/bealerted/v1/route</code></td><td>Who would be notified of an alert with each <code>label</code>, such as <code>team="db"</code>, and what mutes it. <code>at</code> is another time than now. Nothing is sent</td></tr>
+            <tr><td><code>/api/bealerted/v1/recurring-silences</code></td><td><a href="web-interface.html#recurring">Recurring silences</a>: <code>GET</code> lists them, <code>POST</code> creates or changes one, and <code>DELETE</code> with <code>/</code> and its <code>id</code> stops it</td></tr>
             <tr><td><code>GET /api/bealerted/v1/status</code></td><td>Version, last reload, receivers, servers, storage and cluster, without their addresses</td></tr>
             <tr><td><code>GET /api/bealerted/v1/datasources</code></td><td><a href="evaluation.html#health">Health of the data sources</a></td></tr>
             <tr><td><code>GET /api/bealerted/v1/receivers</code></td><td>Receivers, with their channels that can send a message</td></tr>

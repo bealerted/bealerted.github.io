@@ -120,7 +120,7 @@ cluster:
       <h2 id="security">Security</h2>
       <ul>
         <li>An instance only reads the others: nobody can send it silences or notifications as if they came from the cluster.</li>
-        <li>With <code>token_file</code>, an instance only gives its state to those that have the same token. Create it with <code>openssl rand -hex 32</code>. It is read when bealerted starts. It is required if the API has <a href="security.html">passwords</a>.</li>
+        <li>With <code>token_file</code>, an instance only gives its state to those that have the same token. Create it with <code>openssl rand -hex 32</code>. It is read when bealerted starts. It is required if the API has <a href="security.html">passwords or accounts</a>.</li>
         <li>Without a token, anyone who can reach the API can read this state: the silences, the names of the groups and receivers, and the results of the digests. As for the <a href="installation.html#exposure">rest of the API</a>, limit who can connect.</li>
         <li>The token is sent in clear over <code>http</code>. On a network that you do not trust, <a href="security.html">use HTTPS</a> and <code>https</code> addresses. If your authority is private, give it with <code>ca_file</code> in <a href="configuration.html#cluster"><code>tls</code></a>. If the instances ask for client certificates, add <code>cert_file</code> and <code>key_file</code>.</li>
       </ul>

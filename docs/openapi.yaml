@@ -466,6 +466,83 @@ paths:
             text/plain:
               schema: {type: string}
               example: the feature route_simulator is disabled in the configuration
+  /api/bealerted/v1/recurring-silences:
+    get:
+      tags: [bealerted]
+      operationId: getRecurringSilences
+      summary: Silences that come back
+      description: |
+        ```sh
+        curl http://localhost:8880/api/bealerted/v1/recurring-silences
+        ```
+      responses:
+        '200':
+          description: The recurring silences, in the order of their creation
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/RecurringSilence'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404': {$ref: '#/components/responses/NoRecurring'}
+    post:
+      tags: [bealerted]
+      operationId: postRecurringSilence
+      summary: Create or change a silence that comes back
+      description: |
+        With an `id`, it changes this recurring silence. Each period is an ordinary silence, created
+        up to 7 days before its start.
+
+        ```sh
+        curl http://localhost:8880/api/bealerted/v1/recurring-silences --json '{
+          "matchers": [{"name": "job", "value": "backup", "isRegex": false}],
+          "schedule": "0 2 * * 0",
+          "timeZone": "Europe/Paris",
+          "duration": "2h",
+          "createdBy": "alice",
+          "comment": "Weekly backup"
+        }'
+        ```
+      requestBody:
+        required: true
+        description: 1 MiB at most
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PostableRecurringSilence'}
+      responses:
+        '200':
+          description: It is stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: {type: string, format: uuid}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404': {$ref: '#/components/responses/NoRecurring'}
+  /api/bealerted/v1/recurring-silences/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    delete:
+      tags: [bealerted]
+      operationId: deleteRecurringSilence
+      summary: Stop a silence that comes back
+      description: |
+        Its current silence ends now.
+
+        ```sh
+        curl -X DELETE http://localhost:8880/api/bealerted/v1/recurring-silences/<id>
+        ```
+      responses:
+        '200': {description: It does not come back anymore. The answer is empty}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404': {$ref: '#/components/responses/NoRecurring'}
   /api/bealerted/v1/status:
     get:
       tags: [bealerted]
@@ -645,7 +722,7 @@ components:
     password:
       type: http
       scheme: basic
-      description: Only if `web` has users in the configuration
+      description: Only if the configuration has `accounts`, or users in `web`. With `accounts`, only an `editor` can use a method other than `GET`
   parameters:
     filter:
       name: filter
@@ -696,11 +773,35 @@ components:
         text/plain:
           schema: {type: string}
           example: a valid user name and password are required
+        application/json:
+          schema:
+            type: object
+            description: With `accounts` in the configuration
+            required: [error, login]
+            properties:
+              error: {type: string, example: log in first}
+              login: {type: boolean, description: Always true. ba-ui then shows its form}
+    NoRecurring:
+      description: This recurring silence does not exist, the configuration has no `route`, or it disables the feature `recurring_silences`
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: recurring silence not found
+        text/plain:
+          schema: {type: string}
+          example: the feature recurring_silences is disabled in the configuration
     Forbidden:
-      description: The host name of the request is not in `allowed_hosts`, or the page of another site asks for a change
+      description: The host name of the request is not in `allowed_hosts`, the page of another site asks for a change, or the account can only read
       content:
         text/plain:
           schema: {type: string}
+        application/json:
+          schema:
+            type: object
+            description: With an account that can only read
+            required: [error]
+            properties:
+              error: {type: string, example: your account can only read}
     TooManyRequests:
       description: There are more requests than `rate_limit` allows
       content:
@@ -781,6 +882,7 @@ components:
             properties:
               receiver: {type: string, example: team-db}
               channels: {type: array, items: {type: string}, example: ['slack[0]']}
+              fallbacks: {type: array, items: {type: string}, description: 'Receivers used, one after the other, when a channel fails', example: [on-call]}
               path: {type: array, items: {type: string}, description: Matchers of each route below the first one, example: ['{severity="critical"}']}
               groupLabels: {$ref: '#/components/schemas/Labels'}
               groupWait: {type: number, description: In seconds, example: 30}
@@ -815,7 +917,7 @@ components:
         retention: {type: number, description: In seconds}
     OwnStatus:
       type: object
-      required: [version, rules, notifications, logNotifications, startedAt, reloadedAt, reloadFailed, receivers, alertmanagers, discoveries, remoteWrite, storage, cluster, history, notifierHistory, disabled]
+      required: [version, rules, notifications, logNotifications, startedAt, reloadedAt, reloadFailed, receivers, alertmanagers, discoveries, remoteWrite, storage, cluster, history, notifierHistory, disabled, session]
       properties:
         version: {type: string, example: 0.7.0}
         rules: {type: boolean, description: Whether it evaluates rules}
@@ -831,6 +933,7 @@ components:
             required: [name, channels]
             properties:
               name: {type: string, example: team-db}
+              fallback: {type: string, description: Receiver to use when a channel fails, example: on-call}
               channels:
                 type: array
                 items:
@@ -880,6 +983,14 @@ components:
         history: {$ref: '#/components/schemas/Retention'}
         notifierHistory: {$ref: '#/components/schemas/Retention'}
         disabled: {type: array, description: Features that the configuration disables, items: {type: string}}
+        session:
+          type: object
+          description: Who sends the request
+          required: [user, canEdit, accounts]
+          properties:
+            user: {type: string, description: Empty if bealerted has no accounts, example: alice}
+            canEdit: {type: boolean, description: Whether the request may change something}
+            accounts: {type: boolean, description: Whether the person logged in on the page}
     MessageReceiver:
       type: object
       required: [name, channels]
@@ -1072,6 +1183,37 @@ components:
         value: {type: string, example: db1}
         isRegex: {type: boolean, description: The value is a regular expression, example: false}
         isEqual: {type: boolean, default: true, description: '`false` selects the alerts that do not match', example: true}
+    PostableRecurringSilence:
+      type: object
+      required: [matchers, schedule, duration]
+      properties:
+        id: {type: string, format: uuid, description: 'Recurring silence to change. Without it, a new one is created'}
+        matchers:
+          type: array
+          minItems: 1
+          description: All of them must match an alert to mute it
+          items: {$ref: '#/components/schemas/Matcher'}
+        schedule: {type: string, description: 'Start of the periods, as a cron expression: minute, hour, day of the month, month, day of the week', example: 0 2 * * 0}
+        timeZone: {type: string, default: UTC, description: Time zone of the schedule, example: Europe/Paris}
+        duration: {type: string, description: 'Duration of a period on the clock, from 1m to 31d', example: 2h}
+        createdBy: {type: string, example: alice}
+        comment: {type: string, example: Weekly backup}
+    RecurringSilence:
+      allOf:
+        - $ref: '#/components/schemas/PostableRecurringSilence'
+        - type: object
+          required: [id, timeZone, createdBy, comment, updatedAt, next, silences]
+          properties:
+            updatedAt: {type: string, format: date-time}
+            next:
+              type: object
+              nullable: true
+              description: Current period, or the next one
+              required: [startsAt, endsAt]
+              properties:
+                startsAt: {type: string, format: date-time}
+                endsAt: {type: string, format: date-time}
+            silences: {type: array, items: {type: string, format: uuid}, description: Its silences that are not over}
     PostableSilence:
       type: object
       required: [matchers, startsAt, endsAt, createdBy, comment]

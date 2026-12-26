@@ -199,6 +199,7 @@ storage:
         <dt><code>config_file</code></dt>
         <dd>A file that has the four settings about passwords and HTTPS, instead of writing them here.</dd>
       </dl>
+      <p>From version 0.14.0, <code>accounts</code>, at the top level, has the people who can log in to ba-ui and use the API, with their role, or the OpenID Connect or SAML provider that knows them. See <a href="security.html#accounts">Accounts and roles</a>.</p>
 
       <h3 id="socket">Unix socket</h3>
       <p>A proxy or a script of the same machine can use a socket instead of a TCP port. This needs bealerted 0.6.0 or later:</p>
@@ -264,6 +265,8 @@ storage:
         <dd>The <a href="digests.html">digests</a> and their page.</dd>
         <dt><code>route_simulator</code></dt>
         <dd>The page <a href="web-interface.html#routes">Routes</a>, and <code>ba-tool route</code> on this server. The command still works with files.</dd>
+        <dt><code>recurring_silences</code></dt>
+        <dd>The <a href="web-interface.html#recurring">recurring silences</a>. Those that exist create no new silence, but come back if you enable it again.</dd>
         <dt><code>datasource_checks</code></dt>
         <dd>The <a href="evaluation.html#health">checks of the data sources</a>, every 30 seconds. Without them, <code>bealerted_datasource_up</code> does not exist.</dd>
         <dt><code>metrics</code></dt>

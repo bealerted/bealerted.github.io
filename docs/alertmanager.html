@@ -106,6 +106,26 @@ bealerted run --config bealerted.yml</code></pre>
       <p>Every problem is listed with its position, without showing passwords or webhook addresses:</p>
       <pre tabindex="0" aria-label="Example of an error"><code>bealerted.yml:42:9: receiver "ops": slack_configs[0]: title uses the template "my.title", which is not defined</code></pre>
 
+      <h3 id="fallback">Fallback receiver</h3>
+      <p>From version 0.14.0, a receiver can name another one, used only when one of its channels fails:</p>
+      <pre tabindex="0" aria-label="Receiver with a fallback"><code>receivers:
+  - name: team
+    fallback: on-call
+    slack_configs:
+      - api_url_file: /etc/bealerted/slack
+        channel: '#alerts'
+  - name: on-call
+    ntfy_configs:
+      - topic: my-secret-topic</code></pre>
+      <ul>
+        <li>The fallback is notified at once if the server refuses the message, and after one minute of failed attempts otherwise. The first receiver is still tried, so both may get the alert.</li>
+        <li>Its messages start with <code>[Fallback for team]</code>, even with your own texts. The webhooks and incident.io have <code>fallback_for</code> in <code>routeLabels</code>, which is <code>.RouteLabels.fallback_for</code> in a template.</li>
+        <li>It does not get the same thing again at each new attempt of the first receiver, only the changes and the repetitions.</li>
+        <li>When the first receiver works again, the fallback is only told when the alerts that it knows are all over. An incident that it opened is then closed.</li>
+        <li>A fallback can have its own <code>fallback</code>. A loop is an error of the configuration.</li>
+      </ul>
+      <p>It is only for technical failures: nothing happens if nobody answers. The <a href="digests.html">digests</a> and the <a href="channels.html#test">tests</a> do not use it. An Alertmanager refuses this setting: keep it in <code>bealerted.yml</code> if you still use the same file for both.</p>
+
       <h3 id="route-labels">Labels of a route</h3>
       <p>A route can have <code>labels</code>, which are not those of the alerts. They give information to your <a href="channels.html#texts">messages</a>, in <code>.RouteLabels</code>, and to the webhooks. Their values can be templates:</p>
       <pre tabindex="0" aria-label="Labels of a route"><code>route:
@@ -163,6 +183,7 @@ bealerted run --config bealerted.yml --alertmanager-config alertmanager.yml</cod
       <h2 id="mute">Silences and inhibition</h2>
       <p>A silence mutes the alerts that match it for some time, for example during a maintenance. Create it in the <a href="web-interface.html#silence">web interface</a>, or with <a href="ba-tool-server.html#silences"><code>ba-tool</code></a>, <code>amtool</code> or any other client of the <a href="api.html#alertmanager">API of Alertmanager</a>:</p>
       <pre tabindex="0" aria-label="Create a silence"><code>ba-tool add-silence team=db --for 2h --comment "Maintenance"</code></pre>
+      <p>A silence can also <a href="web-interface.html#recurring">come back</a>, for example during a weekly backup.</p>
       <p>Your <code>inhibit_rules</code> mute alerts while another one fires. Both work like in Alertmanager:</p>
       <ul>
         <li>A muted alert is left out of the notifications of its group. When it is no longer muted, it is notified at the next <code>group_interval</code>.</li>
