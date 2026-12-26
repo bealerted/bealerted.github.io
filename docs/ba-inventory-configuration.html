@@ -135,6 +135,8 @@ web:
         <dd>How to connect to GitHub. Without a token, GitHub accepts 60 requests per hour. Create one without any permission, and give its file in <code>bearer_token_file</code>. For GitHub Enterprise, <code>url</code> is the address of its API.</dd>
         <dt><code>osv</code></dt>
         <dd>How to connect to OSV. <code>url</code> is for a copy of it.</dd>
+        <dt><code>certificates</code></dt>
+        <dd>When to warn about the TLS certificates of all the services, or not to read them. See <a href="#certificates">below</a>.</dd>
         <dt><code>servers</code></dt>
         <dd>The bealerted, or the Alertmanagers, that receive the alerts, with the <a href="ba-dashboard-configuration.html#servers">same settings</a> as in ba-dashboard. To use the Unix socket of the package of bealerted, the user to add to its group is <code>ba-inventory</code>.</dd>
         <dt><code>alerts</code></dt>
@@ -161,6 +163,8 @@ web:
         <dd>The latest version. See <a href="#latest">below</a>.</dd>
         <dt><code>vulnerabilities</code></dt>
         <dd>Where to look for them. See <a href="#vulnerabilities">below</a>.</dd>
+        <dt><code>certificates</code></dt>
+        <dd>Its TLS certificates. See <a href="#certificates">below</a>.</dd>
         <dt><code>alerts</code></dt>
         <dd>Levels for this service only. See <a href="#alerts">Alerts</a>.</dd>
       </dl>
@@ -226,6 +230,27 @@ web:
         <dd>Those that do not matter for you, by their name: <code>CVE-…</code> or <code>GHSA-…</code>.</dd>
       </dl>
 
+      <h3 id="certificates">TLS certificates</h3>
+      <p>From version 0.15.0. They are read as often as the versions that run, see <code>refresh_interval</code>.</p>
+      <pre tabindex="0" aria-label="Certificates of an LDAP server"><code>services:
+  - name: ldap
+    version:
+      url: http://ldap.example.com:8080/version
+    certificates:
+      addresses: [ldap-1.example.com:636, ldap-2.example.com:636]
+      warn_before: 30d
+certificates:   # For all the services.
+  warn_before: 21d</code></pre>
+      <dl class="fields">
+        <dt><code>addresses</code> <span>default: link and version</span></dt>
+        <dd>Only for a service. A host and a port, or an address such as <code>https://example.com</code>. The server must start with TLS: a protocol that changes to it later, as SMTP on the port 25, does not work.</dd>
+        <dt><code>warn_before</code> <span>default: 14d</span></dt>
+        <dd>How long before its end a certificate expires soon. The default is a quarter of the life of the certificate if this is shorter.</dd>
+        <dt><code>enabled</code> <span>default: true</span></dt>
+        <dd><code>false</code> reads no certificate, for all the services or for one.</dd>
+      </dl>
+      <p>ba-inventory trusts the authorities of its system. For the address of the version, it uses the section <code>tls</code> of <code>version</code>, so <code>ca_file</code> is the place for your own authority.</p>
+
       <h2 id="alerts">Alerts</h2>
       <p>The section <code>alerts</code> gives the levels for all the services, and the one of a service replaces them. A level is <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, or <code>none</code> for no alert.</p>
       <dl class="fields">
@@ -233,6 +258,8 @@ web:
         <dd>For an update that changes the first number of the version, the second one, or only the rest.</dd>
         <dt><code>vulnerability</code> <span>default: high</span></dt>
         <dd>For the known vulnerabilities.</dd>
+        <dt><code>certificate</code> <span>default: high</span></dt>
+        <dd>For a certificate that expires soon, or is expired.</dd>
         <dt><code>labels</code></dt>
         <dd>Added to all the alerts. Not for a single service, which has its own <code>labels</code>. The names <code>alertname</code>, <code>service</code> and <code>level</code> are already used.</dd>
       </dl>
@@ -247,6 +274,10 @@ web:
         <dd>1 if the <code>service</code> can be updated, 0 if it is up to date. There is none if it is unknown or not tracked.</dd>
         <dt><code>ba_inventory_vulnerabilities</code></dt>
         <dd>Known vulnerabilities, by <code>service</code> and <code>severity</code>, which is <code>unknown</code> for those without one. There is no metric if the vulnerabilities themselves are unknown.</dd>
+        <dt><code>ba_inventory_certificate_expiry_timestamp_seconds</code></dt>
+        <dd>When the last certificate read at an <code>address</code> of the <code>service</code> expires.</dd>
+        <dt><code>ba_inventory_certificate_up</code></dt>
+        <dd>1 if the last read of this certificate worked, else 0.</dd>
         <dt><code>ba_inventory_version_info</code></dt>
         <dd>Always 1, with the versions in <code>running</code> and <code>latest</code>.</dd>
         <dt><code>ba_inventory_check_up</code></dt>
