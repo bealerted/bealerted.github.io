@@ -134,9 +134,9 @@ th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line);
 .features ul { margin: 0; padding-left: 1.25rem; }
 .features li + li { margin-top: 0.35rem; }
 .features h4 { margin: 0 0 0.35rem; font-size: 1.0625rem; }
-#roadmap h3 { margin-top: 2rem; }
-.steps { max-width: 65ch; padding-left: 1.5rem; }
-.steps li + li { margin-top: 0.35rem; }
+#roadmap h1 { margin-bottom: 1.5rem; }
+#roadmap .table { max-width: 60rem; }
+#roadmap tbody th { padding-top: 1.75rem; font-size: 1.15rem; }
 .more { margin-top: 2rem; }
 
 /* bealerted, and a line to each program that uses it. */
@@ -163,6 +163,7 @@ td:first-child a code { white-space: nowrap; }
   }
   .life { grid-template-columns: 5fr 7fr; align-items: start; }
   .features { grid-template-columns: 1fr 1fr; }
+  #roadmap td:last-child { white-space: nowrap; }
 }
 
 .docs img { display: block; max-width: 100%; height: auto; margin: 1.5rem 0; border: 1px solid var(--line); border-radius: 6px; }
