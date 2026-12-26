@@ -68,9 +68,10 @@ journalctl -u ba-dashboard</code></pre></li>
       <p>After a change of the file, use <code>sudo systemctl reload ba-dashboard</code>.</p>
 
       <h3 id="docker">Docker</h3>
-      <p>The image is <code>ghcr.io/bealerted/ba-dashboard</code>. Put <code>ba-dashboard.yml</code> in a directory, readable by the user <code>65532</code>, with <code>listen: ":8881"</code> in <code>web</code>: the default address is only open inside the container.</p>
+      <p>The image is <code>ghcr.io/bealerted/ba-dashboard</code>. Put <code>ba-dashboard.yml</code> in a directory, readable by the user <code>65532</code>, with <code>listen: ":8881"</code> in <code>web</code>: the default address is only open inside the container. The volume <code>dashboard</code> keeps the audit log, from version 0.16.0.</p>
       <pre tabindex="0" aria-label="Run the image of ba-dashboard"><code>docker run -d --name ba-dashboard -p 127.0.0.1:8881:8881 \
   -v "$PWD/dashboard:/etc/ba-dashboard:ro" \
+  -v dashboard:/var/lib/ba-dashboard \
   ghcr.io/bealerted/ba-dashboard:latest</code></pre>
       <p>In a container, <code>localhost</code> is the container itself: use the name or address of your bealerted. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-dashboard.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-dashboard</code>.</p>
 
@@ -107,6 +108,10 @@ web:
         <dd>The ba-action whose runs people can approve on the page. See <a href="#actions">Actions</a>.</dd>
         <dt><code>incidents</code></dt>
         <dd>The ba-incident where the page creates incidents. See <a href="#incidents">Incidents</a>.</dd>
+        <dt><code>storage_path</code></dt>
+        <dd>Directory of the <a href="ba-dashboard.html#audit">audit log</a>, from version 0.16.0. By default, it is <code>/var/lib/ba-dashboard</code> for the service and the image. Elsewhere, the log is only in memory. A change needs a restart.</dd>
+        <dt><code>audit_retention</code> <span>default: 365d</span></dt>
+        <dd>How long the <a href="ba-dashboard.html#audit">audit log</a> keeps what people changed, from version 0.16.0. <code>0</code> records nothing, and removes what it has.</dd>
         <dt><code>accounts</code></dt>
         <dd>Who can log in, and who can change the silences. See <a href="#accounts">Accounts</a>.</dd>
         <dt><code>web</code></dt>
@@ -283,6 +288,8 @@ web:
       <h2 id="metrics">Metrics</h2>
       <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
       <dl class="fields">
+        <dt><code>ba_dashboard_audit_log_last_write_successful</code></dt>
+        <dd>0 if the disk could not take all the audit log, which is then tried again. From version 0.16.0.</dd>
         <dt><code>ba_dashboard_server_up</code></dt>
         <dd>1 if the <code>server</code> answered to the last request, else 0.</dd>
         <dt><code>ba_dashboard_server_last_success_timestamp_seconds</code></dt>

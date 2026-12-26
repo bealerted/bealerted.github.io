@@ -105,7 +105,7 @@
         <dt>Digests</dt>
         <dd>The <a href="digests.html">digests</a>, with the next time and the last result of each one. <b>Preview</b> shows the text, <b>Send a test</b> sends it marked as a test, and <b>Send now</b> as it is. Only with a <code>route</code> and the history.</dd>
         <dt>Status</dt>
-        <dd>Version, <a href="command-line.html#reload">reload</a> of the files, <a href="alertmanager.html#restart">storage</a>, <a href="high-availability.html">cluster</a> and remote write.</dd>
+        <dd>Version, <a href="command-line.html#reload">reload</a> of the files, <a href="alertmanager.html#restart">storage</a>, <a href="high-availability.html">cluster</a> and remote write. It also opens the <a href="#audit">audit log</a>.</dd>
       </dl>
       <p>The address of a page keeps its filters, so you can share it. The gear button has the theme and the time zone, which stay in your browser.</p>
 
@@ -147,6 +147,18 @@
         <li>In a <a href="high-availability.html">cluster</a>, each instance has its own history: one that was stopped does not have the alerts of this time.</li>
       </ul>
 
+      <h2 id="audit">Audit log</h2>
+      <p>From version 0.16.0, <em>What people changed</em>, on the page Status, tells who did what, and when. For example, who ended the silence that hid an alert last night.</p>
+      <ul>
+        <li>It has the silences, the recurring ones included, the messages, the tests of the receivers, the digests sent by hand and the reloads. What the server refused is not there.</li>
+        <li>Choose a period or an action, or search for a person, a comment or a label. Open a line to see its details, such as the previous end of a silence.</li>
+        <li><strong>The name is only proven with <a href="security.html#accounts">accounts</a> or a password.</strong> Otherwise it is the one that the person wrote, and the page says <em>not checked</em>.</li>
+        <li>An event is kept for one year, and 20,000 events at most. Change it with <a href="configuration.html#storage"><code>audit_retention</code></a>. It never has a password nor a token.</li>
+        <li>It is in the same directory as the history. Without any, it is in memory, and a restart clears it.</li>
+        <li>In a <a href="high-availability.html">cluster</a>, the instances share it.</li>
+      </ul>
+      <p>The other programs where people change something have their own, with a button at the top of the page: <a href="ba-dashboard.html#audit">ba-dashboard</a>, <a href="ba-incident.html#audit">ba-incident</a>, <a href="ba-status.html#team">ba-status</a> and <a href="ba-action.html#approval">ba-action</a>. Programs can read it with the <a href="api.html#bealerted">API</a>.</p>
+
       <h2 id="notifiers">Results of the notifications</h2>
       <p>bealerted keeps what each channel sent and lost, for the home page, the page Notifiers and the <a href="api.html">metrics</a>.</p>
       <ul>
@@ -185,7 +197,7 @@
       <p>The links to Alertmanager in the messages open the same page in ba-ui. The source of an alert opens its rule, if the configuration has an <a href="configuration.html#global"><code>external_url</code></a>. Set it to the address that people use.</p>
 
       <h2 id="disable">Disable a part of it</h2>
-      <p>The home page, the history, the tests of the receivers, or the whole interface can be <a href="configuration.html#features">disabled in the configuration</a>.</p>
+      <p>The home page, the history, the audit log, the tests of the receivers, or the whole interface can be <a href="configuration.html#features">disabled in the configuration</a>.</p>
 
       <h2 id="access">Open it to other machines</h2>
       <p>Anyone who can open ba-ui can silence your alerts and reload the configuration. By default, only the machine of bealerted can. For the others, <a href="security.html#accounts">add accounts</a>, of which some can only read, and <a href="security.html">HTTPS</a>, or put a reverse proxy in front of <code>localhost:8880</code>. The proxy may add a path, such as <code>https://example.com/alerts/</code>, and must remove it from the requests that it passes on.</p>

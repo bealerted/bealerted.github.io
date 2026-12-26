@@ -181,7 +181,9 @@ web:
         <dt><code>external_url</code></dt>
         <dd>Address of the page for the people, for the link of these alerts.</dd>
         <dt><code>storage_path</code> <span>default: ba-action-data</span></dt>
-        <dd>Directory that remembers the runs. By default, it is next to the configuration, or <code>/var/lib/ba-action</code> for the service and the image. Only one ba-action at a time can use it.</dd>
+        <dd>Directory that remembers the runs, and has the audit log. By default, it is next to the configuration, or <code>/var/lib/ba-action</code> for the service and the image. Only one ba-action at a time can use it.</dd>
+        <dt><code>audit_retention</code> <span>default: 365d</span></dt>
+        <dd>How long the <a href="ba-action.html#approval">audit log</a> keeps who approved or refused a run, from version 0.16.0. <code>0</code> records nothing, and removes what it has.</dd>
         <dt><code>accounts</code></dt>
         <dd>Who can log in. See <a href="#accounts">Accounts</a>.</dd>
         <dt><code>web</code></dt>
@@ -307,6 +309,8 @@ web:
         <dd>Runs that count now, and how many are allowed.</dd>
         <dt><code>ba_action_runs_total</code></dt>
         <dd>Runs that ended since the start, by <code>result</code>: <code>success</code>, <code>failed</code>, <code>unknown</code> or, in trial mode, <code>trial</code>.</dd>
+        <dt><code>ba_action_audit_log_last_write_successful</code></dt>
+        <dd>0 if the disk could not take all the audit log, which is then tried again. From version 0.16.0.</dd>
         <dt><code>ba_action_server_up</code></dt>
         <dd>1 if the <code>server</code> answered to the last request, else 0.</dd>
         <dt><code>ba_action_server_received</code></dt>

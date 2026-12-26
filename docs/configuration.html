@@ -227,6 +227,8 @@ storage:
         <dd>How long the <a href="web-interface.html#history">history</a> keeps an alert after its end. <code>0</code> disables it.</dd>
         <dt><code>notifier_retention</code> <span>default: 30d</span></dt>
         <dd>How long the <a href="web-interface.html#notifiers">results of the notifications</a> are kept. <code>0</code> does not keep them.</dd>
+        <dt><code>audit_retention</code> <span>default: 365d</span></dt>
+        <dd>How long the <a href="web-interface.html#audit">audit log</a> keeps what people changed, from version 0.16.0. <code>0</code> records nothing.</dd>
       </dl>
       <p>These settings are all in <code>storage</code>.</p>
 
@@ -269,6 +271,8 @@ storage:
         <dd>The <a href="web-interface.html#recurring">recurring silences</a>. Those that exist create no new silence, but come back if you enable it again.</dd>
         <dt><code>missing_data</code></dt>
         <dd>The search for the rules that <a href="evaluation.html#missing-data">no longer find their data</a>, from version 0.15.0. Without it, <code>bealerted_rule_missing_data</code> does not exist.</dd>
+        <dt><code>audit_log</code></dt>
+        <dd>The <a href="web-interface.html#audit">audit log</a>, from version 0.16.0. What it already has remains, and comes back if you enable it again.</dd>
         <dt><code>datasource_checks</code></dt>
         <dd>The <a href="evaluation.html#health">checks of the data sources</a>, every 30 seconds. Without them, <code>bealerted_datasource_up</code> does not exist.</dd>
         <dt><code>metrics</code></dt>

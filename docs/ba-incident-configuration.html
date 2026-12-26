@@ -114,6 +114,8 @@ web:
         <dd>How often each server is read, at least <code>1s</code>.</dd>
         <dt><code>database</code> <span>default: SQLite</span></dt>
         <dd>Where the incidents are. See <a href="#database">Database</a>.</dd>
+        <dt><code>audit_retention</code> <span>default: 365d</span></dt>
+        <dd>How long the <a href="ba-incident.html#audit">audit log</a> keeps what people changed, from version 0.16.0. <code>0</code> records nothing, and removes what it has.</dd>
         <dt><code>accounts</code></dt>
         <dd>Who can log in. See <a href="#accounts">Accounts</a>.</dd>
         <dt><code>actions</code></dt>
