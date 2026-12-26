@@ -54,6 +54,7 @@
           <li><a href="web-interface.html">Web interface</a></li>
           <li><a href="high-availability.html">High availability</a></li>
           <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="ai-assistants.html">AI assistants</a></li>
         </ul>
         <p>Reference</p>
         <ul>
@@ -173,6 +174,8 @@ storage:
         <dd>Default settings of the channels, such as the mail server, and <code>resolve_timeout</code>.</dd>
         <dt><code>digests</code></dt>
         <dd>When to send the alerts of the last days to a receiver. See <a href="digests.html">Digests</a>.</dd>
+        <dt><code>mcp</code></dt>
+        <dd>What an <a href="ai-assistants.html#allow">AI assistant</a> can change, from version 0.16.0. Nothing by default.</dd>
         <dt><code>log_notifications</code> <span>default: false</span></dt>
         <dd>Log the notifications <a href="alertmanager.html#try">instead of sending them</a>.</dd>
       </dl>
@@ -273,6 +276,8 @@ storage:
         <dd>The search for the rules that <a href="evaluation.html#missing-data">no longer find their data</a>, from version 0.15.0. Without it, <code>bealerted_rule_missing_data</code> does not exist.</dd>
         <dt><code>audit_log</code></dt>
         <dd>The <a href="web-interface.html#audit">audit log</a>, from version 0.16.0. What it already has remains, and comes back if you enable it again.</dd>
+        <dt><code>mcp</code></dt>
+        <dd>The access of the <a href="ai-assistants.html">AI assistants</a>, on <code>/mcp</code>, from version 0.16.0.</dd>
         <dt><code>datasource_checks</code></dt>
         <dd>The <a href="evaluation.html#health">checks of the data sources</a>, every 30 seconds. Without them, <code>bealerted_datasource_up</code> does not exist.</dd>
         <dt><code>metrics</code></dt>
