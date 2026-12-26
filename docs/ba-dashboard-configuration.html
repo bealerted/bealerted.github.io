@@ -102,9 +102,11 @@ web:
         <dt><code>group_by</code> <span>default: [alertname]</span></dt>
         <dd>Labels that make a card, unless someone chooses others on the page. With <code>[]</code>, all the alerts are in one card.</dd>
         <dt id="read-only"><code>read_only</code> <span>default: false</span></dt>
-        <dd>Refuse to create, change or end silences, and to approve actions.</dd>
+        <dd>Refuse to create, change or end silences, to create incidents, and to approve actions.</dd>
         <dt><code>actions</code></dt>
         <dd>The ba-action whose runs people can approve on the page. See <a href="#actions">Actions</a>.</dd>
+        <dt><code>incidents</code></dt>
+        <dd>The ba-incident where the page creates incidents. See <a href="#incidents">Incidents</a>.</dd>
         <dt><code>accounts</code></dt>
         <dd>Who can log in, and who can change the silences. See <a href="#accounts">Accounts</a>.</dd>
         <dt><code>web</code></dt>
@@ -156,7 +158,7 @@ web:
         <dt><code>password_hash</code> <span>required</span></dt>
         <dd>Hash of the password, from <code>htpasswd -nBC 10 alice</code>: see <a href="security.html">Passwords and HTTPS</a>. Only copy what follows the colon.</dd>
         <dt><code>role</code> <span>default: viewer</span></dt>
-        <dd>An <code>editor</code> changes the silences and approves the <a href="#actions">actions</a>, a <code>viewer</code> only reads.</dd>
+        <dd>An <code>editor</code> changes the silences, creates <a href="#incidents">incidents</a> and approves the <a href="#actions">actions</a>, a <code>viewer</code> only reads.</dd>
         <dt><code>session_duration</code> <span>default: 7d</span></dt>
         <dd>Next to <code>users</code>: how long a person stays logged in, at least <code>1m</code>. A restart of ba-dashboard also asks to log in again.</dd>
       </dl>
@@ -181,6 +183,24 @@ web:
         <dd>How to connect, as for a server. The account is one of the <code>accounts</code> of ba-action, with the role <code>editor</code>.</dd>
       </dl>
       <p>The file is refused without <a href="#accounts">accounts</a>, or without the <code>basic_auth_users</code> of <code>web</code>: otherwise, anyone who opens the page could approve. With <code>read_only</code>, it is accepted: the page only shows what waits.</p>
+
+      <h2 id="incidents">Incidents</h2>
+      <p>From version 0.14.0, the page can create <a href="ba-dashboard.html#incidents">incidents</a> in <a href="ba-incident.html">ba-incident</a>, which must also be 0.14.0 or later.</p>
+      <pre tabindex="0" aria-label="ba-incident in the configuration of ba-dashboard"><code>incidents:
+  url: http://localhost:8883
+  external_url: https://incidents.example.com
+  basic_auth:
+    username: dashboard
+    password_file: incident-password</code></pre>
+      <dl class="fields">
+        <dt><code>url</code> <span>required</span></dt>
+        <dd>Address of ba-incident.</dd>
+        <dt><code>external_url</code></dt>
+        <dd>Its address for the people, for the links to the incidents. Without it, the page only shows their number and their title.</dd>
+        <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>tls</code>, <code>headers</code>, <code>timeout</code></dt>
+        <dd>How to connect, as for a server. The account is one of the <code>accounts</code> of ba-incident, with the role <code>editor</code>.</dd>
+      </dl>
+      <p>Both programs must read the same servers: ba-incident refuses an alert that it does not see. Whoever opens the page sees the titles of the open incidents that have alerts. Without <a href="#accounts">accounts</a>, anyone who opens it can create one, unless it has <code>read_only</code>.</p>
 
       <h2 id="reload">Reload</h2>
       <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. Only a change of the address in <code>web</code> needs a restart, as does starting or stopping to use accounts, passwords or HTTPS.</p>

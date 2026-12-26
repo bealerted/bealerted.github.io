@@ -71,7 +71,7 @@
       <p>The incidents are in the file <code>ba-incident.db</code>, next to the configuration. For a team, choose <a href="ba-incident-configuration.html#database">another database</a> if you prefer, and set up <a href="ba-incident-configuration.html#accounts">accounts</a> and <a href="ba-incident-backups.html">backups</a>.</p>
 
       <h2 id="incidents">Incidents</h2>
-      <p>On the page <em>Alerts</em>, choose one or several alerts, then <em>Create an incident</em> or <em>Add to an incident</em>. An incident can also start without any alert, such as after a call from a customer.</p>
+      <p>On the page <em>Alerts</em>, choose one or several alerts, then <em>Create an incident</em> or <em>Add to an incident</em>. You can also do it from <a href="ba-dashboard.html#incidents">ba-dashboard</a>. An incident can start without any alert, such as after a call from a customer.</p>
       <ul>
         <li><strong>The log</strong> has the messages, the changes of status (<em>Investigating</em>, <em>Identified</em>, <em>Monitoring</em>, <em>Resolved</em>) and who did what. A message can be corrected later.</li>
         <li><strong>The alerts</strong> tell whether they still fire. An alert is in one open incident at most.</li>
@@ -118,8 +118,9 @@
       <p>The page says it, and the alerts of this server are never considered over: an outage never closes anything. If the database no longer answers, the page says it too and no change is accepted.</p>
 
       <h2 id="needs">With the other programs</h2>
-      <p>ba-incident never needs another program than bealerted. These two add something to it:</p>
+      <p>ba-incident never needs another program than bealerted. These three add something to it:</p>
       <ul>
+        <li><a href="ba-dashboard.html">ba-dashboard</a>: people create <a href="ba-dashboard.html#incidents">incidents</a> from its alerts, from version 0.14.0.</li>
         <li><a href="ba-status.html">ba-status</a>: the public messages and the maintenances are also on your status page, from version 0.11.0.</li>
         <li><a href="ba-action.html">ba-action</a>: people approve the <a href="#actions">actions</a> in the incident, from version 0.13.0.</li>
       </ul>

@@ -99,14 +99,24 @@
       </ul>
       <p>See its <a href="ba-dashboard-configuration.html#actions">settings</a>.</p>
 
+      <h2 id="incidents">Create incidents</h2>
+      <p>If you use <a href="ba-incident.html">ba-incident</a>, from version 0.14.0 of both programs, the flag of a card, or the button of an alert, creates an incident. The title and the level come from the alerts: change them if you want, choose the alerts to keep, and add a first message for the team.</p>
+      <ul>
+        <li>An alert that is already in an open incident shows it, with a link. It cannot be in a second one: two teams would solve the same problem.</li>
+        <li>Only an <code>editor</code> can create an incident. ba-incident keeps the name of the person, such as <em>alice, through dashboard</em>.</li>
+        <li>The messages for your customers are written in ba-incident, never here.</li>
+        <li>If ba-incident does not answer, the page says it, and the alerts remain as usual.</li>
+      </ul>
+      <p>See its <a href="ba-dashboard-configuration.html#incidents">settings</a>.</p>
+
       <h2 id="outage">If a server no longer answers</h2>
       <p>The page says it, and keeps the last alerts of this server, marked as outdated. So an outage never looks like a quiet day. If another server has the same alert, its answer wins.</p>
 
       <h2 id="needs">With the other programs</h2>
-      <p>ba-dashboard never needs another program than bealerted. ba-action adds something to it, and a link with ba-incident is planned:</p>
+      <p>ba-dashboard never needs another program than bealerted. Two of them add something to it:</p>
       <ul>
         <li><a href="ba-action.html">ba-action</a>: people approve here the <a href="#actions">actions</a> that wait for someone.</li>
-        <li><a href="ba-incident.html">ba-incident</a>: an alert shows its incident and the similar ones of the past.</li>
+        <li><a href="ba-incident.html">ba-incident</a>: the alerts become <a href="#incidents">incidents</a> here, and show the one that they are in.</li>
       </ul>
       <p class="next">Next: <a href="ba-dashboard-configuration.html">Installation and settings</a></p>
     </main>
