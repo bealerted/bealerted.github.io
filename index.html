@@ -179,6 +179,7 @@ receivers:
             <li>Noisy alerts: a page with those that fire too often, end at once or last for weeks.</li>
             <li>Unstable alerts: one message when an alert keeps starting and ending, instead of one each time.</li>
             <li>A limit for each receiver: past it, one summary replaces the messages.</li>
+            <li>Related alerts: one cause for those that fire together, such as 12 alerts because of <code>db-1</code>.</li>
           </ul>
         </div>
         <div>
@@ -193,6 +194,9 @@ receivers:
           <ul>
             <li>Recurring silences, such as every Sunday from 2 to 4 am.</li>
             <li>The graph of an alert in ba-ui, around the time when it fired.</li>
+            <li>The runbook of an alert, easy to find in the pages and in the notifications.</li>
+            <li>Try a rule in ba-ui: its graph, and how often it would have fired this week.</li>
+            <li>Service level objectives: give the objective, and bealerted has the rules for it.</li>
           </ul>
         </div>
         <div>
@@ -200,6 +204,92 @@ receivers:
           <ul>
             <li>Kubernetes: rules from <code>PrometheusRule</code> objects, and discovery of the servers.</li>
             <li>Loki, with rules in LogQL.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>New features of the programs, without a particular order</h3>
+      <div class="features">
+        <div>
+          <h4>All of them, with bealerted</h4>
+          <ul>
+            <li>MCP servers: an AI assistant can read your alerts, incidents and versions, and only change something if you allow it.</li>
+            <li>An audit log: who created a silence, approved an action or changed an incident, and when.</li>
+            <li>The same navigation bar, to go from one program to another.</li>
+            <li>A Helm chart, to install them in Kubernetes.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>ba-tool</h4>
+          <ul>
+            <li>Compare two configurations: which alerts would go to another receiver.</li>
+            <li>Check the files of all the programs, with an output for a CI.</li>
+            <li>Search the history of the alerts, with an export to CSV or JSON.</li>
+            <li>Move from vmalert or Alertmanager: read their files, and write the configuration of bealerted.</li>
+            <li>Find the weak rules: without <code>for</code>, level or description, or too sensitive.</li>
+            <li>Completion of the commands in bash, zsh and fish.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>ba-dashboard</h4>
+          <ul>
+            <li>Create an incident of ba-incident from one or several alerts.</li>
+            <li>Saved views in the configuration, such as one for each team.</li>
+            <li>A sound or a browser notification when a serious alert comes.</li>
+            <li>The last 24 hours: what started and ended, in order.</li>
+            <li>One silence for several cards at once.</li>
+            <li>The page as an application on a phone.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>ba-display</h4>
+          <ul>
+            <li>Open incidents, maintenances and the state of your products, next to the alerts.</li>
+            <li>A value or a small graph from your metrics.</li>
+            <li>Several screens in turn, and back at once to the one with a serious alert.</li>
+            <li>A map or a plan, with the alerts at their place.</li>
+            <li>Your logo and your colors.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>ba-incident</h4>
+          <ul>
+            <li>A review after an incident: timeline, duration, cause and what to do next, with an export to Markdown.</li>
+            <li>Statistics: how many incidents, how long, and which alerts come back the most.</li>
+            <li>What to do next, with a person, a date and a reminder.</li>
+            <li>An issue on GitHub, GitLab or Jira from an incident.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>ba-status</h4>
+          <ul>
+            <li>The last 90 days of each product, with its availability.</li>
+            <li>An RSS feed of the incidents and the maintenances, and a calendar of the maintenances.</li>
+            <li>Several pages with one program, such as one for each customer.</li>
+            <li>Products that depend on others, and follow their state.</li>
+            <li>Your logo and your colors.</li>
+            <li>Public measures, such as the response time, with a small graph.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>ba-inventory</h4>
+          <ul>
+            <li>End of support: a warning before a version is no longer maintained.</li>
+            <li>The latest version from GitLab, Gitea or a registry of Docker images.</li>
+            <li>The release notes of all the versions between yours and the latest one.</li>
+            <li>The end of the TLS certificates of your services, with an alert before it.</li>
+            <li>Services found in Docker or Kubernetes, which you confirm in the configuration.</li>
+            <li>A weekly report: what was updated, and what is late.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>ba-action</h4>
+          <ul>
+            <li>Hours: only act at night, or never during a maintenance.</li>
+            <li>Check the effect of an action, and try another one if it was not enough.</li>
+            <li>A limit for several actions together, to never restart two machines at the same time.</li>
+            <li>Several steps, which stop at the first error.</li>
+            <li>An action started by hand, by someone who has the right.</li>
+            <li>The approval of two people for the most dangerous actions.</li>
           </ul>
         </div>
       </div>
