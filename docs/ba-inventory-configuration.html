@@ -126,11 +126,11 @@ web:
         <dt><code>services</code> <span>required</span></dt>
         <dd>What you run. See <a href="#services">Services</a>.</dd>
         <dt><code>datasources</code></dt>
-        <dd>Where <code>query</code> reads the versions, with the <a href="configuration.html#datasources">same settings</a> as in bealerted. The type is <code>victoriametrics</code> or <code>prometheus</code>.</dd>
+        <dd>Where <code>query</code> reads the versions, with the settings of a <a href="configuration.html#datasources">data source</a> of bealerted, but without service discovery. The type is <code>victoriametrics</code> or <code>prometheus</code>. The default <code>timeout</code> is <code>10s</code>.</dd>
         <dt><code>refresh_interval</code> <span>default: 5m</span></dt>
         <dd>How often the versions that run are read, at least <code>1s</code>.</dd>
         <dt><code>latest_interval</code> <span>default: 6h</span></dt>
-        <dd>How often the latest versions and the vulnerabilities are read, at least <code>1m</code>.</dd>
+        <dd>How often the latest versions and the vulnerabilities are read, at least <code>1m</code>. After a failure, they are read again after 10 minutes, or sooner if this interval is shorter.</dd>
         <dt id="github"><code>github</code></dt>
         <dd>How to connect to GitHub. Without a token, GitHub accepts 60 requests per hour. Create one without any permission, and give its file in <code>bearer_token_file</code>. For GitHub Enterprise, <code>url</code> is the address of its API.</dd>
         <dt><code>osv</code></dt>
@@ -138,7 +138,7 @@ web:
         <dt><code>servers</code></dt>
         <dd>The bealerted, or the Alertmanagers, that receive the alerts, with the <a href="ba-dashboard-configuration.html#servers">same settings</a> as in ba-dashboard. To use the Unix socket of the package of bealerted, the user to add to its group is <code>ba-inventory</code>.</dd>
         <dt><code>alerts</code></dt>
-        <dd>Their levels. See <a href="#alerts">Alerts</a>.</dd>
+        <dd>Their levels. It needs <code>servers</code>. See <a href="#alerts">Alerts</a>.</dd>
         <dt><code>accounts</code></dt>
         <dd>Who can see the page, with the <a href="ba-dashboard-configuration.html#accounts">same settings</a> as in ba-dashboard. Nobody can change anything on it, so both roles are the same here.</dd>
         <dt><code>web</code></dt>
@@ -174,7 +174,7 @@ web:
         <dt><code>pattern</code></dt>
         <dd><a href="https://github.com/google/re2/wiki/Syntax">Regular expression</a> that finds the version. If it has a group, the group is the version.</dd>
         <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>headers</code>, <code>tls</code>, <code>timeout</code></dt>
-        <dd>How to connect, as for a <a href="configuration.html#datasources">data source</a> of bealerted. A redirection to another server never receives them.</dd>
+        <dd>How to connect, as for a <a href="configuration.html#datasources">data source</a> of bealerted. The default <code>timeout</code> is <code>10s</code>. Redirections are followed. But with a password, a token, headers or a client certificate, a redirection to another server is an error: write the final address.</dd>
       </dl>
       <h3 id="metrics-version">The version that runs, in the metrics</h3>
       <dl class="fields">
@@ -191,7 +191,7 @@ web:
       <h3 id="latest">The latest version</h3>
       <dl class="fields">
         <dt><code>github</code></dt>
-        <dd>Repository of the project, such as <code>grafana/grafana</code>. Its releases are read, or its tags if it has none.</dd>
+        <dd>Repository of the project, such as <code>grafana/grafana</code>. Its 100 most recent releases are read, or its tags if it has none.</dd>
         <dt><code>url</code>, <code>json</code> and the others</dt>
         <dd>Instead of <code>github</code>, an address as for the version that runs. It can give several versions: in <code>json</code>, <code>*</code> means all the elements of a list, such as <code>*.version</code>.</dd>
         <dt><code>pattern</code></dt>
@@ -234,19 +234,19 @@ web:
         <dt><code>vulnerability</code> <span>default: high</span></dt>
         <dd>For the known vulnerabilities.</dd>
         <dt><code>labels</code></dt>
-        <dd>Added to all the alerts. Not for a single service, which has its own <code>labels</code>.</dd>
+        <dd>Added to all the alerts. Not for a single service, which has its own <code>labels</code>. The names <code>alertname</code>, <code>service</code> and <code>level</code> are already used.</dd>
       </dl>
 
       <h2 id="reload">Reload</h2>
-      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. The services that did not change keep their versions. Only a change of the address in <code>web</code> needs a restart, as does starting or stopping to use accounts, passwords or HTTPS.</p>
+      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. The services that did not change keep their versions. These changes need a restart: <code>listen</code>, <code>socket</code>, <code>socket_mode</code> or <code>config_file</code> in <code>web</code>, and turning on or off the accounts, the passwords or HTTPS.</p>
 
       <h2 id="metrics">Metrics</h2>
       <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
       <dl class="fields">
         <dt><code>ba_inventory_update_available</code></dt>
-        <dd>1 if the <code>service</code> can be updated, 0 if it is up to date. There is none if it is unknown.</dd>
+        <dd>1 if the <code>service</code> can be updated, 0 if it is up to date. There is none if it is unknown or not tracked.</dd>
         <dt><code>ba_inventory_vulnerabilities</code></dt>
-        <dd>Known vulnerabilities, by <code>service</code> and <code>severity</code>. There is none if they are unknown.</dd>
+        <dd>Known vulnerabilities, by <code>service</code> and <code>severity</code>, which is <code>unknown</code> for those without one. There is no metric if the vulnerabilities themselves are unknown.</dd>
         <dt><code>ba_inventory_version_info</code></dt>
         <dd>Always 1, with the versions in <code>running</code> and <code>latest</code>.</dd>
         <dt><code>ba_inventory_check_up</code></dt>

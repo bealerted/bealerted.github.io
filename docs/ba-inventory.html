@@ -91,7 +91,8 @@ servers:
         <li><em>Unknown</em>: a version was never read, or cannot be compared.</li>
         <li><em>Not tracked</em>: the file does not tell where the latest version is.</li>
       </ul>
-      <p>When a service does not answer, its last version stays on the page, with the error and the time of the last success.</p>
+      <p><em>Vulnerable</em> is next to the state if a version that runs has a known vulnerability. Click on a state at the top of the page to see only its services. The filter accepts labels, such as <code>team="web"</code>, or words.</p>
+      <p>When a service does not answer, its last version stays on the page, with the error and the time of the last success. But ba-inventory stores nothing: after its own restart, it does not know this version until the service answers.</p>
 
       <h2 id="vulnerabilities">Known vulnerabilities</h2>
       <p>ba-inventory looks for the versions that run in two places. Use both if you can:</p>
@@ -100,7 +101,8 @@ servers:
         <li><strong>The advisories of the project</strong> on GitHub. OSV may have them weeks later, or never.</li>
       </ul>
       <p>The page shows the most serious ones first, with a link, and the first version with the correction if it is known. OSV and GitHub only receive the name of the package and of the repository. The versions that you run are never sent.</p>
-      <p><strong><em>None</em> is not a proof:</strong> it means that nobody has published a vulnerability for this version. If a source does not answer, the page tells the error, and keeps what it knew.</p>
+      <p><strong><em>None</em> does not prove that a service is safe.</strong> It means that the sources that you chose know no vulnerability for this version, except those that you ignore or that are below <code>min_severity</code>.</p>
+      <p>If you use both sources, both must answer. Otherwise, the page tells the error and keeps the previous result, or tells that it is unknown if there is none.</p>
       <p>Some projects forget to tell which version has the correction. The advisory then counts for all the versions that follow. If it does not matter for you, <a href="ba-inventory-configuration.html#vulnerabilities">ignore it</a>.</p>
 
       <h2 id="alerts">Alerts</h2>
@@ -116,12 +118,13 @@ servers:
       </div>
       <ul>
         <li>They have the labels <code>service</code> and <code>level</code>, and those that you add. The <a href="alertmanager.html">routes</a> of bealerted decide who is told, and it needs at least one.</li>
+        <li>The level of <code>ServiceVulnerable</code> does not depend on the severity of the vulnerabilities, which is in its text.</li>
         <li>You choose the <a href="ba-inventory-configuration.html#alerts">levels</a>, for all the services or for one, or no alert at all.</li>
-        <li>A newer version, or one more vulnerability, changes the text of the alert. It is still the same alert: nobody is told again before the <code>repeat_interval</code> of the route.</li>
-        <li>An alert ends when the service is up to date, or no longer vulnerable. A service that does not answer keeps its alerts.</li>
+        <li>A newer version, or one more vulnerability, changes the text of the alert. It is still the same alert, so nobody is told again before the <code>repeat_interval</code> of the route. But if the update becomes a major one, for example, and this size has another level, it is a new alert.</li>
+        <li>An alert ends when the service is up to date, or no longer vulnerable. A service that does not answer keeps its alerts, unless ba-inventory restarts: they then end after one hour.</li>
         <li>If ba-inventory stops, its alerts end after one hour.</li>
       </ul>
-      <p>This route sends the vulnerabilities to a team, and the updates to a channel, once a week at most:</p>
+      <p>This route sends the vulnerabilities to a team, and the updates to a channel. A new update is sent soon, and those that remain are sent again after a week:</p>
       <pre tabindex="0" aria-label="Routes for the alerts of ba-inventory"><code>route:
   receiver: team
   routes:
