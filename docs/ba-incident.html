@@ -122,6 +122,15 @@
       </ul>
       <p>See its <a href="ba-incident-configuration.html#actions">settings</a>.</p>
 
+      <h2 id="audit">Who changed what</h2>
+      <p>From version 0.16.0, the button <em>Audit log</em>, at the top of the page, tells who changed an incident, a message, a review or a maintenance, and when.</p>
+      <ul>
+        <li><strong>It keeps what was replaced:</strong> the previous text of a message or of a review, and the alerts that were removed. To correct a message does not erase what it said: do not write a password there.</li>
+        <li>Everyone who can read the incidents can read it. Your <a href="ba-status.html">status page</a> never shows it.</li>
+        <li>It is in the database, so also in its <a href="ba-incident-backups.html">backups</a>.</li>
+      </ul>
+      <p>It is kept for one year, or for the time in <a href="ba-incident-configuration.html#settings"><code>audit_retention</code></a>.</p>
+
       <h2 id="outage">If a server no longer answers</h2>
       <p>The page says it, and the alerts of this server are never considered over: an outage never closes anything. If the database no longer answers, the page says it too and no change is accepted.</p>
 

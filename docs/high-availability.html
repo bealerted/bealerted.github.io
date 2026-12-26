@@ -79,7 +79,7 @@
 
     <main id="main">
       <h1>High availability</h1>
-      <p>Several bealerted can work together: if one stops, the others still notify people. They share the silences, what was notified and the results of the <a href="digests.html">digests</a>, so that you normally receive each notification once. It works like a cluster of Alertmanager, but over HTTP, on the port of the <a href="api.html">API</a>.</p>
+      <p>Several bealerted can work together: if one stops, the others still notify people. They share the silences, what was notified, the results of the <a href="digests.html">digests</a> and the <a href="web-interface.html#audit">audit log</a>, so that you normally receive each notification once. It works like a cluster of Alertmanager, but over HTTP, on the port of the <a href="api.html">API</a>.</p>
       <h2 id="start">Start a cluster</h2>
       <p>Give the address of every instance in <code>peers</code>. An instance recognizes its own address, so all of them can have the same configuration:</p>
       <pre tabindex="0" aria-label="Configuration of each instance"><code>web:
