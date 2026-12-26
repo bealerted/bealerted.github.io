@@ -599,6 +599,32 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoRecurring'}
+  /api/bealerted/v1/unstable-alerts:
+    get:
+      tags: [bealerted]
+      operationId: getUnstableAlerts
+      summary: Alerts that keep starting and ending
+      description: |
+        From version 0.16.0. The alerts that started too often, firing now or not, the most recent
+        first. Their starts and ends are not notified until nothing changes for some time.
+      responses:
+        '200':
+          description: The unstable alerts, and the settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UnstableAlerts'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404':
+          description: The configuration has no `route`, or disables the feature `unstable_alerts`
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: 'this bealerted only evaluates rules: it has no route'
+            text/plain:
+              schema: {type: string}
+              example: the feature unstable_alerts is disabled in the configuration
   /api/bealerted/v1/audit:
     get:
       tags: [bealerted]
@@ -1008,6 +1034,25 @@ components:
         oldest: {type: string, format: date-time, description: 'Time of the first event. Not there if the log is empty'}
         retention: {type: number, description: 'How long the events are kept, in seconds'}
         stored: {type: boolean, description: Whether they remain after a restart}
+    UnstableAlerts:
+      type: object
+      required: [alerts, starts, within, calm]
+      properties:
+        alerts:
+          type: array
+          items:
+            type: object
+            required: [labels, firing, starts, since, changedAt, calmAt]
+            properties:
+              labels: {$ref: '#/components/schemas/Labels'}
+              firing: {type: boolean, description: Whether it fires now}
+              starts: {type: integer, description: How many times it started in the period of `within`, example: 6}
+              since: {type: string, format: date-time, description: When it became unstable}
+              changedAt: {type: string, format: date-time, description: Its last start or end}
+              calmAt: {type: string, format: date-time, description: When it is stable again if nothing else changes}
+        starts: {type: integer, description: Number of starts that make an alert unstable, example: 5}
+        within: {type: number, description: 'Period of these starts, in seconds', example: 3600}
+        calm: {type: number, description: 'Time without a change that makes it stable, in seconds', example: 1800}
     RouteResult:
       type: object
       required: [labels, at, notified, silencedBy, inhibitedBy, routes]

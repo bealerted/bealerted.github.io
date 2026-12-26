@@ -127,6 +127,26 @@ bealerted run --config bealerted.yml</code></pre>
       </ul>
       <p>It is only for technical failures: nothing happens if nobody answers. The <a href="digests.html">digests</a> and the <a href="channels.html#test">tests</a> do not use it. An Alertmanager refuses this setting: keep it in <code>bealerted.yml</code> if you still use the same file for both.</p>
 
+      <h3 id="unstable">Unstable alerts</h3>
+      <p>From version 0.16.0, an alert that keeps starting and ending no longer sends a message each time. It is unstable once it starts 5 times in 1 hour, and until it neither starts nor ends for 30 minutes. Its receivers get:</p>
+      <ul>
+        <li>One message when it becomes unstable. Its title starts with <code>[Unstable: HighLatency]</code>, even with your own texts.</li>
+        <li>One message when it is stable again, with <code>[Stable again: HighLatency]</code>. The alert is then over, or it still fires.</li>
+      </ul>
+      <p>You can change these values in <code>bealerted.yml</code>:</p>
+      <pre tabindex="0" aria-label="When an alert is unstable"><code>unstable_alerts:
+  starts: 5
+  within: 1h
+  calm: 30m</code></pre>
+      <ul>
+        <li>Until it is stable again, its receivers see it as firing. The message about its end can therefore come up to 30 minutes later, or the time in <code>calm</code>.</li>
+        <li>Nothing changes for the other alerts of the group, nor for the silences and <code>repeat_interval</code>.</li>
+        <li>The alert has an annotation <code>unstable</code> that says why, for the webhooks and your <a href="channels.html#texts">texts</a>.</li>
+        <li>The web interface and the API of Alertmanager show whether it really fires. The page Alerts also has the unstable alerts that do not fire now.</li>
+        <li>A restart keeps the unstable alerts, and the instances of a <a href="high-availability.html">cluster</a> share them. While you upgrade a cluster from an older version, some ends may still be notified.</li>
+      </ul>
+      <p>To be told of each start and each end, <a href="configuration.html#features">disable</a> <code>unstable_alerts</code>.</p>
+
       <h3 id="route-labels">Labels of a route</h3>
       <p>A route can have <code>labels</code>, which are not those of the alerts. They give information to your <a href="channels.html#texts">messages</a>, in <code>.RouteLabels</code>, and to the webhooks. Their values can be templates:</p>
       <pre tabindex="0" aria-label="Labels of a route"><code>route:
