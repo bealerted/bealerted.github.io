@@ -1167,6 +1167,7 @@ components:
           items: {$ref: '#/components/schemas/RuleAlert'}
         health: {$ref: '#/components/schemas/Health'}
         lastError: {type: string, description: Error of the last evaluation. Absent if it succeeded}
+        missingData: {type: array, description: 'Series that the rule had and no longer finds, from version 0.15.0. Absent if there is none', items: {type: string}, example: ['errors{job="shop"}']}
         evaluationTime: {type: number, description: Duration of the last evaluation in seconds, example: 0.008}
         lastEvaluation: {$ref: '#/components/schemas/LastEvaluation'}
     RecordingRule:
@@ -1181,6 +1182,7 @@ components:
           example: {team: web}
         health: {$ref: '#/components/schemas/Health'}
         lastError: {type: string, description: Error of the last evaluation. Absent if it succeeded}
+        missingData: {type: array, description: 'Series that the rule had and no longer finds, from version 0.15.0. Absent if there is none', items: {type: string}, example: ['errors{job="shop"}']}
         evaluationTime: {type: number, description: Duration of the last evaluation in seconds, example: 0.008}
         lastEvaluation: {$ref: '#/components/schemas/LastEvaluation'}
     Health:

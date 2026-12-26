@@ -190,6 +190,7 @@
             <tr><td><code>bealerted_rule_evaluations_total</code></td><td>Evaluations of the rule, failures included</td></tr>
             <tr><td><code>bealerted_rule_evaluation_failures_total</code></td><td>Evaluations of the rule that failed</td></tr>
             <tr><td><code>bealerted_rule_last_evaluation_samples</code></td><td>Series given by the last evaluation</td></tr>
+            <tr><td><code>bealerted_rule_missing_data</code></td><td>Whether the rule no longer finds <a href="evaluation.html#missing-data">the data that it had</a>, from version 0.15.0</td></tr>
             <tr><td><code>bealerted_datasource_up</code></td><td>1 if the last <a href="evaluation.html#health">check</a> of the data source succeeded, by <code>datasource</code>. Absent before the first one</td></tr>
             <tr><td><code>bealerted_datasource_check_duration_seconds</code></td><td>Duration of this check</td></tr>
             <tr><td><code>bealerted_datasource_queries_total</code></td><td>Queries of the rules, failures included</td></tr>
@@ -257,6 +258,8 @@
       - alert: BealertedRuleFails
         expr: increase(bealerted_rule_evaluation_failures_total[5m]) &gt; 0
         for: 10m
+      - alert: BealertedRuleWithoutData
+        expr: bealerted_rule_missing_data == 1
       - alert: BealertedCannotSend
         expr: increase(bealerted_notifications_failed_requests_total[5m]) &gt; 0
         for: 10m

@@ -109,6 +109,21 @@ level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value
       <p>Every 30 seconds, bealerted sends a very small query to each data source, even if no rule uses it: the number 1, or a count of the last second of logs. If it fails, the data source is down. A rule that fails because of its expression does not change this.</p>
       <p>The <a href="web-interface.html#pages">web interface</a> shows the result, and the metric <a href="api.html#metrics"><code>bealerted_datasource_up</code></a> lets you be alerted. The start and the end of a failure are also logged. This query uses the authentication of the data source, and the <code>headers</code> and <code>params</code> of its first group.</p>
 
+      <h2 id="missing-data">When the data is missing</h2>
+      <p>If a metric gets another name, or if its exporter stops, a rule such as <code>errors &gt; 5</code> finds nothing and stays silent, as when all is well. From version 0.15.0, bealerted looks every 5 minutes for the series of each rule, without the threshold. If a rule had data and no longer finds it, you see it:</p>
+      <ul>
+        <li>on the pages Home and Rules of <a href="web-interface.html">ba-ui</a>, with the series that are missing;</li>
+        <li>in the log, and in the metric <code>bealerted_rule_missing_data</code>, on which you can have <a href="api.html#monitor">an alert</a>.</li>
+      </ul>
+      <p>It is a warning only: no alert changes. The data is missing if all of this is true, in two checks in a row:</p>
+      <ul>
+        <li>the series have had no sample for 15 minutes, or longer if the expression looks further, as with <code>[1h]</code>;</li>
+        <li>they had some in the last 7 days, so a rule that waits for something that never happened is fine;</li>
+        <li>their exporter, the label <code>job</code>, no longer gives this metric at all. With <code>requests{code="500"}</code>, the end of the errors is not missing data while the other codes are there.</li>
+      </ul>
+      <p>An error or a partial answer of the data source is never missing data. What may be empty on purpose is left out: <code>absent()</code>, the right side of <code>unless</code>, or an <code>or</code> with something that exists. The rules on logs are not checked, as it is normal that nothing is logged.</p>
+      <p>If a rule is meant to lose its data, add <code>missing_data: false</code> to the <a href="rules.html#rules">rule</a> or to its <a href="rules.html#groups">group</a>. For all the rules, disable the <a href="configuration.html#features">feature</a>.</p>
+
       <h2 id="recording">Recording rules</h2>
       <p>The result of a recording rule is sent to the servers of <a href="configuration.html#remote-write"><code>remote_write</code></a>, with the time of the query. A series that disappears is marked as ended, unless the answer is partial. If a query fails, nothing is written.</p>
       <p>The rules of a group are evaluated in their order, but a rule cannot read at once what the previous one has just written: it gets the value of an earlier evaluation.</p>
