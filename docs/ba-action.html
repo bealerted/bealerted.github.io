@@ -100,6 +100,20 @@ actions:
       <p>Choose a <code>wait</code> that is long enough for the metrics and the alerts to show the effect of the action.</p>
       <p>Each run is written on the disk before it starts. So an action that restarts the machine does not do it in a loop. If the disk refuses, nothing runs.</p>
 
+      <h3 id="shared">A limit for several actions</h3>
+      <p>From version 0.14.0, actions can share a <a href="ba-action-configuration.html#limits">limit</a>, to never restart two machines of a cluster at the same time. It says how many can run at once, how many runs are allowed in a period, or both.</p>
+      <p>An action that would go over the limit is <em>On hold</em>, and the page says why. It runs once the limit allows it, if its conditions are still met. The runs are counted on the disk, so neither a restart nor the removal of an action forgets them.</p>
+      <p>A run ends with its command. One that asks a machine to restart ends long before the machine is back: allow one run in 10 minutes, rather than one at once.</p>
+
+      <h2 id="hold">Hours and maintenances</h2>
+      <p>From version 0.14.0, an action can wait for the right time. It is then <em>On hold</em>, and the page says why:</p>
+      <ul>
+        <li><strong>Hours</strong> (<code>hours</code>): it only runs at these hours and on these days, such as at night.</li>
+        <li><strong>Maintenances</strong> (<code>incidents</code>): it does not run during a maintenance of <a href="ba-incident.html#maintenances">ba-incident</a> about the same labels, as someone may be working on the machine. Once the maintenance is over, <code>for</code> starts again.</li>
+      </ul>
+      <p>In doubt, nothing runs here either. If ba-incident does not answer, the actions wait. If an alert or a series does not have a label of the maintenance, it may be a part of it, so the action waits too. For an action that must run anyway, use <code>during_maintenance: true</code>.</p>
+      <p>A run that waits for an approval is taken away outside the hours and during a maintenance. The action asks again later, if its conditions are still met.</p>
+
       <h2 id="approval">Approval</h2>
       <p>With <code>approval: true</code>, someone must agree before each run. The page shows what waits, with the buttons <em>Approve</em> and <em>Refuse</em>. This needs <a href="ba-action-configuration.html#accounts">accounts</a>, and only an <code>editor</code> can answer.</p>
       <ul>
@@ -157,10 +171,10 @@ actions:
       </ul>
 
       <h2 id="needs">With the other programs</h2>
-      <p>ba-action never needs another program than bealerted. With these two, people can approve an action where they already work:</p>
+      <p>ba-action never needs another program than bealerted. These two can work with it:</p>
       <ul>
-        <li><a href="ba-dashboard.html#actions">ba-dashboard</a>: the runs that wait are above the alerts.</li>
-        <li><a href="ba-incident.html#actions">ba-incident</a>: they are in the open incidents that have similar alerts, and the log keeps the answer.</li>
+        <li><a href="ba-dashboard.html#actions">ba-dashboard</a>: the runs that wait for an approval are above the alerts.</li>
+        <li><a href="ba-incident.html#actions">ba-incident</a>: these runs are in the open incidents that have similar alerts, and the log keeps the answer. Its maintenances also <a href="#hold">hold the actions</a>.</li>
       </ul>
       <p>Your own programs can use <code>/api/ba-action/v1/actions</code>, which has the whole page as JSON, and the <a href="ba-action-configuration.html#metrics">metrics</a>.</p>
       <p class="next">Next: <a href="ba-action-configuration.html">Installation and settings</a></p>
