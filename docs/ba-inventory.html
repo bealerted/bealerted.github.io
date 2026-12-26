@@ -105,14 +105,25 @@ servers:
       <p>If you use both sources, both must answer. Otherwise, the page tells the error and keeps the previous result, or tells that it is unknown if there is none.</p>
       <p>Some projects forget to tell which version has the correction. The advisory then counts for all the versions that follow. If it does not matter for you, <a href="ba-inventory-configuration.html#vulnerabilities">ignore it</a>.</p>
 
+      <h2 id="certificates">TLS certificates</h2>
+      <p>From version 0.15.0, the page tells when the certificate of each service expires. There is nothing to write: ba-inventory reads those of <code>link</code> and of the address of the version, if they use <code>https</code>. You can give <a href="ba-inventory-configuration.html#certificates">other addresses</a>, such as an LDAP server.</p>
+      <ul>
+        <li><em>Certificate expires soon</em> starts 14 days before the end. For a certificate with a short life, it is when a quarter of its life remains. You can choose another delay.</li>
+        <li>A certificate that cannot be read is unknown, never valid. The page keeps the last known date, with the error.</li>
+        <li><em>Not trusted</em> tells that ba-inventory does not know the authority of the certificate, or that it is for another name. There is no alert for this.</li>
+        <li>If several servers share an address, only the one that answers is checked. Give the address of each one to check them all.</li>
+      </ul>
+      <p>ba-inventory only starts the TLS connection, and closes it before any request.</p>
+
       <h2 id="alerts">Alerts</h2>
-      <p>With <code>servers</code>, ba-inventory sends two alerts at most for each service:</p>
+      <p>With <code>servers</code>, ba-inventory sends three alerts at most for each service:</p>
       <div class="table" tabindex="0" role="region" aria-label="Alerts of ba-inventory">
         <table>
           <thead><tr><th scope="col">Alert</th><th scope="col">When</th><th scope="col">Default <code>level</code></th></tr></thead>
           <tbody>
             <tr><td><code>ServiceUpdateAvailable</code></td><td>A newer version exists</td><td><code>low</code></td></tr>
             <tr><td><code>ServiceVulnerable</code></td><td>A version that runs has a known vulnerability</td><td><code>high</code></td></tr>
+            <tr><td><code>ServiceCertificateExpiring</code></td><td>A certificate expires soon, or is expired</td><td><code>high</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -121,7 +132,7 @@ servers:
         <li>The level of <code>ServiceVulnerable</code> does not depend on the severity of the vulnerabilities, which is in its text.</li>
         <li>You choose the <a href="ba-inventory-configuration.html#alerts">levels</a>, for all the services or for one, or no alert at all.</li>
         <li>A newer version, or one more vulnerability, changes the text of the alert. It is still the same alert, so nobody is told again before the <code>repeat_interval</code> of the route. But if the update becomes a major one, for example, and this size has another level, it is a new alert.</li>
-        <li>An alert ends when the service is up to date, or no longer vulnerable. A service that does not answer keeps its alerts, unless ba-inventory restarts: they then end after one hour.</li>
+        <li>An alert ends when the service is up to date, no longer vulnerable, or has its next certificates. A service that does not answer keeps its alerts, unless ba-inventory restarts: they then end after one hour.</li>
         <li>If ba-inventory stops, its alerts end after one hour.</li>
       </ul>
       <p>This route sends the vulnerabilities to a team, and the updates to a channel. A new update is sent soon, and those that remain are sent again after a week:</p>
@@ -135,7 +146,7 @@ servers:
       repeat_interval: 1w</code></pre>
 
       <h2 id="read">Use the versions elsewhere</h2>
-      <p><code>/api/ba-inventory/v1/services</code> has the whole page as JSON. The <a href="ba-inventory-configuration.html#metrics">metrics</a> have the updates and the vulnerabilities, for your own rules and dashboards.</p>
+      <p><code>/api/ba-inventory/v1/services</code> has the whole page as JSON. The <a href="ba-inventory-configuration.html#metrics">metrics</a> have the updates, the vulnerabilities and the end of the certificates, for your own rules and dashboards.</p>
       <p class="next">Next: <a href="ba-inventory-configuration.html">Installation and settings</a></p>
     </main>
   </div>
