@@ -77,7 +77,7 @@
       <ul>
         <li>Each service has its own YAML file, with the same rules as the <a href="configuration.html">configuration</a> of bealerted, and its own Docker image. The package <code>ba-utils</code> has all of them.</li>
         <li>They use the <a href="api.html">API</a> of bealerted, with a <a href="security.html">password</a> if it has some. Later, each one will have its own token, with only the rights that it needs.</li>
-        <li>ba-dashboard, ba-incident, ba-status, ba-inventory and ba-action have <a href="ba-dashboard-configuration.html#accounts">simple accounts</a>. Later, people will be able to use the accounts of your organization, with OpenID Connect.</li>
+        <li>ba-dashboard, ba-incident, ba-status, ba-inventory and ba-action have <a href="ba-dashboard-configuration.html#accounts">simple accounts</a>. From version 0.14.0, people can also use the accounts of your organization, with <a href="ba-dashboard-configuration.html#oidc">OpenID Connect</a> or <a href="ba-dashboard-configuration.html#saml">SAML</a>.</li>
       </ul>
 
       <h2 id="together">An example with all of them</h2>

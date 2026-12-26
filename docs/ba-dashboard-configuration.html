@@ -210,6 +210,37 @@ web:
         <li>If someone cannot log in, the reason is in the log of the program.</li>
       </ul>
 
+      <h3 id="saml">Log in with SAML</h3>
+      <p>From version 0.14.0, a provider of SAML 2.0, such as Keycloak, Microsoft Entra ID, Okta or AD FS, can replace OpenID Connect. A program has <code>oidc</code> or <code>saml</code>, not both. If your provider has the two, <a href="#oidc">OpenID Connect</a> is simpler.</p>
+      <ol>
+        <li>Write the configuration, with the address of the metadata of the provider and the groups that can log in:
+          <pre tabindex="0" aria-label="Login with SAML"><code>accounts:
+  saml:
+    name: Example
+    metadata_url: https://id.example.com/realms/main/protocol/saml/descriptor
+    acs_url: https://alerts.example.com/api/ba-dashboard/v1/saml-callback
+    editors: [ops]
+    viewers: ["*"]</code></pre></li>
+        <li>In the provider, create an application. Its answers go to <code>acs_url</code>, and its entity ID is the same address with <code>saml-metadata</code> at the end. If the provider can read the metadata of an application, give it that second address.</li>
+        <li>Make the provider sign its answers, with SHA-256 or better, and give the groups of the person in the attribute <code>groups</code>.</li>
+      </ol>
+      <p><code>name</code>, <code>editors</code>, <code>viewers</code>, <code>session_duration</code> and <code>tls</code> are the same as in <code>oidc</code>. The others are:</p>
+      <dl class="fields">
+        <dt><code>metadata_url</code>, <code>metadata_file</code> <span>one is required</span></dt>
+        <dd>What describes the provider: its address and its certificates. With the address, a new certificate of the provider needs no change here.</dd>
+        <dt><code>acs_url</code> <span>required</span></dt>
+        <dd>Where the browser brings the answer of the provider: the address that people open, then <code>/api/ba-dashboard/v1/saml-callback</code>, with the name of the program. It must use <code>https</code>, except on localhost.</dd>
+        <dt><code>entity_id</code> <span>default: the address of the metadata of the program</span></dt>
+        <dd>Name of the program in the provider.</dd>
+        <dt><code>name_attribute</code> <span>default: the NameID</span></dt>
+        <dd>Attribute with the name of the person. It is required if the provider makes a new NameID at each login (<code>transient</code>).</dd>
+        <dt><code>groups_attribute</code> <span>default: groups</span></dt>
+        <dd>Attribute with the groups. Entra ID and AD FS use a long address as its name: copy it here.</dd>
+        <dt><code>certificate_file</code>, <code>key_file</code></dt>
+        <dd>Certificate of the program, to sign its requests and to read encrypted answers. Most providers do not need it.</dd>
+      </dl>
+      <p>People start from the page of the program: a login that starts from the page of the provider is refused. The clocks of the program and of the provider must agree.</p>
+
       <h2 id="actions">Actions</h2>
       <p>From version 0.13.0, the page can show the runs of <a href="ba-action.html">ba-action</a> that wait for an <a href="ba-dashboard.html#actions">approval</a>.</p>
       <pre tabindex="0" aria-label="ba-action in the configuration of ba-dashboard"><code>actions:
