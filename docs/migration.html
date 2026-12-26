@@ -81,6 +81,30 @@
       <h1>Migration</h1>
       <p>bealerted reads your existing files, so you can try it next to your current tools, then switch. You can replace vmalert, Alertmanager, or both, in any order.</p>
 
+      <h2 id="migrate">Write the configuration</h2>
+      <p>From version 0.14.0, <a href="ba-tool.html">ba-tool</a> writes <code>bealerted.yml</code> from the command that starts vmalert or Alertmanager. Run it on the same machine, in the directory where the command starts:</p>
+      <pre tabindex="0" aria-label="Migrate from vmalert"><code>ba-tool migrate --output bealerted.yml vmalert -rule='rules/*.yml' -datasource.url=http://localhost:8428 -notifier.url=http://localhost:9093</code></pre>
+      <pre tabindex="0" aria-label="Migrate from Alertmanager"><code>ba-tool migrate --output bealerted.yml alertmanager --config.file=alertmanager.yml</code></pre>
+      <p>To replace both with a single bealerted, write <code>--</code> between the two commands. The alerts of the rules then go directly to the routes.</p>
+      <p>Then read what it shows:</p>
+      <ul>
+        <li><strong>Without equivalent</strong>: what bealerted does in another way, with what to do. Look at each line.</li>
+        <li><strong>Not needed</strong>: options that only tune the other program, such as its logs.</li>
+        <li><strong>Check of the result</strong>: the same as <a href="ba-tool-files.html#check"><code>ba-tool check</code></a>.</li>
+      </ul>
+      <p>It starts nothing, and changes none of your files. Follow the steps below to try the result, then switch.</p>
+      <h3 id="migrate-passwords">Passwords</h3>
+      <ul>
+        <li>ba-tool never shows a password. The new file has those of your options, so only you can read it. The files of passwords, such as <code>-datasource.basicAuth.passwordFile</code>, remain where they are.</li>
+        <li>For <code>-httpAuth.password</code>, which protects vmalert itself, bealerted only keeps a hash.</li>
+        <li>To avoid typing a password, use <code>--command-file</code> with a file that has the command, or the one of a process that runs:
+          <pre tabindex="0" aria-label="Migrate from a process"><code>sudo ba-tool migrate --output bealerted.yml --command-file /proc/PID_OF_VMALERT/cmdline</code></pre></li>
+      </ul>
+      <h3 id="migrate-paths">Where to write the file</h3>
+      <p>The paths of a configuration start from its directory. If you write the file where the command starts, your relative paths do not change, so do not move the file later. If you write it elsewhere, they become absolute. The service of the <a href="installation.html">package</a> must be able to read the file, and those that it names.</p>
+      <h3 id="migrate-type">Data source</h3>
+      <p>vmalert does not tell what its data source is. ba-tool writes <code>victoriametrics</code>, or <code>prometheus</code> with <code>--datasource-type prometheus</code>. If some of your rules have <code>type: vlogs</code>, they get a second data source of type <code>victorialogs</code>.</p>
+
       <h2 id="alertmanager">From Alertmanager</h2>
       <ol>
         <li>Check your file. An error tells what is not supported:
@@ -94,7 +118,7 @@
 ba-tool import-silences --url http://localhost:8880 silences.json</code></pre></li>
         <li>Stop Alertmanager, then restart bealerted without <code>--log-notifications</code>. The alerts that fire at that time are notified once more, as bealerted does not know what Alertmanager sent.</li>
         <li>Remove Alertmanager from Prometheus or vmalert.</li>
-        <li>If you want a single file, copy the content of <code>alertmanager.yml</code> to <code>bealerted.yml</code>, and replace <code>--alertmanager-config</code> with <code>--config</code>. You can also <a href="alertmanager.html#file">keep both</a>.</li>
+        <li>If you want a single file, use <a href="#migrate"><code>ba-tool migrate</code></a>, or copy the content of <code>alertmanager.yml</code> to <code>bealerted.yml</code>. Then replace <code>--alertmanager-config</code> with <code>--config</code>. You can also <a href="alertmanager.html#file">keep both</a>.</li>
       </ol>
       <p>Its options have an equivalent, which is also a <a href="command-line.html#run">setting of the configuration</a>:</p>
       <div class="table" tabindex="0" role="region" aria-label="Options of Alertmanager">
@@ -118,7 +142,7 @@ ba-tool import-silences --url http://localhost:8880 silences.json</code></pre></
 
       <h2 id="vmalert">From vmalert</h2>
       <ol>
-        <li>Write <code>bealerted.yml</code> from the options of vmalert, with the table below.</li>
+        <li>Write <code>bealerted.yml</code> with <a href="#migrate"><code>ba-tool migrate</code></a>, or from the table below.</li>
         <li>Check it with your rules. A few files that vmalert accepts are <a href="rules.html#differences">refused</a>:
           <pre tabindex="0" aria-label="Check the rules"><code>ba-tool check --config bealerted.yml 'rules/*.yml'</code></pre></li>
         <li>Try it without <code>alertmanagers</code>: the alerts are only logged. If you have recording rules, set <code>remote_write</code> to a test server, so that two programs do not write the same series.</li>
