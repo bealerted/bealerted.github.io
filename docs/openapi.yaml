@@ -466,6 +466,62 @@ paths:
             text/plain:
               schema: {type: string}
               example: the feature route_simulator is disabled in the configuration
+  /api/bealerted/v1/history:
+    get:
+      tags: [bealerted]
+      operationId: getHistory
+      summary: Alerts of the past
+      description: |
+        From version 0.15.0. The alerts that fire are first, then the others, the most recent end
+        first. To read the next page, give the `next` of the answer as `cursor`, with the same
+        parameters.
+
+        ```sh
+        curl -G http://localhost:8880/api/bealerted/v1/history \
+          --data-urlencode 'filter=team="db"' -d from=2026-01-01T00:00:00Z
+        ```
+      parameters:
+        - $ref: '#/components/parameters/filter'
+        - name: word
+          in: query
+          description: Text to find in the labels and the annotations. Can be repeated, and all of them must be there
+          schema: {type: array, items: {type: string}}
+        - name: state
+          in: query
+          description: Only these alerts
+          schema: {type: string, enum: [firing, resolved]}
+        - name: from
+          in: query
+          description: Only the alerts that still fired at this time, or later
+          schema: {type: string, format: date-time}
+        - name: to
+          in: query
+          description: Only the alerts that started before this time
+          schema: {type: string, format: date-time}
+        - name: limit
+          in: query
+          description: Number of alerts of a page
+          schema: {type: integer, minimum: 1, maximum: 500, default: 50}
+        - name: cursor
+          in: query
+          description: The `next` of the previous page
+          schema: {type: string}
+      responses:
+        '200':
+          description: A page of the history
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HistoryPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404':
+          description: The configuration disables the feature `history`
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: the history is disabled
   /api/bealerted/v1/recurring-silences:
     get:
       tags: [bealerted]
@@ -851,6 +907,26 @@ components:
       type: object
       additionalProperties: {type: string}
       example: {summary: The backup of db1 failed}
+    HistoryPage:
+      type: object
+      required: [alerts, next]
+      properties:
+        alerts:
+          type: array
+          items:
+            type: object
+            required: [labels, annotations, state, startsAt, generatorURL]
+            properties:
+              labels: {$ref: '#/components/schemas/Labels'}
+              annotations: {$ref: '#/components/schemas/Annotations'}
+              state: {type: string, enum: [firing, resolved]}
+              startsAt: {type: string, format: date-time}
+              endsAt: {type: string, format: date-time, description: Not there if the alert fires}
+              generatorURL: {type: string}
+              receivers: {type: array, items: {type: string}, description: Receivers that were notified, example: [team-db]}
+        next: {type: string, description: Cursor of the next page. Empty after the last one}
+        reached: {type: string, format: date-time, description: 'There if the page is not full because the search takes long: how far it went'}
+        oldest: {type: string, format: date-time, description: When the history starts}
     RouteResult:
       type: object
       required: [labels, at, notified, silencedBy, inhibitedBy, routes]
