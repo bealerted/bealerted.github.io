@@ -145,6 +145,8 @@
           <dd>HTTP headers added when the alerts of the group are sent to the Alertmanagers, as a list too.</dd>
           <dt><code>debug</code> <span>default: false</span></dt>
           <dd>Log every evaluation.</dd>
+          <dt><code>missing_data</code> <span>default: true</span></dt>
+          <dd>Tell when a rule no longer finds <a href="evaluation.html#missing-data">the data that it had</a>. From version 0.15.0. As for <code>datasource</code>, vmalert and Prometheus refuse this setting.</dd>
         </dl>
 
       <h2 id="rules">Rule settings</h2>
@@ -165,6 +167,8 @@
           <dd>Texts that describe the alert. They can have <a href="templates.html">templates</a>.</dd>
           <dt><code>debug</code></dt>
           <dd>Replaces the setting of the group.</dd>
+          <dt><code>missing_data</code></dt>
+          <dd>Replaces the setting of the group. With <code>false</code>, a rule without data is normal.</dd>
           <dt><code>update_entries_limit</code></dt>
           <dd>From vmalert. Accepted but not used yet.</dd>
           <dt><code>metadata</code></dt>

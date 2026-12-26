@@ -86,6 +86,25 @@ products:
       </ul>
       <p>The page works without JavaScript. With it, the page follows the changes by itself, and shows the times of the customer. Programs can read the same content in <code>/api/ba-status/v1/status</code>, as JSON.</p>
 
+      <h2 id="depends">Products that need others</h2>
+      <p>If the payments need the database, a problem of the database is also one of the payments. From version 0.15.0, you say it once:</p>
+      <pre tabindex="0" aria-label="A product that needs another one"><code>products:
+  - name: payments
+    title: Payments
+    depends_on:
+      - product: database
+        if_unavailable: degraded
+  - name: database
+    internal: true   # The customers do not see it.
+    unavailable:
+      - matchers: [alertname="DatabaseDown"]</code></pre>
+      <ul>
+        <li><strong>You choose how much it counts.</strong> Here, the payments are only <em>Degraded</em> when the database is unavailable.</li>
+        <li><strong>The cause stays between you.</strong> Your customers never know that the database is behind it. The page of the team says it.</li>
+        <li><strong>A correction counts too:</strong> if your team corrects the state of the database, the payments follow.</li>
+      </ul>
+      <p>See its <a href="ba-status-configuration.html#depends">settings</a>.</p>
+
       <h2 id="team">Correct the page</h2>
       <p>Your team has its own page, <code>/ba-status/team</code>. It shows the alert behind each state, and an <code>editor</code> can choose another state than the one of the alerts.</p>
       <ul>

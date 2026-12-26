@@ -72,6 +72,7 @@
             <tr id="alerts"><td><a href="ba-tool-server.html#alerts"><code>alerts</code></a></td><td>List the current alerts. <code>send-alert</code> sends one</td><td>bealerted or an Alertmanager</td></tr>
             <tr id="silences"><td><a href="ba-tool-server.html#silences"><code>silences</code></a></td><td>List the silences. <code>add-silence</code>, <code>update-silence</code>, <code>end-silence</code> and <code>import-silences</code> change them</td><td>bealerted or an Alertmanager</td></tr>
             <tr id="route"><td><a href="ba-tool-routes.html"><code>route</code></a></td><td>Tell who would be notified of an alert</td><td>bealerted, or your files</td></tr>
+            <tr id="compare"><td><a href="ba-tool-routes.html#compare"><code>compare</code></a></td><td>Tell which alerts would go to other receivers with another configuration</td><td>Your files, and bealerted or an Alertmanager for its alerts</td></tr>
             <tr id="status"><td><a href="ba-tool-server.html#status"><code>status</code></a></td><td>Show the state of bealerted</td><td>bealerted</td></tr>
             <tr id="migrate"><td><a href="migration.html#migrate"><code>migrate</code></a></td><td>Write the configuration from the command of vmalert or Alertmanager</td><td>No</td></tr>
             <tr id="version"><td><a href="#version-command"><code>version</code></a></td><td>Show the version</td><td>No</td></tr>
@@ -89,8 +90,8 @@
           <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>0</code></td><td>Success</td></tr>
-            <tr><td><code>1</code></td><td>Invalid file, failed test or other failure</td></tr>
-            <tr><td><code>2</code></td><td>Wrong command line</td></tr>
+            <tr><td><code>1</code></td><td>Invalid file, failed test or other failure. For <code>compare</code>, a receiver that changes</td></tr>
+            <tr><td><code>2</code></td><td>Wrong command line. For <code>compare</code>, also any other failure</td></tr>
           </tbody>
         </table>
       </div>

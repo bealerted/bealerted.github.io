@@ -77,6 +77,37 @@ Receiver dba
       <pre tabindex="0" aria-label="Test the routes"><code>ba-tool route --config bealerted.yml --at 2026-01-05T10:00:00Z --expect dba HighLatency team=db</code></pre>
       <p>The labels are those of the alert when it is sent: add your <code>external_labels</code>, and what <code>alert_relabel_configs</code> changes.</p>
       <p>The options <code>--url</code> and <code>--http-config-file</code> <a href="ba-tool-server.html#server">choose the server</a>.</p>
+
+      <h2 id="compare">Compare two configurations</h2>
+      <p>From version 0.15.0, <code>compare</code> tells which alerts would go to other receivers after a change. Nothing is sent:</p>
+      <pre tabindex="0" aria-label="Compare two configurations"><code>ba-tool compare --old-config bealerted.yml --config new.yml</code></pre>
+      <pre tabindex="0" aria-label="Result of the comparison"><code>Alerts that would go to other receivers: 3 of 42
+
+ops -&gt; dba: 2
+  {alertname="HighLatency", host="db1", team="data"}
+  {alertname="HighLatency", host="db2", team="data"}
+
+dba -&gt; nobody (muted by the time interval night): 1
+  {alertname="BackupFailed", team="db"}</code></pre>
+      <p>Choose the alerts to try:</p>
+      <ul>
+        <li>By default, the current alerts of the server that <code>--url</code> <a href="ba-tool-server.html#server">gives</a>, bealerted or an Alertmanager.</li>
+        <li><code>--history 7d</code>: those of the history of bealerted, also from version 0.15.0.</li>
+        <li><code>--alerts &lt;file&gt;</code>: those of a file made by <code>ba-tool alerts --output json</code>. The file <code>-</code> is the standard input.</li>
+        <li>The labels of a single alert, such as <code>HighLatency team=db</code>.</li>
+      </ul>
+      <p>For a file of Alertmanager, use <code>--old-alertmanager-config</code> and <code>--alertmanager-config</code>. You can compare it to a configuration of bealerted.</p>
+      <p>The time intervals are those of now, or of the start of each alert of the history. <code>--at</code> gives another time. <code>--output json</code> shows everything, while the text only has 10 alerts for each change.</p>
+      <p>In a CI pipeline, the exit code is <code>0</code> if no receiver changes, <code>1</code> if one does, and <code>2</code> if nothing could be compared. With a file of alerts next to your configuration, no server is needed:</p>
+      <pre tabindex="0" aria-label="Compare in a CI pipeline"><code>git show origin/main:bealerted.yml &gt; old.yml
+ba-tool compare --old-config old.yml --config bealerted.yml --alerts alerts.json</code></pre>
+      <p>What it does not see:</p>
+      <ul>
+        <li>The settings of the channels. If a receiver keeps its name but writes to another address, no alert changes. It only tells when the kinds or the number of its channels change.</li>
+        <li>The groups and the times, such as <code>repeat_interval</code>.</li>
+        <li>What changes the labels: the rules, <code>external_labels</code> and <code>alert_relabel_configs</code>. The alerts keep the labels that they have.</li>
+        <li>The inhibition, for the history or for a single alert. The silences never count, as they are not in the configuration.</li>
+      </ul>
       <p class="next">Next: <a href="programs.html">Programs together</a></p>
     </main>
   </div>

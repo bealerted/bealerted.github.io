@@ -146,12 +146,27 @@ web:
         <dd>Name for the customers.</dd>
         <dt><code>description</code></dt>
         <dd>A few words under the title.</dd>
-        <dt><code>unavailable</code>, <code>degraded</code> <span>at least one of them</span></dt>
+        <dt><code>unavailable</code>, <code>degraded</code> <span>at least one of them, or <code>depends_on</code></span></dt>
         <dd>The alerts that give this state. Each element of the list has <code>matchers</code>, as in the <a href="alertmanager.html">routes</a>, that must all match. One element is enough.</dd>
         <dt><code>delay</code> <span>default: 5m</span></dt>
         <dd>How long an alert must last before the page changes, or a server must be silent before the product is <em>Unknown</em>.</dd>
         <dt><code>servers</code> <span>default: all</span></dt>
         <dd>Names of the servers that know this product.</dd>
+        <dt><code>depends_on</code></dt>
+        <dd>The <a href="#depends">products that this one needs</a>, from version 0.15.0.</dd>
+        <dt><code>internal</code> <span>default: false</span></dt>
+        <dd>With <code>true</code>, the customers do not see this product, only its effect on those that need it. From version 0.15.0.</dd>
+      </dl>
+
+      <h3 id="depends">Products that this one needs</h3>
+      <p>Each element of <code>depends_on</code> has these settings. The product takes the worst state among its own alerts and the products that it needs, as soon as they change: only their own <code>delay</code> counts. If the state of one of them is <em>Unknown</em>, this one is <em>Unknown</em> too, unless something worse is known.</p>
+      <dl class="fields">
+        <dt><code>product</code> <span>required</span></dt>
+        <dd>Name of the other product. <code>ba-status check</code> refuses products that depend on each other in a loop.</dd>
+        <dt><code>if_unavailable</code> <span>default: unavailable</span></dt>
+        <dd>State of this product when the other one is unavailable: <code>unavailable</code> or <code>degraded</code>.</dd>
+        <dt><code>if_degraded</code> <span>default: degraded</span></dt>
+        <dd>State of this product when the other one is degraded: <code>unavailable</code>, <code>degraded</code>, or <code>operational</code> if it changes nothing.</dd>
       </dl>
 
       <h2 id="page">Page and translation</h2>
