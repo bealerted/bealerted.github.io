@@ -722,7 +722,7 @@ components:
     password:
       type: http
       scheme: basic
-      description: Only if `web` has users in the configuration
+      description: Only if the configuration has `accounts`, or users in `web`. With `accounts`, only an `editor` can use a method other than `GET`
   parameters:
     filter:
       name: filter
@@ -773,6 +773,14 @@ components:
         text/plain:
           schema: {type: string}
           example: a valid user name and password are required
+        application/json:
+          schema:
+            type: object
+            description: With `accounts` in the configuration
+            required: [error, login]
+            properties:
+              error: {type: string, example: log in first}
+              login: {type: boolean, description: Always true. ba-ui then shows its form}
     NoRecurring:
       description: This recurring silence does not exist, the configuration has no `route`, or it disables the feature `recurring_silences`
       content:
@@ -783,10 +791,17 @@ components:
           schema: {type: string}
           example: the feature recurring_silences is disabled in the configuration
     Forbidden:
-      description: The host name of the request is not in `allowed_hosts`, or the page of another site asks for a change
+      description: The host name of the request is not in `allowed_hosts`, the page of another site asks for a change, or the account can only read
       content:
         text/plain:
           schema: {type: string}
+        application/json:
+          schema:
+            type: object
+            description: With an account that can only read
+            required: [error]
+            properties:
+              error: {type: string, example: your account can only read}
     TooManyRequests:
       description: There are more requests than `rate_limit` allows
       content:
@@ -902,7 +917,7 @@ components:
         retention: {type: number, description: In seconds}
     OwnStatus:
       type: object
-      required: [version, rules, notifications, logNotifications, startedAt, reloadedAt, reloadFailed, receivers, alertmanagers, discoveries, remoteWrite, storage, cluster, history, notifierHistory, disabled]
+      required: [version, rules, notifications, logNotifications, startedAt, reloadedAt, reloadFailed, receivers, alertmanagers, discoveries, remoteWrite, storage, cluster, history, notifierHistory, disabled, session]
       properties:
         version: {type: string, example: 0.7.0}
         rules: {type: boolean, description: Whether it evaluates rules}
@@ -968,6 +983,14 @@ components:
         history: {$ref: '#/components/schemas/Retention'}
         notifierHistory: {$ref: '#/components/schemas/Retention'}
         disabled: {type: array, description: Features that the configuration disables, items: {type: string}}
+        session:
+          type: object
+          description: Who sends the request
+          required: [user, canEdit, accounts]
+          properties:
+            user: {type: string, description: Empty if bealerted has no accounts, example: alice}
+            canEdit: {type: boolean, description: Whether the request may change something}
+            accounts: {type: boolean, description: Whether the person logged in on the page}
     MessageReceiver:
       type: object
       required: [name, channels]

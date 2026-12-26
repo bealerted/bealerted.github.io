@@ -101,7 +101,40 @@
       </ol>
       <p>Relative paths start from the directory of the file. With the Debian and RPM packages, the group <code>bealerted</code> must be able to read the file, the certificate and its key.</p>
       <p>For a proxy on the same machine, a <a href="configuration.html#socket">Unix socket</a> can replace the TCP port.</p>
-      <p>Every user can do everything: there is no read-only access.</p>
+      <p>Each of these users can do everything. For a read-only access, or the accounts of your organization, use <a href="#accounts"><code>accounts</code></a> instead.</p>
+
+      <h2 id="accounts">Accounts and roles</h2>
+      <p>From version 0.14.0, <a href="web-interface.html">ba-ui</a> can have its own form to log in, and each person a role. The section <code>accounts</code> is at the top level of the configuration, and replaces <code>basic_auth_users</code>:</p>
+      <pre tabindex="0" aria-label="Accounts of bealerted"><code>accounts:
+  users:
+    - name: alice
+      password_hash: HASH_OF_ALICE
+      role: editor
+    - name: bob
+      password_hash: HASH_OF_BOB
+    - name: prometheus
+      password_hash: HASH_OF_PROMETHEUS
+      role: editor</code></pre>
+      <ul>
+        <li>A <code>viewer</code>, the default, reads everything and changes nothing, in ba-ui and with the API.</li>
+        <li>An <code>editor</code> can do everything. The programs that send alerts or create silences need this role.</li>
+        <li>The author of a silence created in ba-ui is the person who logged in. A program, such as ba-dashboard or <code>amtool</code>, tells for whom it acts. The log has the account in both cases.</li>
+        <li>The programs send the name and the password with each request, as below.</li>
+        <li>The sessions are only in memory: a restart asks to log in again. In a <a href="high-availability.html">cluster</a>, each instance has its own: the load balancer must always send a person to the same one.</li>
+        <li>A <a href="command-line.html#reload">reload</a> changes the users. To add or remove the whole section, restart bealerted.</li>
+      </ul>
+      <h3 id="provider">With the accounts of your organization</h3>
+      <p>People can log in with <a href="ba-dashboard-configuration.html#oidc">OpenID Connect</a> or <a href="ba-dashboard-configuration.html#saml">SAML</a>. The settings are those of ba-dashboard. Only the addresses to declare in the provider are shorter: <code>/api/oidc-callback</code>, or <code>/api/saml-callback</code> and <code>/api/saml-metadata</code>.</p>
+      <pre tabindex="0" aria-label="OpenID Connect in bealerted"><code>accounts:
+  oidc:
+    name: Example
+    issuer: https://id.example.com/realms/main
+    client_id: bealerted
+    client_secret_file: oidc-secret
+    redirect_url: https://alerts.example.com/api/oidc-callback
+    editors: [ops]
+    viewers: ["*"]
+  users: []   # The programs, and who can log in when the provider is down</code></pre>
 
       <h2 id="clients">Connect the other programs</h2>
       <p>Prometheus sends its alerts with a password:</p>
@@ -173,7 +206,7 @@
       </ul>
 
       <h2 id="proxy">With a reverse proxy</h2>
-      <p>A reverse proxy can do all this instead, for example to use the accounts of your organization. Keep <code>--listen localhost:8880</code> if it is on the same machine, so that nobody goes around it. It may <a href="web-interface.html#access">add a path</a>.</p>
+      <p>A reverse proxy can do all this instead, for example to use the accounts of your organization. Keep <code>--listen localhost:8880</code> if it is on the same machine, so that nobody goes around it. It may <a href="web-interface.html#access">add a path</a>. bealerted can also use <a href="#provider">these accounts itself</a>.</p>
       <p class="next">Next: <a href="command-line.html">Command line</a></p>
     </main>
   </div>
