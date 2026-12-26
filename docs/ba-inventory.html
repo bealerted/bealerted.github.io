@@ -81,7 +81,7 @@ servers:
 
       <h2 id="versions">Versions</h2>
       <ul>
-        <li><strong>The version that runs</strong> comes from an <a href="ba-inventory-configuration.html#version">address of the service</a>, or from the <a href="ba-inventory-configuration.html#metrics-version">metrics</a>, with one version for each instance. If the instances have different versions, the oldest one decides.</li>
+        <li><strong>The version that runs</strong> comes from an <a href="ba-inventory-configuration.html#version">address of the service</a>, or from the <a href="ba-inventory-configuration.html#metrics-version">metrics</a>, with one version for each instance. If the instances have different versions, the oldest one decides. An instance that is no longer in the metrics counts for one more hour, as it may only be down.</li>
         <li><strong>The latest version</strong> comes from <a href="ba-inventory-configuration.html#latest">GitHub</a>, or from any other address. It is the highest final version, even if the project published an older one since.</li>
       </ul>
       <p>A service is in one of these states:</p>

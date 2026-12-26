@@ -170,7 +170,7 @@ web:
         <dt><code>url</code></dt>
         <dd>Address that gives the version. The answer can be the version alone.</dd>
         <dt><code>json</code></dt>
-        <dd>Where the version is in a JSON answer, such as <code>build.version</code>, or <code>0.tag_name</code> for the first element of a list.</dd>
+        <dd>Where the version is in a JSON answer, such as <code>build.version</code>, or <code>0.tag_name</code> for the first element of a list. <code>*</code> means all the elements: if they have several versions, the oldest one decides.</dd>
         <dt><code>pattern</code></dt>
         <dd><a href="https://github.com/google/re2/wiki/Syntax">Regular expression</a> that finds the version. If it has a group, the group is the version.</dd>
         <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>headers</code>, <code>tls</code>, <code>timeout</code></dt>
@@ -217,7 +217,7 @@ web:
         <dt><code>package</code></dt>
         <dd>Name in <a href="https://osv.dev/list">OSV</a>. If OSV does not know it, the page tells it, as the name may be wrong.</dd>
         <dt><code>ecosystem</code> <span>default: Bitnami</span></dt>
-        <dd>Where OSV has this package. <code>Bitnami</code> has many programs for servers, such as <code>postgresql</code>, <code>redis</code> or <code>nginx</code>. The others are <code>Go</code>, <code>npm</code>, <code>PyPI</code>, <code>crates.io</code>, <code>RubyGems</code>, <code>Packagist</code>, <code>NuGet</code>, <code>Maven</code>, <code>Hex</code> and <code>Pub</code>.</dd>
+        <dd>Where OSV has this package. <code>Bitnami</code> has many programs for servers, such as <code>postgresql</code>, <code>redis</code> or <code>nginx</code>, with the versions of the programs: prefer it for a program that it has. The others are <code>Go</code>, <code>npm</code>, <code>PyPI</code>, <code>crates.io</code>, <code>RubyGems</code>, <code>Packagist</code>, <code>NuGet</code>, <code>Maven</code>, <code>Hex</code> and <code>Pub</code>.</dd>
         <dt><code>github</code></dt>
         <dd>Repository whose security advisories are read. Give <code>package</code>, <code>github</code> or both.</dd>
         <dt><code>min_severity</code> <span>default: all</span></dt>
