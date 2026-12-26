@@ -133,7 +133,9 @@ web:
         <dt><code>cluster</code></dt>
         <dd>The other instances. See <a href="#cluster">Several instances</a>.</dd>
         <dt><code>storage_path</code> <span>default: ba-status-data</span></dt>
-        <dd>Directory for the corrections and the subscriptions. By default, it is next to the configuration, or <code>/var/lib/ba-status</code> for the service and the image.</dd>
+        <dd>Directory for the corrections, the subscriptions and the audit log. By default, it is next to the configuration, or <code>/var/lib/ba-status</code> for the service and the image.</dd>
+        <dt><code>audit_retention</code> <span>default: 365d</span></dt>
+        <dd>How long the <a href="ba-status.html#team">audit log</a> keeps the corrections of the team, from version 0.16.0. <code>0</code> records nothing, and removes what it has.</dd>
         <dt><code>web</code></dt>
         <dd>Address and protection of the page, with the <a href="configuration.html#web">same settings</a> as in bealerted. The default address is <code>localhost:8884</code>.</dd>
       </dl>
@@ -278,6 +280,8 @@ web:
         <dd>1 if the instance <code>peer</code> answers, else 0.</dd>
         <dt><code>ba_status_cluster_position</code></dt>
         <dd>Rank of this instance to tell the subscribers, from 0.</dd>
+        <dt><code>ba_status_audit_log_last_write_successful</code></dt>
+        <dd>0 if the disk could not take all the audit log, which is then tried again. From version 0.16.0.</dd>
         <dt><code>ba_status_server_up</code></dt>
         <dd>1 if the <code>server</code> answered to the last request, else 0.</dd>
         <dt><code>ba_status_server_last_success_timestamp_seconds</code></dt>

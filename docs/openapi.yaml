@@ -599,6 +599,64 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '429': {$ref: '#/components/responses/TooManyRequests'}
         '404': {$ref: '#/components/responses/NoRecurring'}
+  /api/bealerted/v1/audit:
+    get:
+      tags: [bealerted]
+      operationId: getAudit
+      summary: What people changed
+      description: |
+        From version 0.16.0. The audit log, the most recent first. To read the next page, give the
+        `next` of the answer as `cursor`, with the same parameters.
+
+        ```sh
+        curl -G http://localhost:8880/api/bealerted/v1/audit \
+          --data-urlencode 'action=silence ended' -d from=2026-01-01T00:00:00Z
+        ```
+      parameters:
+        - name: user
+          in: query
+          description: Only what this person did, by account or by name
+          schema: {type: string}
+        - name: action
+          in: query
+          description: Only this action, one of the `actions` of the answer
+          schema: {type: string}
+        - name: word
+          in: query
+          description: Text to find in the events. Can be repeated, and all of them must be there
+          schema: {type: array, items: {type: string}}
+        - name: from
+          in: query
+          description: Only the events at this time, or later
+          schema: {type: string, format: date-time}
+        - name: to
+          in: query
+          description: Only the events before this time
+          schema: {type: string, format: date-time}
+        - name: limit
+          in: query
+          description: Number of events of a page
+          schema: {type: integer, minimum: 1, maximum: 1000, default: 100}
+        - name: cursor
+          in: query
+          description: The `next` of the previous page
+          schema: {type: string}
+      responses:
+        '200':
+          description: A page of the audit log
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuditPage'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404':
+          description: The audit log is disabled
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: the audit log is disabled
   /api/bealerted/v1/status:
     get:
       tags: [bealerted]
@@ -927,6 +985,29 @@ components:
         next: {type: string, description: Cursor of the next page. Empty after the last one}
         reached: {type: string, format: date-time, description: 'There if the page is not full because the search takes long: how far it went'}
         oldest: {type: string, format: date-time, description: When the history starts}
+    AuditPage:
+      type: object
+      required: [events, next, actions, retention, stored]
+      properties:
+        events:
+          type: array
+          items:
+            type: object
+            required: [id, at, user, author, action, target, targetId, details]
+            properties:
+              id: {type: string}
+              at: {type: string, format: date-time}
+              user: {type: string, description: 'Account that sent the request. Empty if nobody checked it', example: alice}
+              author: {type: string, description: 'Name given with the request, that nobody checked. Empty if it is the same'}
+              action: {type: string, example: silence ended}
+              target: {type: string, description: What was changed, example: '{host="db1"}'}
+              targetId: {type: string, description: 'Its identifier, or empty'}
+              details: {type: object, additionalProperties: {type: string}, description: 'What else is known, such as the comment', example: {comment: Upgrade}}
+        next: {type: string, description: Cursor of the next page. Empty after the last one}
+        actions: {type: array, items: {type: string}, description: The actions that the log has}
+        oldest: {type: string, format: date-time, description: 'Time of the first event. Not there if the log is empty'}
+        retention: {type: number, description: 'How long the events are kept, in seconds'}
+        stored: {type: boolean, description: Whether they remain after a restart}
     RouteResult:
       type: object
       required: [labels, at, notified, silencedBy, inhibitedBy, routes]
