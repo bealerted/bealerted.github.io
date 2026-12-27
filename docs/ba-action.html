@@ -105,6 +105,32 @@ actions:
       <p>An action that would go over the limit is <em>On hold</em>, and the page says why. It runs once the limit allows it, if its conditions are still met. The runs are counted on the disk, so neither a restart nor the removal of an action forgets them.</p>
       <p>A run ends with its command. One that asks a machine to restart ends long before the machine is back: allow one run in 10 minutes, rather than one at once.</p>
 
+      <h2 id="effect">Check the effect</h2>
+      <p>A command can work and solve nothing. From version 0.16.0, <code>check</code> looks at the conditions again some time after each run, and <code>otherwise</code> names the action to run if they are still met:</p>
+      <pre tabindex="0" aria-label="An action, then another one if it is not enough"><code>actions:
+  - name: restart-worker
+    when:
+      - matchers: [alertname="QueueStuck"]
+    command: [/usr/local/bin/restart-worker, mails]
+    check:
+      after: 5m
+      otherwise: move-queue
+  - name: move-queue
+    command: [/usr/local/bin/move-queue, mails]
+    approval: true</code></pre>
+      <p>The page shows the effect of each run:</p>
+      <ul>
+        <li><strong>Problem over</strong>: the conditions are no longer met.</li>
+        <li><strong>Not enough</strong>: they are still met. The action runs again if it has runs left. After the last one, it is the turn of the next action.</li>
+        <li><strong>Effect unknown</strong>: nobody could check in time, for example because a server did not answer. Then nothing more runs until <code>reset_after</code>, neither this action nor the next one.</li>
+      </ul>
+      <p>The next action has no <code>when</code>: it has the conditions of the first one. It is <em>Standby</em> until its turn, and never runs alone. Its own approval, hours, limits and trial mode apply, and it can have a <code>check</code> too, for a third action.</p>
+      <ul>
+        <li>A run that failed is also checked. One whose result is unknown is not, and the next action does not run.</li>
+        <li>If the problem ends before the next action runs, then comes back, this action does not run for it: it may be another problem.</li>
+        <li>In trial mode, nothing really ran, so there is no check, and the next action stays <em>Standby</em>.</li>
+      </ul>
+
       <h2 id="hold">Hours and maintenances</h2>
       <p>From version 0.14.0, an action can wait for the right time. It is then <em>On hold</em>, and the page says why:</p>
       <ul>
@@ -133,7 +159,7 @@ actions:
           <thead><tr><th scope="col">Alert</th><th scope="col">When</th></tr></thead>
           <tbody>
             <tr><td><code>ActionToApprove</code></td><td>A run waits for an approval</td></tr>
-            <tr><td><code>ActionFailed</code></td><td>The action has no run left, and the last one failed or the conditions are still met after <code>wait</code>. Also if a run cannot be written on the disk</td></tr>
+            <tr><td><code>ActionFailed</code></td><td>The action has no run left, and the last one failed or the conditions are still met after <code>wait</code>, or after the <a href="#effect">check</a>. When the runs worked but another action follows, only that one tells it. Also if a run cannot be written on the disk</td></tr>
           </tbody>
         </table>
       </div>

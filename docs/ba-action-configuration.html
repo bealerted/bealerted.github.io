@@ -199,7 +199,7 @@ web:
         <dt><code>title</code> <span>default: the name</span></dt>
         <dd>Name on the page.</dd>
         <dt><code>when</code> <span>required</span></dt>
-        <dd>The conditions, which must all be met. See <a href="#conditions">below</a>.</dd>
+        <dd>The conditions, which must all be met. See <a href="#conditions">below</a>. Not for an action that <a href="#check">follows another one</a>.</dd>
         <dt><code>command</code> or <code>request</code> <span>required</span></dt>
         <dd>What to do. See <a href="#command">Command</a> and <a href="#request">Request</a>.</dd>
         <dt><code>for</code> <span>default: 0s</span></dt>
@@ -210,6 +210,8 @@ web:
         <dd>Time between two runs, and time after the last one before <code>ActionFailed</code> if the conditions are still met. At least <code>1s</code>.</dd>
         <dt><code>reset_after</code> <span>default: 1h</span></dt>
         <dd>How long the conditions must not be met before the runs count from zero again. At least <code>1s</code>.</dd>
+        <dt><code>check</code></dt>
+        <dd>Look at the effect of each run. See <a href="#check">Check</a>.</dd>
         <dt><code>approval</code> <span>default: false</span></dt>
         <dd>Wait for the <a href="ba-action.html#approval">approval</a> of someone before each run.</dd>
         <dt><code>hours</code> <span>default: always</span></dt>
@@ -256,6 +258,16 @@ web:
         <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>headers</code>, <code>tls</code></dt>
         <dd>How to connect, as for a <a href="configuration.html#datasources">data source</a> of bealerted. The body is sent as <code>application/json</code>. A redirection is an error: write the final address.</dd>
       </dl>
+
+      <h3 id="check">Check</h3>
+      <p>From version 0.16.0. After a run, it tells whether the action <a href="ba-action.html#effect">was enough</a>. <code>check: {}</code> uses the default.</p>
+      <dl class="fields">
+        <dt><code>after</code> <span>default: 5m</span></dt>
+        <dd>Time between the end of a run and the check, from <code>1s</code> to <code>reset_after</code>. Leave enough time for the metrics and the alerts to change. Without an answer, the check is tried again for as long, and for two <code>refresh_interval</code> at least.</dd>
+        <dt><code>otherwise</code></dt>
+        <dd>Name of the action that runs if the conditions are still met after the last run. That action has neither <code>when</code> nor <code>for</code>, and only one action can name it.</dd>
+      </dl>
+      <p>With <code>check</code>, the next run of the same action waits for both the check and <code>wait</code>.</p>
 
       <h2 id="limits">Limits</h2>
       <p>From version 0.14.0. Each limit is <a href="ba-action.html#shared">common to the actions</a> that have its name in <code>limits</code>. It needs <code>at_once</code>, or <code>runs</code> and <code>per</code>, or all three.</p>
@@ -311,6 +323,8 @@ web:
         <dd>Runs that count now, and how many are allowed.</dd>
         <dt><code>ba_action_runs_total</code></dt>
         <dd>Runs that ended since the start, by <code>result</code>: <code>success</code>, <code>failed</code>, <code>unknown</code> or, in trial mode, <code>trial</code>.</dd>
+        <dt><code>ba_action_checks_total</code></dt>
+        <dd>Checks since the start, by <code>effect</code>: <code>solved</code>, <code>unsolved</code> or <code>unknown</code>. Only for the actions with <code>check</code>, from version 0.16.0.</dd>
         <dt><code>ba_action_audit_log_last_write_successful</code></dt>
         <dd>0 if the disk could not take all the audit log, which is then tried again. From version 0.16.0.</dd>
         <dt><code>ba_action_server_up</code></dt>
