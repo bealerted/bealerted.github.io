@@ -90,6 +90,23 @@
         <li>If a view was removed, its address shows all the alerts, and says it.</li>
       </ul>
 
+      <h2 id="signals">A signal for the new alerts</h2>
+      <p>From version 0.17.0, a page left open, such as on a second screen, can tell that a serious alert has just come. Open the settings, at the top of the page, then choose a sound, a notification of the browser, or both. <em>Try it</em> gives the signal now.</p>
+      <ul>
+        <li>It is off by default. Each person chooses it, and their browser remembers it.</li>
+        <li>Choose the level: <em>High or more serious</em> by default. The muted alerts give no signal.</li>
+        <li>In a <a href="#views">view</a>, only its alerts count. The other filters do not change it.</li>
+        <li>Several alerts at the same time give one signal, and there are at least 15 seconds between two.</li>
+        <li>If a server, or ba-dashboard itself, does not answer for a minute, there is a signal too: new alerts may be missing.</li>
+      </ul>
+      <p>The browser has its own rules, and the page says what is missing:</p>
+      <ul>
+        <li>The notifications need HTTPS, except on <code>localhost</code>, and your permission.</li>
+        <li>After the page is loaded again, the sound waits for a click on it.</li>
+        <li>In a hidden tab, a signal can be a minute late, and a browser may stop a tab that it puts to sleep. Keep the page in its own window.</li>
+      </ul>
+      <p>This does not replace a <a href="channels.html">notification</a> of bealerted, which needs no open page.</p>
+
       <h2 id="silences">Silences</h2>
       <p>The button of a card, or of an alert, opens a silence that already has its labels and its servers. <em>Preview the alerts</em> shows those that match before you save.</p>
       <ul>
