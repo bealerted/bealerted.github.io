@@ -134,8 +134,18 @@ products:
       </ul>
       <p>What is only for the team never leaves ba-incident. If ba-incident does not answer, its last messages remain, and the page says it after 5 minutes. This needs ba-incident 0.11.0 or later, and its <a href="ba-status-configuration.html#incidents">address</a>.</p>
 
+      <h2 id="feeds">RSS feed and calendar</h2>
+      <p>From version 0.17.0, your customers can follow the incidents and the maintenances in their own tools. The links are at the bottom of the page, if you have ba-incident:</p>
+      <ul>
+        <li><strong>The RSS feed</strong>, <code>/ba-status/feed.xml</code>, has an item for each public message and for each maintenance.</li>
+        <li><strong>The calendar</strong>, <code>/ba-status/maintenances.ics</code>, has the maintenances. The customers copy its address and add it to their calendar as a subscription. If they import the file instead, they do not see the later changes.</li>
+      </ul>
+      <p>They only have what the page shows. If you move a maintenance, the calendar follows, and the feed has a new item. If you cancel it, it leaves both, but a reader may keep the old item: also write a public message if it matters.</p>
+      <p>Each calendar decides when it reads the address again. Some do it only once a day, so do not count on it for a late change.</p>
+      <p>To choose the address in the links, or to remove the feeds, see <a href="ba-status-configuration.html#page"><code>url</code> and <code>feeds</code></a>.</p>
+
       <h2 id="needs">With the other programs</h2>
-      <p>ba-status never needs another program than bealerted. Without ba-incident, only the incidents and the maintenances are missing.</p>
+      <p>ba-status never needs another program than bealerted. Without ba-incident, only the incidents, the maintenances and their feeds are missing.</p>
       <p class="next">Next: <a href="ba-status-subscriptions.html">Subscriptions</a></p>
     </main>
   </div>
