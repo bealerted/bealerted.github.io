@@ -89,6 +89,21 @@ screens:
     group_by: [alertname, service]
     turn_pages: 20s
     theme: light
+    values: [orders]
+datasources:
+  - name: metrics
+    type: victoriametrics
+    url: http://localhost:8428
+values:
+  - name: orders
+    title: Orders
+    query: sum(rate(orders_total[5m])) * 60
+    unit: per minute
+    decimals: 0
+    graph: 3h
+    thresholds:
+      critical: "&lt; 10"
+      high: "&lt; 40"
 rotations:
   - name: wall
     alert_level: critical
@@ -123,6 +138,8 @@ web:
         <dd>What ba-display shows. Without any of them, there is a single screen, <code>main</code>, with all the alerts.</dd>
         <dt><code>rotations</code> <span>optional</span></dt>
         <dd>From version 0.19.0, <a href="#rotation">several screens in turn</a>.</dd>
+        <dt><code>datasources</code>, <code>values</code> <span>optional</span></dt>
+        <dd>From version 0.19.0, <a href="#value">numbers from your metrics</a>.</dd>
         <dt id="programs"><code>incidents</code>, <code>status</code> <span>optional</span></dt>
         <dd>From version 0.17.0, a <a href="ba-incident.html">ba-incident</a> and a <a href="ba-status.html">ba-status</a> to <a href="ba-display.html#around">show around the alerts</a>. Each one has a <code>url</code>, and the <a href="ba-dashboard-configuration.html#servers">connection settings</a> of a server, such as <code>basic_auth</code>. For ba-incident, an account that can only read is enough.</dd>
         <dt><code>web</code></dt>
@@ -155,8 +172,33 @@ web:
       <dl class="fields">
         <dt><code>show</code> <span>default: all that is known</span></dt>
         <dd>From version 0.17.0, what is around the alerts: <code>incidents</code>, <code>maintenances</code> and <code>products</code>. The first two need <a href="#programs"><code>incidents</code></a>, the last one <code>status</code>. <code>[]</code> only shows the alerts.</dd>
+        <dt><code>values</code> <span>default: all of them</span></dt>
+        <dd>From version 0.19.0, the names of the <a href="#value">values</a> above the alerts, in this order, 8 at most. <code>[]</code> shows none.</dd>
         <dt><code>internal_details</code> <span>default: false</span></dt>
         <dd>Show the incidents and the maintenances with the titles, levels and status of the team, and not <a href="ba-display.html#details">those of the customers</a>.</dd>
+      </dl>
+
+      <h3 id="value">Values</h3>
+      <p>From version 0.19.0, <a href="ba-display.html#values">numbers from your metrics</a>. Each of the <code>datasources</code> has a <code>name</code>, a <code>type</code>, <code>victoriametrics</code> or <code>prometheus</code>, a <code>url</code>, and the <a href="ba-dashboard-configuration.html#servers">connection settings</a> of a server. Each of the <code>values</code> has:</p>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Its name for the screens.</dd>
+        <dt><code>title</code> <span>default: the name</span></dt>
+        <dd>Text above the number.</dd>
+        <dt><code>query</code> <span>required</span></dt>
+        <dd>A query in MetricsQL or PromQL that gives a single series, for example with <code>sum</code>. With several ones, the screen says <em>Several values</em> and shows none.</dd>
+        <dt><code>datasource</code> <span>required with several ones</span></dt>
+        <dd>The name of the data source to ask.</dd>
+        <dt><code>unit</code></dt>
+        <dd>Text after the number, 20 characters at most.</dd>
+        <dt><code>decimals</code> <span>default: a short number</span></dt>
+        <dd>How many decimals, from 0 to 6. By default, the number has four digits at most, such as <code>1.235M</code>.</dd>
+        <dt><code>thresholds</code></dt>
+        <dd>A comparison for one or several levels, <code>critical</code>, <code>high</code>, <code>medium</code> and <code>low</code>: <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> or <code>&gt;=</code> with a number, between quotes. The most serious level that is reached is shown.</dd>
+        <dt><code>graph</code> <span>default: no graph</span></dt>
+        <dd>How far a small graph goes back, from <code>10m</code> to <code>31d</code>.</dd>
+        <dt><code>interval</code> <span>default: refresh_interval</span></dt>
+        <dd>How often the query is sent. A longer one is useful for a query over many days.</dd>
       </dl>
 
       <h3 id="rotation">Rotations</h3>

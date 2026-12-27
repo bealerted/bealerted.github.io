@@ -101,6 +101,29 @@
       </ul>
       <p>A television often turns itself off or shows a screen saver. The kiosk mode of its browser, or its own settings, prevents this: ba-display does not.</p>
 
+      <h2 id="values">Numbers from your metrics</h2>
+      <p>From version 0.19.0, a screen can show a few numbers above the alerts, with a small graph. They come from VictoriaMetrics or Prometheus:</p>
+      <pre tabindex="0" aria-label="A value of ba-display"><code>datasources:
+  - name: metrics
+    type: victoriametrics
+    url: http://localhost:8428
+values:
+  - name: orders
+    title: Orders
+    query: sum(rate(orders_total[5m])) * 60
+    unit: per minute
+    graph: 3h
+    thresholds:
+      critical: "&lt; 10"
+      high: "&lt; 40"</code></pre>
+      <ul>
+        <li><strong>The level is written</strong>, not only a color: <em>critical: &lt; 10</em>. In the graph, a dashed line shows each threshold.</li>
+        <li><strong>An old number never looks like a current one.</strong> When the data source no longer answers, the number leaves at once and the screen says <em>No answer since 10:40</em>. The line of the graph stops there.</li>
+        <li><strong>A threshold sends no alert</strong>, and does not stop a <a href="#rotations">rotation</a>. To be notified, write a rule in bealerted.</li>
+        <li><strong>All the screens have them</strong>, unless <a href="ba-display-configuration.html#show"><code>values</code></a> chooses for a screen.</li>
+      </ul>
+      <p>People who pass by can read these numbers, but not the queries, nor the addresses, nor the errors, which are in the log of ba-display.</p>
+
       <h2 id="around">Incidents, maintenances and products</h2>
       <p>From version 0.17.0, a screen can also tell whether someone already works on the alerts. Add your <a href="ba-incident.html">ba-incident</a>, your <a href="ba-status.html">ba-status</a>, or both:</p>
       <pre tabindex="0" aria-label="ba-incident and ba-status in ba-display"><code>incidents:
