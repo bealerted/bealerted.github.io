@@ -70,6 +70,43 @@
       <p><code>--alertmanager-config</code> checks the <a href="alertmanager.html#file">file of an Alertmanager</a>. With <code>--config</code> too, it tells what the configuration replaces. <code>--web-config-file</code> checks the file of the <a href="security.html">passwords and HTTPS</a>, and <code>--templates</code> gives the <a href="templates.html#files">template files</a> that the rules call.</p>
       <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
 
+      <h2 id="check-all"><code>check-all</code></h2>
+      <pre tabindex="0" aria-label="Syntax of check-all"><code>ba-tool check-all [--output text|github|gitlab|json] [--allow-missing] [&lt;path&gt;|&lt;program&gt;=&lt;file&gt;...]</code></pre>
+      <p>From version 0.17.0, finds the files of bealerted, of its <a href="programs.html">companion programs</a> and of Alertmanager in directories, and checks all of them. It does not contact any server, and never shows a secret. Without a path, it starts from the current directory:</p>
+      <pre tabindex="0" aria-label="Check every file of a repository"><code>$ ba-tool check-all
+ba-status.yml:12:7: product "shop": unknown field "titel" in product
+bealerted.yml: valid, data sources: 1, Alertmanagers: 0
+rules/api.yml: valid, groups: 1, rules: 4
+files: 3, errors: 1, warnings: 0, other YAML files: 7</code></pre>
+      <h3 id="check-all-files">Which files</h3>
+      <ul>
+        <li><strong>By name</strong>: <code>ba-status.yml</code>, <code>ba-status-prod.yml</code>, or any configuration in a directory <code>ba-status</code>.</li>
+        <li><strong>By content</strong>: the configurations with another name, the rules, their unit tests and the <a href="security.html">web configurations</a>.</li>
+        <li><strong>By your choice</strong>: <code>ba-status=customers.yml</code>. Besides the names of the programs, there are <code>alertmanager</code>, <code>rules</code>, <code>tests</code> and <code>web</code>.</li>
+      </ul>
+      <p>If a file could be for several programs, or is not valid YAML, a warning tells that it is not checked. Hidden directories, <code>node_modules</code> and the templates of Helm charts are left out. The files of Kubernetes, Helm and Docker Compose only count as other YAML files: a configuration inside them is not checked.</p>
+      <p>The rules that a configuration names are checked with it, in the language of their data source. The unit tests are only read: <a href="unit-tests.html"><code>test-rules</code></a> runs them.</p>
+      <h3 id="check-all-ci">In a CI</h3>
+      <p>The exit code is <code>1</code> if there is an error, or if nothing was found, so that a wrong directory does not pass. Secrets are often not in the repository: with <code>--allow-missing</code>, a certificate or another file that a configuration names and that is not there is only a warning. A pattern of <code>rule_files</code> without any file remains an error.</p>
+      <p>A value such as <code>%{PASSWORD}</code> is replaced only if the variable exists. If the check needs a valid one, such as an address, set it in the job.</p>
+      <p>On GitHub, <code>--output github</code> writes the problems next to the lines of a pull request:</p>
+      <pre tabindex="0" aria-label="Step of GitHub Actions"><code>- uses: actions/checkout@v6
+- run: &gt;
+    docker run --rm -v "$PWD:/files:ro" -w /files --entrypoint ba-tool
+    ghcr.io/bealerted/bealerted:0.17.0 check-all --allow-missing --output github</code></pre>
+      <p>On GitLab, <code>--output gitlab</code> writes a Code Quality report, for the merge request. The log of the job has the problems too:</p>
+      <pre tabindex="0" aria-label="Job of GitLab CI"><code>check-files:
+  image: alpine
+  before_script:
+    - wget -qO- https://github.com/bealerted/bealerted/releases/download/v0.17.0/ba-utils_v0.17.0_linux_amd64.tar.gz | tar -xz -C /tmp ./ba-tool
+  script:
+    - /tmp/ba-tool check-all --allow-missing --output gitlab &gt; codequality.json
+  artifacts:
+    when: always
+    reports:
+      codequality: codequality.json</code></pre>
+      <p><code>--output json</code> is for your own scripts: <code>files</code>, <code>problems</code>, with <code>file</code>, <code>line</code>, <code>column</code>, <code>severity</code> and <code>message</code>, and <code>others</code>, the number of other YAML files.</p>
+
       <h2 id="test-receiver"><code>test-receiver</code></h2>
       <pre tabindex="0" aria-label="Syntax of test-receiver"><code>ba-tool test-receiver [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--channel &lt;name&gt;] [--label &lt;name&gt;=&lt;value&gt;...] [--annotation &lt;name&gt;=&lt;value&gt;...] [--external-url &lt;address&gt;] &lt;receiver&gt;</code></pre>
       <p>Sends a <a href="channels.html#test">test alert</a> to the channels of a receiver, and shows the result of each one. The exit code is <code>1</code> if one fails. bealerted does not need to run.</p>
