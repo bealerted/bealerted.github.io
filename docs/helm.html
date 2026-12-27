@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Helm chart - BeAlerted documentation</title>
+  <meta name="description" content="Install bealerted and its programs in Kubernetes with Helm: configuration, secrets, several instances and upgrades.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Helm chart - BeAlerted documentation">
+  <meta property="og:description" content="Install bealerted and its programs in Kubernetes with Helm: configuration, secrets, several instances and upgrades.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="get-started.html">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="helm.html" aria-current="page">Helm chart</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="kubernetes.html">Kubernetes</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+        </ul>
+        <p>Operation</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="ai-assistants.html">AI assistants</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html" aria-current="true">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Helm chart</h1>
+      <p>From version 0.17.0, a chart installs bealerted in Kubernetes, and each of the <a href="./">other programs</a> only if you want it. It needs Kubernetes 1.25 or later, and <a href="https://helm.sh">Helm</a>.</p>
+
+      <h2 id="install">Install</h2>
+      <p>Write your configuration in the values of the chart, as you would write its file:</p>
+      <pre tabindex="0" aria-label="Values of the chart"><code>bealerted:
+  config: |
+    datasources:
+      - name: metrics
+        type: prometheus
+        url: http://prometheus.monitoring:9090
+    rule_files: [rules/*.yml]
+    route:
+      receiver: team
+    receivers:
+      - name: team
+        slack_configs:
+          - api_url_file: /secrets/slack/url
+            channel: "#alerts"
+  files:
+    rules/shop.yml: |
+      groups:
+        - name: shop
+          rules:
+            - alert: ShopDown
+              expr: up{job="shop"} == 0
+              for: 5m
+  secrets: [slack]</code></pre>
+      <p>Then create the secret, and install the chart:</p>
+      <pre tabindex="0" aria-label="Install the chart"><code>kubectl create namespace alerting
+kubectl -n alerting create secret generic slack --from-file=url=slack-url.txt
+helm install bealerted oci://ghcr.io/bealerted/charts/bealerted \
+  --version 0.17.0 --namespace alerting --values values.yaml</code></pre>
+      <p>The version of the chart is the one of the programs that it installs. See <a href="web-interface.html">ba-ui</a> at <code>http://localhost:8880</code> with:</p>
+      <pre tabindex="0" aria-label="Open the web interface"><code>kubectl -n alerting port-forward service/bealerted 8880</code></pre>
+      <p>Without <a href="security.html">accounts or passwords</a> in the configuration, all the pods of the cluster can use bealerted, unless a <code>NetworkPolicy</code> says otherwise.</p>
+
+      <h2 id="programs">Add other programs</h2>
+      <p>Each program has a section with its name, and the same settings:</p>
+      <pre tabindex="0" aria-label="Another program"><code>ba-dashboard:
+  enabled: true
+  config: |
+    servers:
+      - name: main
+        url: http://bealerted:8880</code></pre>
+      <p>If the name of the release has <code>bealerted</code>, the services are <code>&lt;release&gt;</code> for bealerted, and <code>&lt;release&gt;-ba-dashboard</code> for ba-dashboard. Otherwise they start with <code>&lt;release&gt;-bealerted</code>. <code>fullnameOverride</code> chooses this start.</p>
+      <p>The ports are those of the documentation, from 8880 for bealerted to 8886 for ba-action. <code>listen</code> in the configurations is not used.</p>
+
+      <h2 id="secrets">Secrets</h2>
+      <p>The chart never contains a secret: it uses those that exist in the namespace. There are three ways:</p>
+      <dl class="fields">
+        <dt><code>secrets</code></dt>
+        <dd>Names of secrets. The key <code>url</code> of the secret <code>slack</code> is the file <code>/secrets/slack/url</code>, for the settings that end with <code>_file</code>.</dd>
+        <dt><code>env</code>, <code>envFrom</code></dt>
+        <dd>Variables, as in a pod. <code>%{NAME}</code> in the configuration is the value of <code>NAME</code>.</dd>
+        <dt><code>configFrom.secret</code></dt>
+        <dd>A secret that holds the whole configuration, instead of <code>config</code> and <code>files</code>. Its keys are the names of the files, such as <code>bealerted.yml</code>. <code>configFrom.configMap</code> is the same for a <code>ConfigMap</code>.</dd>
+      </dl>
+      <p>What you write in <code>config</code> is in a <code>ConfigMap</code>, which more people can usually read than a secret.</p>
+
+      <h2 id="settings">Settings</h2>
+      <p>These settings are the same for each program. In <code>defaults</code>, they are for all of them.</p>
+      <dl class="fields">
+        <dt><code>persistence</code></dt>
+        <dd><code>size</code>, <code>1Gi</code> by default, <code>storageClass</code> and <code>accessModes</code> of the volume that keeps the state. <code>enabled: false</code> loses the state with the pod. ba-display and ba-inventory have no state.</dd>
+        <dt><code>ingress</code></dt>
+        <dd><code>enabled</code>, <code>host</code>, <code>className</code>, <code>annotations</code>, and <code>tlsSecret</code>, the name of a secret with the certificate.</dd>
+        <dt><code>service</code></dt>
+        <dd><code>type</code> and <code>annotations</code>.</dd>
+        <dt><code>https</code></dt>
+        <dd>Set <code>true</code> if the configuration has <code>tls_server_config</code>, for the health checks.</dd>
+        <dt><code>image</code></dt>
+        <dd>Another image, with its tag. ba-action needs <a href="ba-action-configuration.html#docker">yours</a> to run your commands.</dd>
+        <dt><code>extraVolumes</code>, <code>extraVolumeMounts</code></dt>
+        <dd>As in a pod. For example, a volume in <code>/var/backups/ba-incident</code> for the <a href="ba-incident-backups.html">backups of ba-incident</a>.</dd>
+        <dt><code>serviceAccountName</code></dt>
+        <dd>An account that exists, such as one for the commands of ba-action. Without it, the programs have no access to the API of Kubernetes.</dd>
+      </dl>
+      <p>There are also <code>resources</code>, <code>podAnnotations</code>, <code>podLabels</code>, <code>nodeSelector</code>, <code>tolerations</code>, <code>affinity</code> and <code>priorityClassName</code>. The <a href="https://github.com/bealerted/bealerted/blob/main/charts/bealerted/values.yaml">values of the chart</a> have them all. A setting that does not exist is refused.</p>
+
+      <h2 id="kubernetes">Rules and servers of Kubernetes</h2>
+      <p>To use <a href="kubernetes.html"><code>kubernetes_rules</code> or <code>kubernetes_sd_configs</code></a>, ask for the rights. The chart then creates the account and its roles:</p>
+      <pre tabindex="0" aria-label="Rights in Kubernetes"><code>bealerted:
+  kubernetes:
+    rules: true                  # kubernetes_rules
+    discovery: true              # kubernetes_sd_configs
+    namespaces: [shop, payment]  # all of them by default</code></pre>
+      <p>With <code>namespaces</code>, name the same ones in the configuration: bealerted cannot read the whole cluster.</p>
+
+      <h2 id="cluster">Several instances</h2>
+      <p>Several instances of bealerted make a <a href="high-availability.html">cluster</a>, on different nodes if possible. They need a token, in a secret:</p>
+      <pre tabindex="0" aria-label="Create the token"><code>openssl rand -hex 32 | tr -d '\n' &gt; token
+kubectl -n alerting create secret generic bealerted-cluster --from-file=token
+rm token</code></pre>
+      <pre tabindex="0" aria-label="Several instances"><code>bealerted:
+  replicas: 2
+  clusterToken:
+    secret: bealerted-cluster</code></pre>
+      <p>The chart gives the instances the address of each other. If Prometheus or vmalert sends alerts to them, it must send them to each one, not to the service: <code>http://bealerted-0.bealerted-pods:8880</code>, <code>http://bealerted-1.bealerted-pods:8880</code>, and so on. Give these addresses to the other programs too, in <code>urls</code>.</p>
+      <p>ba-status can also have several <code>replicas</code>, with the section <a href="ba-status-configuration.html"><code>cluster</code></a> in its configuration. The other programs run once.</p>
+
+      <h2 id="upgrade">Upgrade</h2>
+      <pre tabindex="0" aria-label="Upgrade"><code>helm upgrade bealerted oci://ghcr.io/bealerted/charts/bealerted \
+  --version 0.17.0 --namespace alerting --values values.yaml</code></pre>
+      <ul>
+        <li>The same command applies a change of the values. Only the programs that change restart.</li>
+        <li>After a change in your own <code>ConfigMap</code> or secrets, restart the program: <code>kubectl -n alerting rollout restart statefulset bealerted</code>.</li>
+        <li><strong>A program does not start with an invalid configuration.</strong> Check it before with <a href="ba-tool.html"><code>ba-tool check</code></a>. With several instances, the others continue with the previous one. Another upgrade with the right configuration repairs it.</li>
+        <li><code>helm uninstall</code> keeps the volumes. To lose the state too, delete the <code>PersistentVolumeClaim</code> objects.</li>
+      </ul>
+
+      <h2 id="protections">Protections</h2>
+      <p>The programs run as the user <code>65532</code>, without any privilege, on a read-only file system: they only write in their volume. They pass the level <code>restricted</code> of the <a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Pod Security Standards</a>.</p>
+      <p>OpenShift chooses the users itself. Remove them there:</p>
+      <pre tabindex="0" aria-label="OpenShift"><code>podSecurityContext:
+  runAsUser: null
+  runAsGroup: null
+  fsGroup: null</code></pre>
+      <p>Check that a chart was built from the code of its release:</p>
+      <pre tabindex="0" aria-label="Check the chart"><code>gh attestation verify oci://ghcr.io/bealerted/charts/bealerted:0.17.0 --repo bealerted/bealerted</code></pre>
+      <p class="next">Next: <a href="migration.html">Migration</a></p>
+    
+</main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
