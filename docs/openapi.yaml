@@ -625,6 +625,44 @@ paths:
             text/plain:
               schema: {type: string}
               example: the feature unstable_alerts is disabled in the configuration
+  /api/bealerted/v1/noisy-alerts:
+    get:
+      tags: [bealerted]
+      operationId: getNoisyAlerts
+      summary: Alerts to improve
+      description: |
+        From version 0.16.0. The alerts that fire the most, those that end at once and those that
+        have been firing for 7 days or more, from the history, with what to change in their rules.
+        The alerts with the same name count together. An answer may be one minute old.
+      parameters:
+        - name: days
+          in: query
+          description: Length of the period, which ends now
+          schema: {type: integer, minimum: 1, maximum: 366, default: 30}
+      responses:
+        '200':
+          description: The three lists, of 20 names at most
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NoisyAlerts'}
+        '400':
+          description: Invalid number of days
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: invalid days, want a number from 1 to 366
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404':
+          description: The configuration disables the history or the feature `noisy_alerts`
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: the history is disabled
+            text/plain:
+              schema: {type: string}
+              example: the feature noisy_alerts is disabled in the configuration
   /api/bealerted/v1/audit:
     get:
       tags: [bealerted]
@@ -1053,6 +1091,50 @@ components:
         starts: {type: integer, description: Number of starts that make an alert unstable, example: 5}
         within: {type: number, description: 'Period of these starts, in seconds', example: 3600}
         calm: {type: number, description: 'Time without a change that makes it stable, in seconds', example: 1800}
+    NoisyAlerts:
+      type: object
+      required: [from, partial, total, frequent, short, old, days]
+      properties:
+        from: {type: string, format: date-time, description: Beginning of the period}
+        partial: {type: boolean, description: 'Whether `from` is later than what was asked, as there are too many alerts'}
+        total: {type: integer, description: How many alerts started during the period}
+        frequent: {type: array, items: {$ref: '#/components/schemas/NoisyAlert'}, description: 'Those that started at least 5 times, the most first'}
+        short: {type: array, items: {$ref: '#/components/schemas/NoisyAlert'}, description: Those that mostly lasted 5 minutes or less}
+        old: {type: array, items: {$ref: '#/components/schemas/NoisyAlert'}, description: 'Those that have been firing for 7 days or more, whatever the period'}
+        days: {type: integer, example: 30}
+        oldest: {type: string, format: date-time, description: Beginning of the history. Not there if it is empty}
+    NoisyAlert:
+      type: object
+      required: [name, count, notified, short, median, series, rule, suggestions]
+      properties:
+        name: {type: string, description: Label `alertname`, example: HighLatency}
+        count: {type: integer, description: How many started during the period, example: 42}
+        notified: {type: integer, description: How many of them at least one receiver was told of}
+        short: {type: integer, description: How many of them lasted 5 minutes or less}
+        median: {type: number, description: 'Usual duration of those that are over, in seconds'}
+        series: {type: integer, description: 'How many different alerts, by their labels'}
+        worst:
+          type: object
+          description: The one that started the most. Not there if there is only one
+          required: [labels, count]
+          properties:
+            labels: {$ref: '#/components/schemas/Labels'}
+            count: {type: integer}
+        firing: {type: integer, description: How many have been firing for 7 days or more}
+        since: {type: string, format: date-time, description: When the oldest of these started}
+        labels: {$ref: '#/components/schemas/Labels'}
+        rule: {type: boolean, description: Whether this bealerted has a rule with this name}
+        suggestions:
+          type: array
+          description: What to change, the best first
+          items:
+            type: object
+            required: [kind, text]
+            properties:
+              kind: {type: string, enum: [longer_for, longer_keep_firing_for, one_series, many_series, expression, handle]}
+              text: {type: string, example: 'Make “for” 5m longer (now 1m): 34 of the 42 alerts would not have fired. A real problem would be known 5m later.'}
+              longer: {type: number, description: 'How much longer the time should be, in seconds', example: 300}
+              avoided: {type: integer, description: How many alerts of the period would not have started, example: 34}
     RouteResult:
       type: object
       required: [labels, at, notified, silencedBy, inhibitedBy, routes]
