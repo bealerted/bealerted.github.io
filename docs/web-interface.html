@@ -93,6 +93,8 @@
         <dd>Active alerts, in the groups of your routes, with what mutes them. Without a <code>route</code>, they are in the groups of the rules, and the pending ones are there too. It also shows those that <a href="alertmanager.html#unstable">keep starting and ending</a>.</dd>
         <dt>History</dt>
         <dd>Alerts that are over, and those that fire. <a href="#history">How long they are kept</a>.</dd>
+        <dt>Noisy alerts</dt>
+        <dd>Those that disturb people for little, and what to change, from version 0.16.0. <a href="#noisy">What it shows</a>.</dd>
         <dt>Rules</dt>
         <dd>Groups and rules, with their state, query, last evaluation, last error and alerts. It also shows the rules that <a href="evaluation.html#missing-data">no longer find their data</a>.</dd>
         <dt>Silences</dt>
@@ -129,6 +131,25 @@
         <dd>Share of each data source in the firing alerts of the rules, and in the rules. Only with at least two data sources.</dd>
       </dl>
       <p>The days and the receivers come from the history: they are not there if it is disabled. The receivers are counted from the version that brought this page.</p>
+
+      <h2 id="noisy">Noisy alerts</h2>
+      <p>From version 0.16.0, this page finds the rules to improve, from the <a href="#history">history</a> of a period that you choose, 30 days by default. The alerts with the same name count together, in three lists of 20 at most:</p>
+      <dl class="fields">
+        <dt>Fire the most</dt>
+        <dd>At least 5 starts during the period.</dd>
+        <dt>End at once</dt>
+        <dd>At least 3 alerts that lasted 5 minutes or less, and at least half of them.</dd>
+        <dt>Active for a long time</dt>
+        <dd>Firing now, for 7 days or more, whatever the period.</dd>
+      </dl>
+      <p>Each one comes with a suggestion:</p>
+      <ul>
+        <li>A longer <code>for</code>, if most of the alerts are short, or a longer <code>keep_firing_for</code>, if they start again soon after their end. The page tells how many alerts of the period this would have avoided. With a longer <code>for</code>, you also learn of a real problem later.</li>
+        <li>A look at one server, if the same labels cause at least half of the alerts, and clearly more than their share.</li>
+        <li>One alert for many, if at least 10 different ones have the same name.</li>
+        <li>Otherwise, another threshold, or no rule at all if nobody does anything when it fires.</li>
+      </ul>
+      <p>bealerted changes no rule by itself. For the alerts that another program sends, such as Prometheus, the suggestions are the same, but the page does not know the current <code>for</code>. Only the last 100,000 alerts are read: the page tells when this is less than the period.</p>
 
       <h2 id="runbook">Runbook</h2>
       <p>If the annotation <code>runbook_url</code> of an alert, or <code>runbook</code>, is an <code>http</code> or <code>https</code> address, its details start with the button Runbook. <a href="ba-dashboard.html">ba-dashboard</a> and <a href="ba-incident.html">ba-incident</a> have it too, and the <a href="channels.html#runbook">default notifications</a> have a link.</p>
