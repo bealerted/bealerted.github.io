@@ -192,7 +192,11 @@ web:
         <dt><code>history_days</code> <span>default: 90</span></dt>
         <dd>How many of the <a href="ba-status.html#history">last days</a> the page shows, 90 at most. <code>0</code> shows and remembers nothing. From version 0.16.0.</dd>
         <dt><code>time_zone</code> <span>default: UTC</span></dt>
-        <dd>When these days start, such as <code>Europe/Paris</code>. From version 0.16.0.</dd>
+        <dd>When these days start, such as <code>Europe/Paris</code>. From version 0.16.0. The RSS feed uses it too.</dd>
+        <dt><code>url</code></dt>
+        <dd>Public address of the page, such as <code>https://status.example.com/</code>, for the links of the <a href="ba-status.html#feeds">feeds</a>. The default is the <code>url</code> of <code>subscriptions</code>, or else the address that the reader uses. Set it if your proxy changes the path or the header <code>Host</code>. From version 0.17.0.</dd>
+        <dt><code>feeds</code> <span>default: true</span></dt>
+        <dd>Offers the <a href="ba-status.html#feeds">RSS feed and the calendar</a>, if there is a ba-incident. From version 0.17.0.</dd>
         <dt><code>texts</code></dt>
         <dd>The texts to replace, in the table below. Keep <code>{time}</code>, <code>{percent}</code> and <code>{product}</code> where they are.</dd>
       </dl>
@@ -222,6 +226,8 @@ web:
             <tr><td><code>resolved</code></td><td>Resolved</td></tr>
             <tr><td><code>in_progress</code></td><td>In progress</td></tr>
             <tr><td><code>incidents_unknown</code></td><td>The incidents and the maintenances cannot be shown now.</td></tr>
+            <tr><td><code>feed</code></td><td>RSS feed</td></tr>
+            <tr><td><code>calendar</code></td><td>Calendar of the maintenances</td></tr>
             <tr><td><code>subscribe</code></td><td>Tell me when it works again</td></tr>
             <tr><td><code>subscribe_email</code></td><td>Email address</td></tr>
             <tr><td><code>subscribe_send</code></td><td>Send me an email</td></tr>

@@ -66,6 +66,8 @@
           <thead><tr><th scope="col">Command</th><th scope="col">What it does</th><th scope="col">Needs a server</th></tr></thead>
           <tbody>
             <tr id="check"><td><a href="ba-tool-files.html#check"><code>check</code></a></td><td>Check the configuration, the rules and the other files</td><td>No</td></tr>
+            <tr id="check-all"><td><a href="ba-tool-files.html#check-all"><code>check-all</code></a></td><td>Check the files of all the programs, also in a CI</td><td>No</td></tr>
+            <tr id="lint-rules"><td><a href="ba-tool-files.html#lint-rules"><code>lint-rules</code></a></td><td>Find the weak alerting rules, also in a CI</td><td>No</td></tr>
             <tr id="test-receiver"><td><a href="ba-tool-files.html#test-receiver"><code>test-receiver</code></a></td><td>Send a test alert to a receiver</td><td>No, only the channels</td></tr>
             <tr id="test-rules"><td><a href="unit-tests.html"><code>test-rules</code></a></td><td>Run the unit tests of rules</td><td>No</td></tr>
             <tr id="replay"><td><a href="replay.html"><code>replay</code></a></td><td>Evaluate the rules in the past, and write their series</td><td>Data source and <code>remote_write</code></td></tr>

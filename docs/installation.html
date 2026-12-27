@@ -34,12 +34,14 @@
         <ul>
           <li><a href="get-started.html">Get started</a></li>
           <li><a href="installation.html" aria-current="page">Installation</a></li>
+          <li><a href="helm.html">Helm chart</a></li>
           <li><a href="migration.html">Migration</a></li>
         </ul>
         <p>Rules</p>
         <ul>
           <li><a href="configuration.html">Configuration</a></li>
           <li><a href="rules.html">Rule files</a></li>
+          <li><a href="kubernetes.html">Kubernetes</a></li>
           <li><a href="templates.html">Templates</a></li>
           <li><a href="evaluation.html">Evaluation</a></li>
         </ul>
@@ -114,6 +116,9 @@ journalctl -u bealerted</code></pre></li>
       </ul>
       <p>There is also an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/compose.yml">Docker Compose</a>. <a href="ba-dashboard-configuration.html#docker">ba-dashboard</a>, <a href="ba-display-configuration.html#docker">ba-display</a>, <a href="ba-incident-configuration.html#docker">ba-incident</a>, <a href="ba-status-configuration.html#docker">ba-status</a>, <a href="ba-inventory-configuration.html#docker">ba-inventory</a> and <a href="ba-action-configuration.html#docker">ba-action</a> have their own images.</p>
 
+      <h2 id="kubernetes">Kubernetes</h2>
+      <p>From version 0.17.0, a <a href="helm.html">Helm chart</a> installs bealerted and the programs that you choose.</p>
+
       <h2 id="binaries">Binaries</h2>
       <p>Each release has archives for Linux, macOS, FreeBSD, NetBSD and OpenBSD: <code>bealerted</code>, and <code>ba-utils</code> for <a href="ba-tool.html"><code>ba-tool</code></a>, <a href="ba-dashboard.html"><code>ba-dashboard</code></a>, <a href="ba-display.html"><code>ba-display</code></a>, <a href="ba-incident.html"><code>ba-incident</code></a>, <a href="ba-status.html"><code>ba-status</code></a>, <a href="ba-inventory.html"><code>ba-inventory</code></a> and <a href="ba-action.html"><code>ba-action</code></a>. The binaries need nothing else.</p>
       <p>Check what you downloaded with <code>sha256sums.txt</code>, or check that it was built from the code of the release:</p>
@@ -131,7 +136,7 @@ make image                    # Docker image bealerted:dev</code></pre>
       <h2 id="exposure">Open it to other machines</h2>
       <p>bealerted only listens on <code>localhost:8880</code> by default: anyone who can reach its <a href="web-interface.html">web interface</a> and its <a href="api.html">API</a> can create a silence. If other machines need them, <a href="security.html">set passwords and HTTPS</a>, then add <code>--listen :8880</code>.</p>
       <p>If bealerted stops, it cannot tell you. Monitor it from another server, or run <a href="high-availability.html">several instances</a>.</p>
-      <p class="next">Next: <a href="migration.html">Migration</a></p>
+      <p class="next">Next: <a href="helm.html">Helm chart</a></p>
     </main>
   </div>
 

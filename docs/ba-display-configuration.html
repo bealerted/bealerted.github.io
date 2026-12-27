@@ -114,6 +114,8 @@ web:
         <dd>How often each server is read, at least <code>1s</code>. The number of screens changes nothing for the servers.</dd>
         <dt><code>screens</code>, <code>widgets</code>, <code>images</code></dt>
         <dd>What ba-display shows. Without any of them, there is a single screen, <code>main</code>, with all the alerts.</dd>
+        <dt id="programs"><code>incidents</code>, <code>status</code> <span>optional</span></dt>
+        <dd>From version 0.17.0, a <a href="ba-incident.html">ba-incident</a> and a <a href="ba-status.html">ba-status</a> to <a href="ba-display.html#around">show around the alerts</a>. Each one has a <code>url</code>, and the <a href="ba-dashboard-configuration.html#servers">connection settings</a> of a server, such as <code>basic_auth</code>. For ba-incident, an account that can only read is enough.</dd>
         <dt><code>web</code></dt>
         <dd>Address and protection. See <a href="#web">Protect them</a>.</dd>
       </dl>
@@ -138,6 +140,14 @@ web:
         <dd><code>dark</code>, <code>light</code>, or <code>system</code> to follow the browser.</dd>
         <dt><code>turn_pages</code> <span>only for a screen</span></dt>
         <dd>How long each page stays, at least <code>5s</code>. By default, there is only one page.</dd>
+      </dl>
+
+      <h3 id="show">Screens only</h3>
+      <dl class="fields">
+        <dt><code>show</code> <span>default: all that is known</span></dt>
+        <dd>From version 0.17.0, what is around the alerts: <code>incidents</code>, <code>maintenances</code> and <code>products</code>. The first two need <a href="#programs"><code>incidents</code></a>, the last one <code>status</code>. <code>[]</code> only shows the alerts.</dd>
+        <dt><code>internal_details</code> <span>default: false</span></dt>
+        <dd>Show the incidents and the maintenances with the titles, levels and status of the team, and not <a href="ba-display.html#details">those of the customers</a>.</dd>
       </dl>
 
       <h3 id="widget">Widgets only</h3>

@@ -81,6 +81,32 @@
       <p><em>Filter</em> accepts any text, or labels such as <code>team="db", host=~"db-.*"</code>. The operators are <code>=</code>, <code>!=</code>, <code>=~</code> and <code>!~</code>.</p>
       <p>The filters are in the address of the page: each team can keep its own link.</p>
 
+      <h2 id="views">Views</h2>
+      <p>From version 0.17.0, the <a href="ba-dashboard-configuration.html#views">configuration</a> can name the filters that each team always uses. The views are links above the alerts, with the number of alerts that fire in each one.</p>
+      <ul>
+        <li>Each view has its own address: keep it in your bookmarks, or share it. The title of the browser tab has the number of alerts of the view.</li>
+        <li>The page tells what the view chooses. Other filters can be added inside it, and are in the address too.</li>
+        <li>A view hides nothing: <em>All alerts</em> is always there, and a server that no longer answers is shown everywhere.</li>
+        <li>If a view was removed, its address shows all the alerts, and says it.</li>
+      </ul>
+
+      <h2 id="signals">A signal for the new alerts</h2>
+      <p>From version 0.17.0, a page left open, such as on a second screen, can tell that a serious alert has just come. Open the settings, at the top of the page, then choose a sound, a notification of the browser, or both. <em>Try it</em> gives the signal now.</p>
+      <ul>
+        <li>It is off by default. Each person chooses it, and their browser remembers it.</li>
+        <li>Choose the level: <em>High or more serious</em> by default. The muted alerts give no signal.</li>
+        <li>In a <a href="#views">view</a>, only its alerts count. The other filters do not change it.</li>
+        <li>Several alerts at the same time give one signal, and there are at least 15 seconds between two.</li>
+        <li>If a server, or ba-dashboard itself, does not answer for a minute, there is a signal too: new alerts may be missing.</li>
+      </ul>
+      <p>The browser has its own rules, and the page says what is missing:</p>
+      <ul>
+        <li>The notifications need HTTPS, except on <code>localhost</code>, and your permission.</li>
+        <li>After the page is loaded again, the sound waits for a click on it.</li>
+        <li>In a hidden tab, a signal can be a minute late, and a browser may stop a tab that it puts to sleep. Keep the page in its own window.</li>
+      </ul>
+      <p>This does not replace a <a href="channels.html">notification</a> of bealerted, which needs no open page.</p>
+
       <h2 id="silences">Silences</h2>
       <p>The button of a card, or of an alert, opens a silence that already has its labels and its servers. <em>Preview the alerts</em> shows those that match before you save.</p>
       <ul>
@@ -89,6 +115,20 @@
         <li>If the page has <a href="ba-dashboard-configuration.html#accounts">accounts</a>, the author is the person who is logged in, and only an <code>editor</code> can change the silences.</li>
         <li><a href="ba-dashboard-configuration.html#read-only"><code>read_only</code></a> refuses any change.</li>
       </ul>
+
+      <h3 id="several-cards">Silence several cards</h3>
+      <p>From version 0.17.0, <em>Choose cards</em>, above the cards, silences several of them with one form:</p>
+      <ol>
+        <li>Choose the cards. The filters and the levels still work: only the chosen cards that are on the page count.</li>
+        <li>Press <em>Silence</em>. The form has the labels that all these cards have. If their values differ, it uses a regular expression, such as <code>alertname=~"HostDown|QueueStuck"</code>.</li>
+        <li>Read what the silence will do, at the end of the form. It follows each change of the labels and of the servers.</li>
+      </ol>
+      <p>It is one silence, so its labels can match more than the chosen cards. The form tells it before you create anything:</p>
+      <ul>
+        <li><strong>Other alerts silenced too</strong>: they match the labels, but you did not choose them. Add a label or choose fewer cards to leave them out.</li>
+        <li><strong>Chosen alerts not silenced</strong>: the labels no longer match them, or they also fire on a server that you did not choose.</li>
+      </ul>
+      <p>The form only knows the current alerts. Until the silence ends, it also mutes the new ones that match.</p>
 
       <h2 id="actions">Approve actions</h2>
       <p>If you use <a href="ba-action.html">ba-action</a>, from version 0.13.0, the runs that wait for an <a href="ba-action.html#approval">approval</a> can be above the alerts. Each one tells what would run and why, with the buttons <em>Approve</em> and <em>Refuse</em>.</p>

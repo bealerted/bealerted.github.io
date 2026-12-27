@@ -34,12 +34,14 @@
         <ul>
           <li><a href="get-started.html">Get started</a></li>
           <li><a href="installation.html">Installation</a></li>
+          <li><a href="helm.html">Helm chart</a></li>
           <li><a href="migration.html">Migration</a></li>
         </ul>
         <p>Rules</p>
         <ul>
           <li><a href="configuration.html" aria-current="page">Configuration</a></li>
           <li><a href="rules.html">Rule files</a></li>
+          <li><a href="kubernetes.html">Kubernetes</a></li>
           <li><a href="templates.html">Templates</a></li>
           <li><a href="evaluation.html">Evaluation</a></li>
         </ul>
@@ -139,6 +141,8 @@ storage:
           <dd>List of <a href="#datasources">data sources</a>. At least one is required to evaluate rules.</dd>
           <dt><code>rule_files</code></dt>
           <dd>List of <a href="rules.html">rule files</a>, or patterns such as <code>rules/**/*.yml</code>.</dd>
+          <dt><code>kubernetes_rules</code></dt>
+          <dd>Rules to read in the <a href="kubernetes.html"><code>PrometheusRule</code> objects</a> of Kubernetes, from version 0.17.0.</dd>
           <dt><code>rule_templates</code></dt>
           <dd>List of <a href="templates.html#files">template files</a> that the rules can call, or patterns.</dd>
           <dt><code>alertmanagers</code></dt>
@@ -201,8 +205,28 @@ storage:
         <dd><a href="security.html">Passwords and HTTPS</a>, in the format of the <code>--web.config.file</code> of Prometheus.</dd>
         <dt><code>config_file</code></dt>
         <dd>A file that has the four settings about passwords and HTTPS, instead of writing them here.</dd>
+        <dt><code>navigation</code> <span>from version 0.17.0</span></dt>
+        <dd>Links to the other programs, shown at the top of the pages. See <a href="#navigation">Bar with the programs</a>.</dd>
       </dl>
       <p>From version 0.14.0, <code>accounts</code>, at the top level, has the people who can log in to ba-ui and use the API, with their role, or the OpenID Connect or SAML provider that knows them. See <a href="security.html#accounts">Accounts and roles</a>.</p>
+
+      <h3 id="navigation">Bar with the programs</h3>
+      <p>From version 0.17.0, the pages for the team can have the same bar, to go from one program to another without bookmarks. Write the same list in the <code>web</code> section of bealerted and of each program:</p>
+      <pre><code>web:
+  navigation:
+    - {title: Rules, url: "https://bealerted.example.com/"}
+    - {title: Alerts, url: "https://alerts.example.com/"}
+    - {title: Incidents, url: "https://incidents.example.com/"}
+    - {title: Corrections, url: "https://status.example.com/ba-status/team"}
+    - {title: Grafana, url: "https://grafana.example.com/"}</code></pre>
+      <ul>
+        <li>The bar only has these links, in this order. Without any, there is no bar.</li>
+        <li>The link of the open page is marked. Its address must be the one that people use, with its path if a proxy gives several programs on the same name.</li>
+        <li>A link can lead to any other site, 20 links at most. A title has 40 characters at most, and an address cannot have a password.</li>
+        <li>People who must log in only get the links after that. Each program still asks for its own login.</li>
+        <li>A reload is enough after a change.</li>
+        <li>The public page of <a href="ba-status.html">ba-status</a> never has the bar: only its page for the team does. <a href="ba-display.html">ba-display</a> refuses this setting, as nobody can click on a screen.</li>
+      </ul>
 
       <h3 id="socket">Unix socket</h3>
       <p>A proxy or a script of the same machine can use a socket instead of a TCP port. This needs bealerted 0.6.0 or later:</p>
@@ -404,8 +428,10 @@ alertmanagers:
           <dd>Servers given by DNS records, see below.</dd>
           <dt><code>consul_sd_configs</code></dt>
           <dd>Instances of the services of Consul, see below.</dd>
+          <dt><code>kubernetes_sd_configs</code></dt>
+          <dd>Services, pods or endpoints of Kubernetes, from version 0.17.0. See <a href="kubernetes.html#discovery">Kubernetes</a>.</dd>
         </dl>
-      <p>You can use several mechanisms together. Except <code>static_configs</code>, each one has a <code>refresh_interval</code>, <code>30s</code> by default and at least <code>1s</code>. The files and the answers of <code>http_sd_configs</code> have the format of Prometheus:</p>
+      <p>You can use several mechanisms together. Except <code>static_configs</code> and <code>kubernetes_sd_configs</code>, which follows the changes, each one has a <code>refresh_interval</code>, <code>30s</code> by default and at least <code>1s</code>. The files and the answers of <code>http_sd_configs</code> have the format of Prometheus:</p>
       <pre tabindex="0" aria-label="File of servers"><code>[{"targets": ["alertmanager-1:9093", "alertmanager-2:9093"], "labels": {"zone": "a"}}]</code></pre>
 
       <h3 id="dns"><code>dns_sd_configs</code></h3>
@@ -417,7 +443,7 @@ alertmanagers:
           <dt><code>port</code></dt>
           <dd>Port of the servers. Required for <code>A</code> and <code>AAAA</code>, and refused for <code>SRV</code>, whose records have it.</dd>
         </dl>
-      <p>In Kubernetes, use the name of a headless service, as in the example above: DNS gives the address of each pod. There is no <code>kubernetes_sd_configs</code>.</p>
+      <p>In Kubernetes, use the name of a headless service, as in the example above: DNS gives the address of each pod.</p>
 
       <h3 id="consul"><code>consul_sd_configs</code></h3>
         <dl class="fields">
@@ -458,7 +484,7 @@ alertmanagers:
           <dt><code>__path_prefix__</code></dt>
           <dd>For a data source, the path before the one of the query.</dd>
           <dt><code>__meta_*</code></dt>
-          <dd>What the mechanism knows, with the names of Prometheus: <code>__meta_filepath</code>, <code>__meta_url</code>, <code>__meta_dns_*</code>, <code>__meta_consul_*</code>.</dd>
+          <dd>What the mechanism knows, with the names of Prometheus: <code>__meta_filepath</code>, <code>__meta_url</code>, <code>__meta_dns_*</code>, <code>__meta_consul_*</code>, <code>__meta_kubernetes_*</code>.</dd>
         </dl>
 
       <h2 id="relabeling">Relabeling</h2>

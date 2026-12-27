@@ -34,12 +34,14 @@
         <ul>
           <li><a href="get-started.html">Get started</a></li>
           <li><a href="installation.html">Installation</a></li>
+          <li><a href="helm.html">Helm chart</a></li>
           <li><a href="migration.html" aria-current="page">Migration</a></li>
         </ul>
         <p>Rules</p>
         <ul>
           <li><a href="configuration.html">Configuration</a></li>
           <li><a href="rules.html">Rule files</a></li>
+          <li><a href="kubernetes.html">Kubernetes</a></li>
           <li><a href="templates.html">Templates</a></li>
           <li><a href="evaluation.html">Evaluation</a></li>
         </ul>
@@ -176,7 +178,7 @@ ba-tool import-silences --url http://localhost:8880 silences.json</code></pre></
 
       <h2 id="prometheus">From the rules of Prometheus</h2>
       <p>The files of <code>promtool test rules</code> work with <a href="unit-tests.html"><code>ba-tool test-rules</code></a>.</p>
-      <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. The mechanisms of <code>alerting</code> with static addresses, files, HTTP, DNS or Consul can be <a href="configuration.html#discovery">copied</a>; the others, such as <code>kubernetes_sd_configs</code>, do not exist in bealerted. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
+      <p>Follow the steps for vmalert, with a data source of type <code>prometheus</code>. The mechanisms of <code>alerting</code> with static addresses, files, HTTP, DNS, Consul or <a href="kubernetes.html">Kubernetes</a> can be <a href="configuration.html#discovery">copied</a>; the others do not exist in bealerted. Once bealerted evaluates the rules, remove <code>rule_files</code> and <code>alerting</code> from Prometheus.</p>
       <ul>
         <li>bealerted cannot read the state that Prometheus wrote: the alerts wait for their <code>for</code> again. Before you remove the rules from Prometheus, run bealerted with <code>alertmanagers</code> for longer than your longest <code>for</code>. Until then, you may receive some alerts twice.</li>
         <li>Copy <code>alert_relabel_configs</code> to the <a href="configuration.html#relabeling">configuration</a> of bealerted.</li>

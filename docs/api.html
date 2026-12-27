@@ -34,12 +34,14 @@
         <ul>
           <li><a href="get-started.html">Get started</a></li>
           <li><a href="installation.html">Installation</a></li>
+          <li><a href="helm.html">Helm chart</a></li>
           <li><a href="migration.html">Migration</a></li>
         </ul>
         <p>Rules</p>
         <ul>
           <li><a href="configuration.html">Configuration</a></li>
           <li><a href="rules.html">Rule files</a></li>
+          <li><a href="kubernetes.html">Kubernetes</a></li>
           <li><a href="templates.html">Templates</a></li>
           <li><a href="evaluation.html">Evaluation</a></li>
         </ul>
@@ -204,6 +206,9 @@
             <tr><td><code>bealerted_datasource_partial_results_total</code></td><td>Queries of the rules with a partial result</td></tr>
             <tr><td><code>bealerted_discovery_servers</code></td><td>Servers found by a <a href="configuration.html#discovery">discovery</a>, by <code>kind</code> (<code>datasource</code> or <code>alertmanager</code>) and <code>name</code></td></tr>
             <tr><td><code>bealerted_discovery_failures_total</code></td><td>Requests of the discovery that failed, with the same labels</td></tr>
+            <tr><td><code>bealerted_kubernetes_rules_objects</code></td><td><a href="kubernetes.html"><code>PrometheusRule</code> objects</a>, by <code>name</code> and <code>state</code>: <code>valid</code> or <code>invalid</code>, from version 0.17.0</td></tr>
+            <tr><td><code>bealerted_kubernetes_rules_up</code></td><td>1 if the API of Kubernetes gives the rules, by <code>name</code>. Otherwise, those already known are kept</td></tr>
+            <tr><td><code>bealerted_kubernetes_rules_failures_total</code></td><td>Requests to this API that failed</td></tr>
             <tr><td><code>bealerted_alerts</code></td><td>Active alerts of the rule, by <code>state</code>: <code>pending</code> or <code>firing</code>. For the total, use <code>sum by (state) (bealerted_alerts)</code></td></tr>
           </tbody>
         </table>

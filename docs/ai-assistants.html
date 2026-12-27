@@ -34,12 +34,14 @@
         <ul>
           <li><a href="get-started.html">Get started</a></li>
           <li><a href="installation.html">Installation</a></li>
+          <li><a href="helm.html">Helm chart</a></li>
           <li><a href="migration.html">Migration</a></li>
         </ul>
         <p>Rules</p>
         <ul>
           <li><a href="configuration.html">Configuration</a></li>
           <li><a href="rules.html">Rule files</a></li>
+          <li><a href="kubernetes.html">Kubernetes</a></li>
           <li><a href="templates.html">Templates</a></li>
           <li><a href="evaluation.html">Evaluation</a></li>
         </ul>
@@ -108,11 +110,11 @@
         <dt>bealerted</dt>
         <dd>Reads the alerts and what mutes them, their history, the <a href="web-interface.html#noisy">noisy ones</a>, the silences, the rules, who would be notified of an alert, the state of bealerted and the <a href="web-interface.html#audit">audit log</a>. Changes: <code>create_silence</code>, <code>end_silence</code>.</dd>
         <dt>ba-dashboard</dt>
-        <dd>Reads the alerts and the silences of all the servers, which servers answer, and the audit log. Changes: <code>create_silence</code>, <code>end_silence</code>.</dd>
+        <dd>Reads the alerts and the silences of all the servers, the <a href="ba-dashboard.html#views">views</a> (from version 0.17.0), which servers answer, and the audit log. Changes: <code>create_silence</code>, <code>end_silence</code>.</dd>
         <dt>ba-incident</dt>
         <dd>Reads the alerts, the incidents and their log, the similar ones, the reviews, the maintenances and the audit log. Changes: <code>create_incident</code>, <code>add_message</code>.</dd>
         <dt>ba-inventory</dt>
-        <dd>Reads the versions, the updates, the known vulnerabilities and the certificates.</dd>
+        <dd>Reads the versions, the updates, the known vulnerabilities, the certificates and, from version 0.17.0, the end of the maintenance.</dd>
         <dt>ba-status</dt>
         <dd>Reads the products as the team sees them, the public page and the audit log.</dd>
         <dt>ba-action</dt>

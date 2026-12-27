@@ -56,7 +56,7 @@
       <p>ba-inventory is a single program with a single YAML file. It stores nothing.</p>
 
       <h2 id="install">Installation</h2>
-      <p>ba-inventory must reach your services and, for the latest versions and the vulnerabilities, <code>api.github.com</code> and <code>api.osv.dev</code>. With a proxy, set <code>HTTPS_PROXY</code> and <code>NO_PROXY</code> in its environment.</p>
+      <p>ba-inventory must reach your services and, for the latest versions, the vulnerabilities and the end of the maintenance, <code>api.github.com</code>, <code>api.osv.dev</code> and <code>endoflife.date</code>, or the servers that you choose. With a proxy, set <code>HTTPS_PROXY</code> and <code>NO_PROXY</code> in its environment.</p>
       <h3 id="package">Debian and RPM packages</h3>
       <p>The package <code>ba-utils</code> has the service. It can be on another machine than bealerted. Install it as in <a href="installation.html#packages">Installation</a>, then:</p>
       <ol>
@@ -90,6 +90,8 @@ journalctl -u ba-inventory</code></pre></li>
     vulnerabilities:
       package: grafana
       github: grafana/grafana
+    support:
+      product: grafana
   - name: prometheus
     version:
       query: prometheus_build_info
@@ -130,11 +132,17 @@ web:
         <dt><code>refresh_interval</code> <span>default: 5m</span></dt>
         <dd>How often the versions that run are read, at least <code>1s</code>.</dd>
         <dt><code>latest_interval</code> <span>default: 6h</span></dt>
-        <dd>How often the latest versions and the vulnerabilities are read, at least <code>1m</code>. After a failure, they are read again after 10 minutes, or sooner if this interval is shorter.</dd>
+        <dd>How often the latest versions, the vulnerabilities and the dates of the maintenance are read, at least <code>1m</code>. After a failure, they are read again after 10 minutes, or sooner if this interval is shorter.</dd>
         <dt id="github"><code>github</code></dt>
         <dd>How to connect to GitHub. Without a token, GitHub accepts 60 requests per hour. Create one without any permission, and give its file in <code>bearer_token_file</code>. For GitHub Enterprise, <code>url</code> is the address of its API.</dd>
+        <dt><code>sources</code></dt>
+        <dd>How to connect to the other servers that have the latest versions, from version 0.17.0. See <a href="#sources">below</a>.</dd>
         <dt><code>osv</code></dt>
         <dd>How to connect to OSV. <code>url</code> is for a copy of it.</dd>
+        <dt><code>endoflife</code></dt>
+        <dd>How to connect to endoflife.date, from version 0.17.0. <code>url</code> is for a copy of it.</dd>
+        <dt><code>support</code></dt>
+        <dd>When to warn before the end of the maintenance, for all the services. See <a href="#support">below</a>.</dd>
         <dt><code>certificates</code></dt>
         <dd>When to warn about the TLS certificates of all the services, or not to read them. See <a href="#certificates">below</a>.</dd>
         <dt><code>servers</code></dt>
@@ -165,6 +173,8 @@ web:
         <dd>The latest version. See <a href="#latest">below</a>.</dd>
         <dt><code>vulnerabilities</code></dt>
         <dd>Where to look for them. See <a href="#vulnerabilities">below</a>.</dd>
+        <dt><code>support</code></dt>
+        <dd>Until when its versions are maintained. See <a href="#support">below</a>.</dd>
         <dt><code>certificates</code></dt>
         <dd>Its TLS certificates. See <a href="#certificates">below</a>.</dd>
         <dt><code>alerts</code></dt>
@@ -198,14 +208,56 @@ web:
       <dl class="fields">
         <dt><code>github</code></dt>
         <dd>Repository of the project, such as <code>grafana/grafana</code>. Its 100 most recent releases are read, or its tags if it has none.</dd>
+        <dt><code>gitlab</code></dt>
+        <dd>From version 0.17.0. A project of gitlab.com, such as <code>gitlab-org/gitlab-runner</code>, or the address of a project on another server, such as <code>https://gitlab.example.com/group/project</code>.</dd>
+        <dt><code>gitea</code></dt>
+        <dd>From version 0.17.0. The address of a repository on a server with Gitea or Forgejo, such as <code>https://codeberg.org/forgejo/forgejo</code>.</dd>
+        <dt><code>image</code></dt>
+        <dd>From version 0.17.0. The name of a Docker image, without any tag, such as <code>redis</code>, <code>grafana/grafana</code> or <code>quay.io/prometheus/prometheus</code>. Its tags are read. See <a href="#images">below</a>.</dd>
         <dt><code>url</code>, <code>json</code> and the others</dt>
-        <dd>Instead of <code>github</code>, an address as for the version that runs. It can give several versions: in <code>json</code>, <code>*</code> means all the elements of a list, such as <code>*.version</code>.</dd>
+        <dd>Instead of the previous ones, an address as for the version that runs. It can give several versions: in <code>json</code>, <code>*</code> means all the elements of a list, such as <code>*.version</code>.</dd>
         <dt><code>pattern</code></dt>
         <dd>Only the versions that it matches count. It is useful to stay on a branch, or for a repository with several programs.</dd>
         <dt><code>prereleases</code> <span>default: false</span></dt>
         <dd>Also use the versions such as <code>2.0.0-rc.1</code>.</dd>
       </dl>
       <p><code>1.2</code> is the same as <code>v1.2.0</code>. What a distribution adds, such as <code>-1.el9</code>, does not count.</p>
+
+      <h4 id="images">Tags of an image</h4>
+      <p>An image has many tags for the same version. Without <code>pattern</code>, only those that are a whole version count: <code>1.2.3</code> or <code>v1.2</code>, but not <code>1.2.3-alpine</code>, <code>20261227</code> or <code>1</code>. To choose others:</p>
+      <pre tabindex="0" aria-label="Choose the tags of an image"><code>services:
+  - name: sonarr
+    version:
+      url: http://sonarr:8989/api/v3/system/status
+      json: version
+    latest:
+      image: lscr.io/linuxserver/sonarr
+      pattern: '^(4\.[0-9.]+)$'   # It has an old tag, 5.14.</code></pre>
+      <p>The highest number is the latest version. If an old tag is higher than the current versions, as here, leave it out with <code>pattern</code>.</p>
+
+      <h4 id="sources">Tokens and other settings of these servers</h4>
+      <p>A public project needs nothing. For the others, or for a server with its own certificates, add the server to <code>sources</code>:</p>
+      <pre tabindex="0" aria-label="Servers that need a token or a password"><code>sources:
+  - url: https://gitlab.example.com
+    bearer_token_file: gitlab-token
+  - url: https://registry.example.com
+    basic_auth:
+      username: reader
+      password_file: registry-password
+    token_server: gitlab.example.com
+  - url: https://docker.io   # Docker Hub.
+    basic_auth:
+      username: example
+      password_file: docker-token</code></pre>
+      <dl class="fields">
+        <dt><code>url</code> <span>required</span></dt>
+        <dd>Address of the server, with its path if GitLab is behind one. An address with <code>http</code> is also how to use a registry without HTTPS.</dd>
+        <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>headers</code>, <code>tls</code>, <code>timeout</code></dt>
+        <dd>How to connect. A registry often needs <code>basic_auth</code>, with a token as the password. For GitLab, the token needs the right <code>read_api</code>. The default <code>timeout</code> is <code>30s</code>.</dd>
+        <dt><code>token_server</code></dt>
+        <dd>Some registries want the password at another host, which gives a token. ba-inventory never sends it there by itself: its error tells the name of this host, to write here if you trust it. Docker Hub does not need it.</dd>
+      </dl>
+      <p>What identifies you only goes to the server of <code>url</code>. If a server answers that it received too many requests, ba-inventory waits until the time that it gives, for one hour at most.</p>
 
       <h3 id="vulnerabilities">Vulnerabilities</h3>
       <pre tabindex="0" aria-label="Vulnerabilities of a program in Go"><code>services:
@@ -253,6 +305,36 @@ certificates:   # For all the services.
       </dl>
       <p>ba-inventory trusts the authorities of its system. For the address of the version, it uses the section <code>tls</code> of <code>version</code>, so <code>ca_file</code> is the place for your own authority.</p>
 
+      <h3 id="support">End of maintenance</h3>
+      <p>From version 0.17.0.</p>
+      <pre tabindex="0" aria-label="End of maintenance of two services"><code>services:
+  - name: postgresql
+    version:
+      query: pg_static
+      label: short_version
+    support:
+      product: postgresql
+  - name: billing   # Built by your team.
+    version:
+      url: http://billing:8080/version
+    support:
+      dates:
+        4: 2028-06-30
+        4.2: 2028-12-31
+      warn_before: 180d
+support:   # For all the services.
+  warn_before: 60d</code></pre>
+      <dl class="fields">
+        <dt><code>product</code></dt>
+        <dd>Name of the product on <a href="https://endoflife.date">endoflife.date</a>, as in the address of its page: <code>postgresql</code> for <code>endoflife.date/postgresql</code>. Give <code>product</code>, <code>dates</code> or both.</dd>
+        <dt><code>dates</code></dt>
+        <dd>Your own dates, by start of the version: <code>4.2</code> is for <code>4.2.7</code>, but not for <code>4.20</code>. The longest one counts. The date is the first day without maintenance. They come before those of the site.</dd>
+        <dt><code>extended</code> <span>default: false</span></dt>
+        <dd>Use the end of the extended support, which is often paid, for the releases that have one.</dd>
+        <dt><code>warn_before</code> <span>default: 90d</span></dt>
+        <dd>How long before the end to warn. The default is a quarter of the life of the release if this is shorter.</dd>
+      </dl>
+
       <h2 id="alerts">Alerts</h2>
       <p>The section <code>alerts</code> gives the levels for all the services, and the one of a service replaces them. A level is <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, or <code>none</code> for no alert.</p>
       <dl class="fields">
@@ -262,6 +344,8 @@ certificates:   # For all the services.
         <dd>For the known vulnerabilities.</dd>
         <dt><code>certificate</code> <span>default: high</span></dt>
         <dd>For a certificate that expires soon, or is expired.</dd>
+        <dt><code>support</code> <span>default: medium</span></dt>
+        <dd>For a version whose maintenance ends soon, or has ended.</dd>
         <dt><code>labels</code></dt>
         <dd>Added to all the alerts. Not for a single service, which has its own <code>labels</code>. The names <code>alertname</code>, <code>service</code> and <code>level</code> are already used.</dd>
       </dl>
@@ -280,10 +364,14 @@ certificates:   # For all the services.
         <dd>When the last certificate read at an <code>address</code> of the <code>service</code> expires.</dd>
         <dt><code>ba_inventory_certificate_up</code></dt>
         <dd>1 if the last read of this certificate worked, else 0.</dd>
+        <dt><code>ba_inventory_support_end_timestamp_seconds</code></dt>
+        <dd>When the maintenance of a <code>version</code> of the <code>service</code> ends. There is none if the date is not known.</dd>
+        <dt><code>ba_inventory_support_ended</code></dt>
+        <dd>1 if this <code>version</code> is no longer maintained, else 0. There is none if it is unknown.</dd>
         <dt><code>ba_inventory_version_info</code></dt>
         <dd>Always 1, with the versions in <code>running</code> and <code>latest</code>.</dd>
         <dt><code>ba_inventory_check_up</code></dt>
-        <dd>1 if the last read worked, else 0. The label <code>check</code> is <code>running</code>, <code>latest</code> or <code>vulnerabilities</code>.</dd>
+        <dd>1 if the last read worked, else 0. The label <code>check</code> is <code>running</code>, <code>latest</code>, <code>vulnerabilities</code> or <code>support</code>.</dd>
         <dt><code>ba_inventory_check_last_success_timestamp_seconds</code></dt>
         <dd>When it last worked, or 0.</dd>
         <dt><code>ba_inventory_server_up</code></dt>

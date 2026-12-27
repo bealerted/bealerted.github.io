@@ -83,6 +83,22 @@
         <li><strong>Nobody has to touch it:</strong> after an upgrade of ba-display, the screen loads its new version by itself.</li>
       </ul>
 
+      <h2 id="around">Incidents, maintenances and products</h2>
+      <p>From version 0.17.0, a screen can also tell whether someone already works on the alerts. Add your <a href="ba-incident.html">ba-incident</a>, your <a href="ba-status.html">ba-status</a>, or both:</p>
+      <pre tabindex="0" aria-label="ba-incident and ba-status in ba-display"><code>incidents:
+  url: http://localhost:8883
+status:
+  url: http://localhost:8884</code></pre>
+      <p>All the screens then have, above the cards:</p>
+      <ul>
+        <li><strong>The open incidents.</strong> A card also has the number of the incident of its alerts, such as <code>#12</code>.</li>
+        <li><strong>The maintenances</strong> in progress, and those that start in the next 24 hours.</li>
+        <li><strong>The products</strong> and their state, the worst first.</li>
+      </ul>
+      <p>Each part has one line, so the cards still fit. If a line is too long, its end is only counted: <em>and 3 more</em>. These parts are the same on all the screens, whatever their <code>matchers</code>. <a href="ba-display-configuration.html#show"><code>show</code></a> chooses them for each screen.</p>
+      <h3 id="details">What people who pass by can read</h3>
+      <p>By default, a screen only has what you wrote for your customers: the public title and the announced status. An incident or a maintenance without them only has its number and its times. For a screen that only your team can see, <a href="ba-display-configuration.html#show"><code>internal_details</code></a> shows the titles, levels and status of the team.</p>
+
       <h2 id="widgets">Widgets</h2>
       <p>A widget is a small page for the <code>iframe</code> of another one, such as a wiki. It chooses its alerts like a screen, and shows as many cards as it has room for.</p>
       <img src="ba-display-widget.png" width="700" height="460" alt="A page of a wiki with two images of ba-display, one with 2 alerts and one ok, then a widget with three alerts.">
@@ -114,6 +130,7 @@
 
       <h2 id="outage">If a server no longer answers</h2>
       <p>Screens and widgets say it, and keep its last alerts, marked as outdated. They also say when ba-display itself no longer answers. So an outage never looks like a quiet day.</p>
+      <p>If ba-incident or ba-status no longer answers, the screen keeps what it told and says that it may be old.</p>
       <p class="next">Next: <a href="ba-display-configuration.html">Installation and settings</a></p>
     </main>
   </div>

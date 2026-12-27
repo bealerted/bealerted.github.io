@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kubernetes - BeAlerted documentation</title>
+  <meta name="description" content="Read the rules in the PrometheusRule objects of Kubernetes, and find the data sources and the Alertmanagers there.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Kubernetes - BeAlerted documentation">
+  <meta property="og:description" content="Read the rules in the PrometheusRule objects of Kubernetes, and find the data sources and the Alertmanagers there.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="get-started.html">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="helm.html">Helm chart</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="kubernetes.html" aria-current="page">Kubernetes</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+        </ul>
+        <p>Operation</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="ai-assistants.html">AI assistants</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html" aria-current="true">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>Kubernetes</h1>
+      <p>From version 0.17.0, bealerted can read its rules in Kubernetes, in the <code>PrometheusRule</code> objects that your teams write, and find its data sources and Alertmanagers there. It follows the changes, and only <a href="#rights">reads</a>.</p>
+
+      <h2 id="rules">Rules</h2>
+      <p>These objects are those of the <a href="https://prometheus-operator.dev">Prometheus operator</a>. Only their definition is needed in the cluster, not the operator itself. Add <code>kubernetes_rules</code> to the <a href="configuration.html">configuration</a>, with or without <code>rule_files</code>:</p>
+      <pre tabindex="0" aria-label="Rules of Kubernetes"><code>datasources:
+  - name: metrics
+    type: victoriametrics
+    url: http://vmsingle.monitoring:8428
+
+kubernetes_rules:
+  - selector: team=shop
+    namespaces:
+      names: [shop, payment]</code></pre>
+      <p>All the settings are optional: <code>kubernetes_rules: [{}]</code> reads all the objects.</p>
+      <dl class="fields">
+        <dt><code>selector</code></dt>
+        <dd>Labels that the objects must have, in the syntax of <code>kubectl get -l</code>.</dd>
+        <dt><code>namespaces</code></dt>
+        <dd><code>names</code> is a list of namespaces, and <code>own_namespace: true</code> adds the one of bealerted. All of them by default.</dd>
+        <dt><code>datasource</code></dt>
+        <dd>Name of the data source of these rules. Required if several ones hold metrics, as an object cannot name its own.</dd>
+        <dt><code>name</code> <span>default: kubernetes</span></dt>
+        <dd>Required to have several items, such as one for each data source or cluster. An object must be in one item only, otherwise its rules are evaluated twice.</dd>
+        <dt><code>api_server</code></dt>
+        <dd>Only to read another cluster, or <a href="#outside">from outside</a>.</dd>
+      </dl>
+      <p>Each object is like a <a href="rules.html">rule file</a>, named <code>kubernetes/&lt;namespace&gt;/&lt;object&gt;</code> in the web interface, the API and the metrics. There are a few differences:</p>
+      <ul>
+        <li><strong>An invalid object does not stop the others.</strong> It keeps its last valid rules as long as bealerted runs. After a restart, its rules are not evaluated until it is corrected.</li>
+        <li><strong><code>%{NAME}</code> is never replaced</strong> by an environment variable: who writes a rule may not have the right to read the secrets of bealerted.</li>
+        <li><code>partial_response_strategy</code>, which is for Thanos, is ignored.</li>
+        <li><code>ba-tool check</code> and <code>ba-tool replay</code> do not read these objects.</li>
+      </ul>
+      <p>A change is applied after 2 seconds. The alerts of the rules that do not change are kept.</p>
+
+      <h2 id="problems">See the problems</h2>
+      <p>The home page and the page Rules of the <a href="web-interface.html">web interface</a> show the invalid objects and their errors. These rules warn you, for example in a file of <code>rule_files</code>:</p>
+      <pre tabindex="0" aria-label="Rules about the objects"><code>groups:
+  - name: bealerted
+    rules:
+      - alert: InvalidPrometheusRule
+        expr: bealerted_kubernetes_rules_objects{state="invalid"} &gt; 0
+        for: 10m
+      - alert: KubernetesRulesNotRead
+        expr: bealerted_kubernetes_rules_up == 0
+        for: 10m</code></pre>
+
+      <h2 id="discovery">Data sources and Alertmanagers</h2>
+      <p><code>kubernetes_sd_configs</code> is one of the mechanisms of the <a href="configuration.html#discovery">discovery</a>, with the settings and the labels of Prometheus. Here, bealerted queries the ready pods of a service:</p>
+      <pre tabindex="0" aria-label="Discovery of a data source"><code>datasources:
+  - name: metrics
+    type: prometheus
+    kubernetes_sd_configs:
+      - role: endpointslice
+        namespaces:
+          names: [monitoring]
+    relabel_configs:
+      - source_labels:
+          - __meta_kubernetes_service_name
+          - __meta_kubernetes_endpointslice_port_name
+          - __meta_kubernetes_endpointslice_endpoint_conditions_ready
+        regex: prometheus;web;true
+        action: keep</code></pre>
+      <dl class="fields">
+        <dt><code>role</code> <span>required</span></dt>
+        <dd><code>endpointslice</code>, <code>endpoints</code>, <code>service</code> or <code>pod</code>. Prefer <code>endpointslice</code> to <code>endpoints</code>, which is deprecated in Kubernetes. <code>node</code> and <code>ingress</code> are not supported.</dd>
+        <dt><code>namespaces</code></dt>
+        <dd>As for the rules. Name them if you can: otherwise, bealerted keeps the objects of all the cluster in memory.</dd>
+        <dt><code>selectors</code></dt>
+        <dd>List of objects to read, each one with a <code>role</code>, and a <code>label</code> or a <code>field</code> in the syntax of <code>kubectl</code>. The roles <code>endpointslice</code> and <code>endpoints</code> also read the services and the pods, which can have their own selector.</dd>
+      </dl>
+      <p><code>attach_metadata</code> and <code>kubeconfig_file</code> do not exist in bealerted. All the labels are in the <a href="https://prometheus.io/docs/prometheus/latest/configuration/configuration/#kubernetes_sd_config">documentation of Prometheus</a>.</p>
+      <p>For a simple headless service, <a href="configuration.html#dns"><code>dns_sd_configs</code></a> is enough, and needs no right.</p>
+
+      <h2 id="outage">If Kubernetes does not answer</h2>
+      <ul>
+        <li>The rules and the servers already known stay, also after a <a href="command-line.html#reload">reload</a>.</li>
+        <li>When bealerted starts, it waits for the rules for 10 seconds at most, then starts with the other ones. It takes those of Kubernetes as soon as it can read them.</li>
+        <li>If you change <code>kubernetes_rules</code> meanwhile, the reload is refused and the previous configuration remains.</li>
+      </ul>
+
+      <h2 id="rights">Rights</h2>
+      <p>The <a href="helm.html#kubernetes">Helm chart</a> creates these rights. bealerted only needs <code>list</code> and <code>watch</code>, on what it reads. Remove from this example what you do not use:</p>
+      <pre tabindex="0" aria-label="Rights in Kubernetes"><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bealerted
+rules:
+  # kubernetes_rules
+  - apiGroups: [monitoring.coreos.com]
+    resources: [prometheusrules]
+    verbs: [list, watch]
+  # role endpointslice, which also needs the services and the pods
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [list, watch]
+  # role service, pod or endpoints: the last one needs the three
+  - apiGroups: [""]
+    resources: [services, pods, endpoints]
+    verbs: [list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: bealerted
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: bealerted
+subjects:
+  - kind: ServiceAccount
+    name: bealerted
+    namespace: monitoring</code></pre>
+      <p>If you name the namespaces in the configuration, a <code>RoleBinding</code> in each of them is enough, instead of the <code>ClusterRoleBinding</code>. The pod of bealerted must have <code>serviceAccountName: bealerted</code>. A missing right is named in the logs and in the web interface.</p>
+      <p>Who can write a <code>PrometheusRule</code> that bealerted reads can query the whole data source, and choose the labels of the alerts, so who is notified. Use <code>selector</code> and <code>namespaces</code> to limit it.</p>
+
+      <h2 id="outside">From outside the cluster</h2>
+      <p>In a pod, bealerted finds the address of the API, its certificate and its token alone. Elsewhere, give them:</p>
+      <pre tabindex="0" aria-label="Another cluster"><code>kubernetes_rules:
+  - name: production
+    api_server: https://kubernetes.example.com:6443
+    bearer_token_file: production.token
+    tls:
+      ca_file: production.crt</code></pre>
+      <p>These settings are also those of <code>kubernetes_sd_configs</code>. <code>basic_auth</code>, <code>headers</code>, <code>timeout</code> and the client certificates of <a href="configuration.html#tls"><code>tls</code></a> are accepted too.</p>
+      <p class="next">Next: <a href="templates.html">Templates</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>

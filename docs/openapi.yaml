@@ -1302,7 +1302,7 @@ components:
         retention: {type: number, description: In seconds}
     OwnStatus:
       type: object
-      required: [version, rules, notifications, logNotifications, startedAt, reloadedAt, reloadFailed, receivers, alertmanagers, discoveries, remoteWrite, storage, cluster, history, notifierHistory, disabled, session]
+      required: [version, rules, notifications, logNotifications, startedAt, reloadedAt, reloadFailed, receivers, alertmanagers, discoveries, kubernetesRules, remoteWrite, storage, cluster, history, notifierHistory, disabled, session]
       properties:
         version: {type: string, example: 0.7.0}
         rules: {type: boolean, description: Whether it evaluates rules}
@@ -1352,6 +1352,25 @@ components:
                         summaryAt: {type: string, format: date-time, description: When it is sent at the earliest}
         alertmanagers: {type: array, items: {$ref: '#/components/schemas/ServerState'}}
         discoveries: {type: array, items: {$ref: '#/components/schemas/DiscoveryState'}}
+        kubernetesRules:
+          type: array
+          description: Where the rules are read in Kubernetes, from version 0.17.0
+          items:
+            type: object
+            required: [name, objects, invalid, lastError]
+            properties:
+              name: {type: string, example: kubernetes}
+              objects: {type: integer, description: 'Number of `PrometheusRule` objects, invalid ones included'}
+              invalid:
+                type: array
+                items:
+                  type: object
+                  required: [file, error, kept]
+                  properties:
+                    file: {type: string, example: kubernetes/shop/orders}
+                    error: {type: string}
+                    kept: {type: boolean, description: Whether its last valid rules are still evaluated}
+              lastError: {type: string, description: 'Last error of the API of Kubernetes, or empty if it answers'}
         remoteWrite: {type: array, items: {$ref: '#/components/schemas/ServerState'}}
         storage:
           type: array
