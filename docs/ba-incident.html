@@ -87,6 +87,16 @@
         <li><strong>It is only for the team:</strong> your <a href="ba-status.html">status page</a> never shows it.</li>
       </ul>
 
+      <h2 id="tasks">What to do next</h2>
+      <p>What was decided after an incident is often forgotten. From version 0.18.0, <em>What to do next</em>, in an incident and in its review, keeps each thing to do, with a person and the last day to do it.</p>
+      <ul>
+        <li><strong>The page <em>To do</em></strong> has what is still open for all the incidents, the most urgent first. You can choose one person.</li>
+        <li><strong>A reminder comes when the day has passed:</strong> the next day at 09:00, ba-incident sends the alert <code>BaIncidentTaskLate</code> to its servers. It ends once the thing is done or dropped, or has another date.</li>
+        <li><strong>You choose who gets it</strong> with your <a href="alertmanager.html">routes</a>. The label <code>person</code> has the name, so that each one can have a receiver.</li>
+        <li>The export of the review has them too. Your <a href="ba-status.html">status page</a> never shows them.</li>
+      </ul>
+      <p>You can change the time and the level of the reminder, or turn it off, in the <a href="ba-incident-configuration.html#tasks">settings</a>. The metrics <code>ba_incident_open_tasks</code> and <code>ba_incident_late_tasks</code> count them.</p>
+
       <h2 id="similar">Similar incidents</h2>
       <p>For each alert without an incident, when you create one, and on its page, ba-incident suggests the incidents that look like it, open ones included. It shows why, and their last message, which often tells the solution.</p>
       <p>An incident is similar if it had an alert with the same name, and at least one other label in common. The 5000 most recent alerts that have these names are compared.</p>
@@ -124,7 +134,7 @@
       <p>See its <a href="ba-incident-configuration.html#actions">settings</a>.</p>
 
       <h2 id="audit">Who changed what</h2>
-      <p>From version 0.16.0, the button <em>Audit log</em>, at the top of the page, tells who changed an incident, a message, a review or a maintenance, and when.</p>
+      <p>From version 0.16.0, the button <em>Audit log</em>, at the top of the page, tells who changed an incident, a message, a review, a thing to do or a maintenance, and when.</p>
       <ul>
         <li><strong>It keeps what was replaced:</strong> the previous text of a message or of a review, and the alerts that were removed. To correct a message does not erase what it said: do not write a password there.</li>
         <li>Everyone who can read the incidents can read it. Your <a href="ba-status.html">status page</a> never shows it.</li>

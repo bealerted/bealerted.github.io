@@ -124,6 +124,10 @@ web:
         <dd>Who can get the public messages. See <a href="#public">Public messages</a>.</dd>
         <dt><code>public_statuses</code></dt>
         <dd>Names of the statuses in these messages.</dd>
+        <dt><code>tasks</code></dt>
+        <dd>The alert about what is late, from version 0.18.0. See <a href="#tasks">Reminders</a>.</dd>
+        <dt><code>external_url</code></dt>
+        <dd>Address of ba-incident for people, for the link of this alert, from version 0.18.0. Without <code>/ba-incident/</code> at the end.</dd>
         <dt><code>backups</code></dt>
         <dd>When and where to copy the database. See <a href="ba-incident-backups.html">Backups</a>.</dd>
         <dt><code>mcp</code></dt>
@@ -174,6 +178,26 @@ public_statuses:
       </dl>
       <p><code>public_statuses</code> can rename <code>investigating</code>, <code>identified</code>, <code>monitoring</code> and <code>resolved</code>. A status with an empty name is not in the messages.</p>
       <p>ba-incident checks the receivers every minute, and the page tells which ones cannot work.</p>
+
+      <h2 id="tasks">Reminders</h2>
+      <p>From version 0.18.0, an alert reminds the team of <a href="ba-incident.html#tasks">what to do next</a> once its last day has passed. It goes to all the <code>servers</code>. Everything here is optional:</p>
+      <pre tabindex="0" aria-label="Settings of the reminders"><code>tasks:
+  level: low
+  labels:
+    team: infra
+  remind_at: "09:00"
+  timezone: Europe/Paris
+external_url: https://incidents.example.com</code></pre>
+      <dl class="fields">
+        <dt><code>level</code> <span>default: low</span></dt>
+        <dd><code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, or <code>none</code> for no reminder.</dd>
+        <dt><code>labels</code></dt>
+        <dd>Added to the ones of the alert: <code>alertname</code>, <code>level</code>, <code>person</code>, <code>incident</code> and <code>task</code>. The two last ones are numbers.</dd>
+        <dt><code>remind_at</code> <span>default: "09:00"</span></dt>
+        <dd>When the alert starts, the day after the last one. Keep the quotes.</dd>
+        <dt><code>timezone</code> <span>default: the one of the machine</span></dt>
+        <dd>Where the days start and end, such as <code>Europe/Paris</code>. In a container, the default is UTC.</dd>
+      </dl>
 
       <h2 id="actions">Actions</h2>
       <p>From version 0.13.0, the open incidents can show the runs of <a href="ba-action.html">ba-action</a> that wait for an <a href="ba-incident.html#actions">approval</a>.</p>
