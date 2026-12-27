@@ -67,6 +67,15 @@ section { padding-block: 3rem; }
 .button { padding: 0.65rem 1.2rem; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
 .button:hover { text-decoration: underline; }
 
+/* The numbers come from github.js: their place is kept until then. */
+.github { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; max-width: 40rem; margin: 2rem 0 0; padding: 0; overflow: hidden; background: var(--line); border: 1px solid var(--line); border-radius: 6px; list-style: none; }
+.github a { display: block; height: 100%; padding: 0.6rem 1rem; background: var(--bg); color: var(--ink); text-decoration: none; }
+.github a:hover { background: var(--panel); }
+.github a:focus-visible { outline-offset: -3px; }
+.github span { color: var(--muted); font-size: 0.875rem; }
+.github strong { display: block; min-height: 1.6em; font-family: var(--mono); }
+@media (min-width: 40rem) { .github { grid-template-columns: repeat(4, 1fr); } }
+
 .life { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
 .life > * { min-width: 0; margin: 0; }
 pre { padding: 1.25rem; overflow-x: auto; background: var(--panel); border-radius: 6px; font: 0.875rem/1.65 var(--mono); }
