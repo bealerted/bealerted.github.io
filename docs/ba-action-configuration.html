@@ -186,6 +186,8 @@ web:
         <dd>How long the <a href="ba-action.html#approval">audit log</a> keeps who approved or refused a run, from version 0.16.0. <code>0</code> records nothing, and removes what it has.</dd>
         <dt><code>accounts</code></dt>
         <dd>Who can log in. See <a href="#accounts">Accounts</a>.</dd>
+        <dt><code>on_behalf_of</code></dt>
+        <dd>The accounts of ba-dashboard and ba-incident, from version 0.18.0. See <a href="#behalf">Answers from other programs</a>.</dd>
         <dt><code>mcp</code></dt>
         <dd>The access of the <a href="ai-assistants.html">AI assistants</a>, which only read here, from version 0.16.0. <code>enabled: false</code> refuses them.</dd>
         <dt><code>web</code></dt>
@@ -213,7 +215,7 @@ web:
         <dt><code>check</code></dt>
         <dd>Look at the effect of each run. See <a href="#check">Check</a>.</dd>
         <dt><code>approval</code> <span>default: false</span></dt>
-        <dd>Wait for the <a href="ba-action.html#approval">approval</a> of someone before each run.</dd>
+        <dd>Wait for the <a href="ba-action.html#approval">approval</a> of someone before each run. From version 0.18.0, a number asks <a href="ba-action.html#people">several people</a>, such as <code>2</code>, and <code>10</code> at most.</dd>
         <dt><code>hours</code> <span>default: always</span></dt>
         <dd>When the action can run: a list with the format of the <code>time_intervals</code> of Alertmanager. One that matches is enough. Without <code>location</code>, the hours are in UTC. A night needs two <code>times</code>, before and after midnight.</dd>
         <dt><code>limits</code></dt>
@@ -301,6 +303,20 @@ web:
       <h2 id="accounts">Accounts</h2>
       <p>The <a href="ba-dashboard-configuration.html#accounts">settings</a> are the same as in ba-dashboard. An <code>editor</code> approves or refuses the actions, a <code>viewer</code> only reads.</p>
       <p>A file with <code>approval</code> is refused without accounts, or without the <code>basic_auth_users</code> of <code>web</code>: otherwise, anyone who opens the page could approve.</p>
+
+      <h3 id="behalf">Answers from other programs</h3>
+      <p>ba-dashboard and ba-incident log in with their own account, and give the name of the person who answers. From version 0.18.0, name these accounts:</p>
+      <pre tabindex="0" aria-label="The accounts of other programs in ba-action"><code>accounts:
+  users:
+    - { name: alice, password_hash: "$2b$12$…", role: editor }
+    - { name: dashboard, password_hash: "$2b$12$…", role: editor }
+on_behalf_of: [dashboard]</code></pre>
+      <ul>
+        <li>Only these accounts can then approve for someone else, and they cannot approve without a name.</li>
+        <li>Without <code>on_behalf_of</code>, any <code>editor</code> can give another name, but only for the actions that need one approval. With several, one person could agree under several names.</li>
+        <li>Anyone can still refuse a run, as this is always safe.</li>
+        <li>Without <code>on_behalf_of</code> and <a href="ba-dashboard-configuration.html#accounts">single sign-on</a>, a file is refused if an action needs more people than the <code>users</code> with the role <code>editor</code>.</li>
+      </ul>
 
       <h2 id="reload">Reload</h2>
       <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. A command that runs is not stopped.</p>

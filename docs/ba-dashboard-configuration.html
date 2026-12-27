@@ -291,7 +291,7 @@ web:
         <dt><code>url</code> <span>required</span></dt>
         <dd>Address of ba-action.</dd>
         <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>tls</code>, <code>headers</code>, <code>timeout</code></dt>
-        <dd>How to connect, as for a server. The account is one of the <code>accounts</code> of ba-action, with the role <code>editor</code>.</dd>
+        <dd>How to connect, as for a server. The account is one of the <code>accounts</code> of ba-action, with the role <code>editor</code>. If an action needs <a href="ba-action.html#people">several people</a>, add it to <a href="ba-action-configuration.html#behalf"><code>on_behalf_of</code></a> in ba-action.</dd>
       </dl>
       <p>The file is refused without <a href="#accounts">accounts</a>, or without the <code>basic_auth_users</code> of <code>web</code>: otherwise, anyone who opens the page could approve. With <code>read_only</code>, it is accepted: the page only shows what waits.</p>
 
