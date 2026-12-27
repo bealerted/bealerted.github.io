@@ -56,7 +56,7 @@
       <p>ba-inventory is a single program with a single YAML file. It stores nothing.</p>
 
       <h2 id="install">Installation</h2>
-      <p>ba-inventory must reach your services and, for the latest versions, the vulnerabilities and the end of the maintenance, <code>api.github.com</code>, <code>api.osv.dev</code> and <code>endoflife.date</code>. With a proxy, set <code>HTTPS_PROXY</code> and <code>NO_PROXY</code> in its environment.</p>
+      <p>ba-inventory must reach your services and, for the latest versions, the vulnerabilities and the end of the maintenance, <code>api.github.com</code>, <code>api.osv.dev</code> and <code>endoflife.date</code>, or the servers that you choose. With a proxy, set <code>HTTPS_PROXY</code> and <code>NO_PROXY</code> in its environment.</p>
       <h3 id="package">Debian and RPM packages</h3>
       <p>The package <code>ba-utils</code> has the service. It can be on another machine than bealerted. Install it as in <a href="installation.html#packages">Installation</a>, then:</p>
       <ol>
@@ -135,6 +135,8 @@ web:
         <dd>How often the latest versions, the vulnerabilities and the dates of the maintenance are read, at least <code>1m</code>. After a failure, they are read again after 10 minutes, or sooner if this interval is shorter.</dd>
         <dt id="github"><code>github</code></dt>
         <dd>How to connect to GitHub. Without a token, GitHub accepts 60 requests per hour. Create one without any permission, and give its file in <code>bearer_token_file</code>. For GitHub Enterprise, <code>url</code> is the address of its API.</dd>
+        <dt><code>sources</code></dt>
+        <dd>How to connect to the other servers that have the latest versions, from version 0.17.0. See <a href="#sources">below</a>.</dd>
         <dt><code>osv</code></dt>
         <dd>How to connect to OSV. <code>url</code> is for a copy of it.</dd>
         <dt><code>endoflife</code></dt>
@@ -206,14 +208,56 @@ web:
       <dl class="fields">
         <dt><code>github</code></dt>
         <dd>Repository of the project, such as <code>grafana/grafana</code>. Its 100 most recent releases are read, or its tags if it has none.</dd>
+        <dt><code>gitlab</code></dt>
+        <dd>From version 0.17.0. A project of gitlab.com, such as <code>gitlab-org/gitlab-runner</code>, or the address of a project on another server, such as <code>https://gitlab.example.com/group/project</code>.</dd>
+        <dt><code>gitea</code></dt>
+        <dd>From version 0.17.0. The address of a repository on a server with Gitea or Forgejo, such as <code>https://codeberg.org/forgejo/forgejo</code>.</dd>
+        <dt><code>image</code></dt>
+        <dd>From version 0.17.0. The name of a Docker image, without any tag, such as <code>redis</code>, <code>grafana/grafana</code> or <code>quay.io/prometheus/prometheus</code>. Its tags are read. See <a href="#images">below</a>.</dd>
         <dt><code>url</code>, <code>json</code> and the others</dt>
-        <dd>Instead of <code>github</code>, an address as for the version that runs. It can give several versions: in <code>json</code>, <code>*</code> means all the elements of a list, such as <code>*.version</code>.</dd>
+        <dd>Instead of the previous ones, an address as for the version that runs. It can give several versions: in <code>json</code>, <code>*</code> means all the elements of a list, such as <code>*.version</code>.</dd>
         <dt><code>pattern</code></dt>
         <dd>Only the versions that it matches count. It is useful to stay on a branch, or for a repository with several programs.</dd>
         <dt><code>prereleases</code> <span>default: false</span></dt>
         <dd>Also use the versions such as <code>2.0.0-rc.1</code>.</dd>
       </dl>
       <p><code>1.2</code> is the same as <code>v1.2.0</code>. What a distribution adds, such as <code>-1.el9</code>, does not count.</p>
+
+      <h4 id="images">Tags of an image</h4>
+      <p>An image has many tags for the same version. Without <code>pattern</code>, only those that are a whole version count: <code>1.2.3</code> or <code>v1.2</code>, but not <code>1.2.3-alpine</code>, <code>20261227</code> or <code>1</code>. To choose others:</p>
+      <pre tabindex="0" aria-label="Choose the tags of an image"><code>services:
+  - name: sonarr
+    version:
+      url: http://sonarr:8989/api/v3/system/status
+      json: version
+    latest:
+      image: lscr.io/linuxserver/sonarr
+      pattern: '^(4\.[0-9.]+)$'   # It has an old tag, 5.14.</code></pre>
+      <p>The highest number is the latest version. If an old tag is higher than the current versions, as here, leave it out with <code>pattern</code>.</p>
+
+      <h4 id="sources">Tokens and other settings of these servers</h4>
+      <p>A public project needs nothing. For the others, or for a server with its own certificates, add the server to <code>sources</code>:</p>
+      <pre tabindex="0" aria-label="Servers that need a token or a password"><code>sources:
+  - url: https://gitlab.example.com
+    bearer_token_file: gitlab-token
+  - url: https://registry.example.com
+    basic_auth:
+      username: reader
+      password_file: registry-password
+    token_server: gitlab.example.com
+  - url: https://docker.io   # Docker Hub.
+    basic_auth:
+      username: example
+      password_file: docker-token</code></pre>
+      <dl class="fields">
+        <dt><code>url</code> <span>required</span></dt>
+        <dd>Address of the server, with its path if GitLab is behind one. An address with <code>http</code> is also how to use a registry without HTTPS.</dd>
+        <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>headers</code>, <code>tls</code>, <code>timeout</code></dt>
+        <dd>How to connect. A registry often needs <code>basic_auth</code>, with a token as the password. For GitLab, the token needs the right <code>read_api</code>. The default <code>timeout</code> is <code>30s</code>.</dd>
+        <dt><code>token_server</code></dt>
+        <dd>Some registries want the password at another host, which gives a token. ba-inventory never sends it there by itself: its error tells the name of this host, to write here if you trust it. Docker Hub does not need it.</dd>
+      </dl>
+      <p>What identifies you only goes to the server of <code>url</code>. If a server answers that it received too many requests, ba-inventory waits until the time that it gives, for one hour at most.</p>
 
       <h3 id="vulnerabilities">Vulnerabilities</h3>
       <pre tabindex="0" aria-label="Vulnerabilities of a program in Go"><code>services:
