@@ -152,6 +152,16 @@ actions:
       </ul>
       <p>The same buttons can be in <a href="#needs">ba-dashboard and ba-incident</a>.</p>
 
+      <h3 id="people">Several people</h3>
+      <p>From version 0.18.0, <code>approval: 2</code> asks two different people before each run, for the most dangerous actions. You can ask up to 10.</p>
+      <ul>
+        <li>The page shows how many approvals are given, and by whom. Nobody can approve twice.</li>
+        <li>One refusal stops the run, even after an approval.</li>
+        <li>ba-action looks at the conditions again with the last approval, and the action runs only once.</li>
+        <li>The approvals start again if another alert comes, if the conditions are no longer met, or if ba-action restarts.</li>
+      </ul>
+      <p>ba-action knows people by their name, with or without capital letters. Give each person the same name in all your programs, and avoid shared accounts. To approve from ba-dashboard or ba-incident, name their accounts in <a href="ba-action-configuration.html#behalf"><code>on_behalf_of</code></a>.</p>
+
       <h2 id="alerts">Alerts</h2>
       <p>ba-action sends two alerts to its <code>servers</code>:</p>
       <div class="table" tabindex="0" role="region" aria-label="Alerts of ba-action">

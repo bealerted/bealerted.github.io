@@ -149,7 +149,7 @@ level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value
         <li>if the rule replaces a label of the series, the original value is kept with the prefix <code>exported_</code>;</li>
         <li>an empty label in the rule removes the label of the series.</li>
       </ul>
-      <p>For a query on logs, <code>stats_result</code> holds the name of the result of the <code>stats</code> pipe.</p>
+      <p>For a query on VictoriaLogs, <code>stats_result</code> holds the name of the result of the <code>stats</code> pipe.</p>
 
       <h2 id="time">Time of the queries</h2>
       <p>Groups start at different times, to avoid sending every query at once. When a group takes longer than its interval, the evaluations that it missed are skipped, with a warning.</p>
@@ -159,7 +159,7 @@ level=INFO msg="alert firing" group=api rule=HighLatency labels="map[...]" value
           <thead><tr><th scope="col">Type</th><th scope="col"><code>eval_delay</code></th><th scope="col"><code>eval_alignment</code></th></tr></thead>
           <tbody>
             <tr><td><code>victoriametrics</code>, <code>victorialogs</code></td><td>30s</td><td>true</td></tr>
-            <tr><td><code>prometheus</code></td><td>0s</td><td>false</td></tr>
+            <tr><td><code>prometheus</code>, <code>loki</code></td><td>0s</td><td>false</td></tr>
           </tbody>
         </table>
       </div>

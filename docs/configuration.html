@@ -302,6 +302,8 @@ storage:
         <dd>The single message for an <a href="alertmanager.html#unstable">alert that keeps starting and ending</a>, from version 0.16.0. Without it, each start and each end is notified.</dd>
         <dt><code>alert_graphs</code></dt>
         <dd>The <a href="web-interface.html#graph">graph of an alert</a>, from version 0.16.0.</dd>
+        <dt><code>rule_trials</code></dt>
+        <dd>The page <a href="web-interface.html#try">Try a rule</a>, from version 0.18.0. An <code>editor</code> can run any query with it, on all your data sources.</dd>
         <dt><code>noisy_alerts</code></dt>
         <dd>The page <a href="web-interface.html#noisy">Noisy alerts</a>, from version 0.16.0. It needs the history.</dd>
         <dt><code>audit_log</code></dt>
@@ -326,6 +328,7 @@ storage:
             <tr><td><code>victoriametrics</code></td><td>VictoriaMetrics</td><td><a href="https://docs.victoriametrics.com/victoriametrics/metricsql/">MetricsQL</a></td></tr>
             <tr><td><code>victorialogs</code></td><td>VictoriaLogs</td><td><a href="https://docs.victoriametrics.com/victorialogs/logsql/">LogsQL</a></td></tr>
             <tr><td><code>prometheus</code></td><td>Prometheus</td><td><a href="https://prometheus.io/docs/prometheus/latest/querying/basics/">PromQL</a></td></tr>
+            <tr><td><code>loki</code>, from version 0.18.0</td><td><a href="rules.html#loki">Loki</a></td><td><a href="https://grafana.com/docs/loki/latest/query/">LogQL</a></td></tr>
           </tbody>
         </table>
       </div>
@@ -334,13 +337,13 @@ storage:
           <dt><code>name</code> <span>required</span></dt>
           <dd>Unique name. Rule groups use it to choose their data source.</dd>
           <dt><code>type</code> <span>required</span></dt>
-          <dd><code>victoriametrics</code>, <code>victorialogs</code> or <code>prometheus</code>.</dd>
+          <dd><code>victoriametrics</code>, <code>victorialogs</code>, <code>prometheus</code> or <code>loki</code>.</dd>
           <dt><code>url</code> <span>required</span></dt>
           <dd>Address of the server, starting with <code>http://</code> or <code>https://</code>. It can have a path prefix, but not credentials. A <a href="#discovery">service discovery</a> can replace it.</dd>
           <dt><code>timeout</code> <span>default: 30s</span></dt>
           <dd>Maximum duration of a query.</dd>
           <dt><code>headers</code></dt>
-          <dd>List of HTTP headers added to every query, such as <code>"AccountID: 1"</code>.</dd>
+          <dd>List of HTTP headers added to every query, such as <code>"AccountID: 1"</code>, or <code>"X-Scope-OrgID: shop"</code> for a tenant of Loki.</dd>
           <dt><code>basic_auth</code></dt>
           <dd>Basic authentication, see below.</dd>
           <dt><code>bearer_token</code></dt>

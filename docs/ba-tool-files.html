@@ -93,12 +93,12 @@ files: 3, errors: 1, warnings: 0, other YAML files: 7</code></pre>
       <pre tabindex="0" aria-label="Step of GitHub Actions"><code>- uses: actions/checkout@v6
 - run: &gt;
     docker run --rm -v "$PWD:/files:ro" -w /files --entrypoint ba-tool
-    ghcr.io/bealerted/bealerted:0.17.0 check-all --allow-missing --output github</code></pre>
+    ghcr.io/bealerted/bealerted:0.18.0 check-all --allow-missing --output github</code></pre>
       <p>On GitLab, <code>--output gitlab</code> writes a Code Quality report, for the merge request. The log of the job has the problems too:</p>
       <pre tabindex="0" aria-label="Job of GitLab CI"><code>check-files:
   image: alpine
   before_script:
-    - wget -qO- https://github.com/bealerted/bealerted/releases/download/v0.17.0/ba-utils_v0.17.0_linux_amd64.tar.gz | tar -xz -C /tmp ./ba-tool
+    - wget -qO- https://github.com/bealerted/bealerted/releases/download/v0.18.0/ba-utils_v0.18.0_linux_amd64.tar.gz | tar -xz -C /tmp ./ba-tool
   script:
     - /tmp/ba-tool check-all --allow-missing --output gitlab &gt; codequality.json
   artifacts:
@@ -126,7 +126,7 @@ ba-tool lint-rules 'rules/*.yml'</code></pre>
           </tbody>
         </table>
       </div>
-      <p>These are only advice: a rule without any remark can still be a bad one, and some alerts are right to fire for a single event. In LogsQL, only <code>level</code> and <code>description</code> are looked for. Once the alerts fire, the <a href="web-interface.html#noisy">noisy alerts</a> of the interface tell what really disturbs you.</p>
+      <p>These are only advice: a rule without any remark can still be a bad one, and some alerts are right to fire for a single event. In LogsQL and LogQL, only <code>level</code> and <code>description</code> are looked for. Once the alerts fire, the <a href="web-interface.html#noisy">noisy alerts</a> of the interface tell what really disturbs you.</p>
       <p><code>--disable level,for</code> turns checks off for all the rules. A comment does it for a rule, a group or a file, just before it or on one of its lines. Prometheus and vmalert do not see it:</p>
       <pre tabindex="0" aria-label="Turn checks off for a rule"><code># ba-tool: ignore for, single_event - each lost backup needs someone
 - alert: BackupFailed

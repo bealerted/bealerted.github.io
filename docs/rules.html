@@ -108,6 +108,7 @@
       <p>Without it, bealerted uses the only data source that matches:</p>
       <ul>
         <li>groups with <code>type: vlogs</code> use the <code>victorialogs</code> one;</li>
+        <li>groups with <code>type: loki</code> use the <code>loki</code> one;</li>
         <li>other groups use the <code>victoriametrics</code> or <code>prometheus</code> one;</li>
         <li>if the configuration has a single data source, groups without a type use it, whatever it is.</li>
       </ul>
@@ -115,6 +116,24 @@
 
       <h2 id="logs">Rules on logs</h2>
       <p>A LogsQL expression must end with a value for each series, so it needs a <a href="https://docs.victoriametrics.com/victorialogs/logsql/#stats-pipe"><code>stats</code> pipe</a>, which must not group by <code>_time</code>. Without a time filter such as <code>_time:5m</code>, the query covers the last evaluation interval.</p>
+
+      <h3 id="loki">Loki</h3>
+      <p>From version 0.18.0, bealerted also evaluates the rules of the <a href="https://grafana.com/docs/loki/latest/alert/">ruler of Loki</a>, in <a href="https://grafana.com/docs/loki/latest/query/">LogQL</a>. Your files do not change, unless you have several data sources: then add <code>datasource</code> to their groups.</p>
+      <pre tabindex="0" aria-label="Rule on the logs of Loki"><code>groups:
+  - name: shop
+    datasource: loki
+    rules:
+      - alert: TooManyErrors
+        expr: sum by (app) (rate({env="production"} |= "error" [5m])) &gt; 10
+        for: 5m</code></pre>
+      <ul>
+        <li>The expression must give numbers, such as those of <code>rate</code> or <code>count_over_time</code>, not log lines.</li>
+        <li>It is checked before the start, by <a href="ba-tool-files.html"><code>ba-tool check</code></a> too. The experimental <code>variants</code> is refused.</li>
+        <li>If your Loki has several tenants, give yours to the <a href="configuration.html#datasources">data source</a>, or to a group, with <code>headers: ["X-Scope-OrgID: shop"]</code>. In the ruler, it is the name of the directory of the rules.</li>
+        <li>An error or a partial answer of Loki never ends an alert.</li>
+        <li>The recording rules are written to the <code>remote_write</code> of bealerted, not to the one of the ruler.</li>
+      </ul>
+      <p>When bealerted has your rules, remove them from the ruler. Otherwise, both send the alerts.</p>
 
       <h2 id="groups">Group settings</h2>
         <dl class="fields">
@@ -125,7 +144,7 @@
           <dt><code>datasource</code></dt>
           <dd>Name of the data source.</dd>
           <dt><code>type</code></dt>
-          <dd><code>prometheus</code> for metrics or <code>vlogs</code> for logs, as in vmalert.</dd>
+          <dd><code>prometheus</code> for metrics or <code>vlogs</code> for the logs of VictoriaLogs, as in vmalert, or <code>loki</code>.</dd>
           <dt><code>interval</code></dt>
           <dd>Time between two evaluations.</dd>
           <dt><code>labels</code></dt>

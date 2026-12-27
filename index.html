@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BeAlerted: open source alerting for Prometheus and VictoriaMetrics</title>
-  <meta name="description" content="Open source alerting for Prometheus, VictoriaMetrics and VictoriaLogs. Evaluates your rules and notifies people, in place of vmalert and Alertmanager, with other programs for the work around the alerts.">
+  <meta name="description" content="Open source alerting for Prometheus, VictoriaMetrics, VictoriaLogs and Loki. Evaluates your rules and notifies people, in place of vmalert and Alertmanager, with other programs for the work around the alerts.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="BeAlerted">
-  <meta property="og:description" content="Open source alerting for Prometheus, VictoriaMetrics and VictoriaLogs. Evaluates your rules and notifies people.">
+  <meta property="og:description" content="Open source alerting for Prometheus, VictoriaMetrics, VictoriaLogs and Loki. Evaluates your rules and notifies people.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
@@ -106,7 +106,7 @@ receivers:
         <div>
           <h3>Evaluate rules</h3>
           <ul>
-            <li><a href="docs/configuration.html#datasources">VictoriaMetrics, VictoriaLogs and Prometheus</a>, each in its own query language.</li>
+            <li><a href="docs/configuration.html#datasources">VictoriaMetrics, VictoriaLogs, Prometheus and Loki</a>, each in its own query language.</li>
             <li><a href="docs/rules.html">Alerting and recording rules</a> written for Prometheus or vmalert.</li>
             <li><a href="docs/templates.html">Templates</a> with the functions of both.</li>
             <li><a href="docs/unit-tests.html">Unit tests</a> of rules, with the files of promtool and vmalert-tool.</li>
@@ -170,11 +170,11 @@ receivers:
       <h2 id="road-title">Roadmap</h2>
       <p>bealerted now replaces vmalert and Alertmanager, and all the planned programs are published. The next features are:</p>
       <ol>
-        <li><a href="docs/ba-action.html">ba-action</a>. The approval of two people for the most dangerous actions.</li>
-        <li><a href="docs/get-started.html">bealerted</a>. Try a rule in ba-ui: its graph, and how often it would have fired this week.</li>
-        <li><a href="docs/ba-incident.html">ba-incident</a>. What to do next, with a person, a date and a reminder.</li>
-        <li><a href="docs/ba-inventory.html">ba-inventory</a>. The release notes of all the versions between yours and the latest one.</li>
-        <li><a href="docs/ba-tool.html">ba-tool</a>. Search the history of the alerts, with an export to CSV or JSON.</li>
+        <li><a href="docs/ba-action.html">ba-action</a>. Several steps, which stop at the first error.</li>
+        <li><a href="docs/ba-action.html">ba-action</a>. An action started by hand, by someone who has the right.</li>
+        <li><a href="docs/ba-display.html">ba-display</a>. Several screens in turn, and back at once to the one with a serious alert.</li>
+        <li><a href="docs/ba-display.html">ba-display</a>. A value or a small graph from your metrics.</li>
+        <li><a href="docs/ba-incident.html">ba-incident</a>. Statistics: how many incidents, how long, and which alerts come back the most.</li>
       </ol>
       <p class="more">See the <a href="roadmap.html">whole roadmap</a>, in order of priority.</p>
     </section>

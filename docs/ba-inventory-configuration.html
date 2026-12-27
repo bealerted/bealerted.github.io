@@ -135,6 +135,8 @@ web:
         <dd>How often the latest versions, the vulnerabilities and the dates of the maintenance are read, at least <code>1m</code>. After a failure, they are read again after 10 minutes, or sooner if this interval is shorter.</dd>
         <dt id="github"><code>github</code></dt>
         <dd>How to connect to GitHub. Without a token, GitHub accepts 60 requests per hour. Create one without any permission, and give its file in <code>bearer_token_file</code>. For GitHub Enterprise, <code>url</code> is the address of its API.</dd>
+        <dt><code>release_notes</code> <span>default: true</span></dt>
+        <dd>Whether to show the <a href="ba-inventory.html#notes">release notes</a>, from version 0.18.0.</dd>
         <dt><code>sources</code></dt>
         <dd>How to connect to the other servers that have the latest versions, from version 0.17.0. See <a href="#sources">below</a>.</dd>
         <dt><code>osv</code></dt>

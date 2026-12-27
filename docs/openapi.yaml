@@ -696,6 +696,82 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
               example: the data source did not give the graph in 30s
+  /api/bealerted/v1/rule-trial:
+    post:
+      tags: [bealerted]
+      operationId: tryRule
+      summary: When a rule would have fired
+      description: |
+        From version 0.18.0. bealerted evaluates the expression in the past. It creates no alert, writes
+        nothing and sends no notification. This needs the role `editor`, as any query can be sent.
+
+        ```sh
+        curl http://localhost:8880/api/bealerted/v1/rule-trial \
+          -d '{"expr": "latency > 0.5", "for": "5m", "datasource": "metrics", "range": "7d"}'
+        ```
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expr, range]
+              properties:
+                expr: {type: string, example: latency > 0.5}
+                for: {type: string, description: 'Up to `7d`', example: 5m}
+                keepFiringFor: {type: string, description: 'Up to `7d`', example: 10m}
+                range: {type: string, description: 'How far in the past, from `1h` to `7d`', example: 7d}
+                datasource: {type: string, description: Name of a data source. Either this or a group is required, example: metrics}
+                group: {type: string, description: 'Name of a group, to use its data source, interval, headers and parameters'}
+                file: {type: string, description: 'File of this group, as in `/api/v1/rules`'}
+      responses:
+        '200':
+          description: When it would have fired, and the values for a graph
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RuleTrial'}
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: 'invalid range "8d", want a duration from 1h to 1w, such as 2h'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404':
+          description: This bealerted has no rule, or the configuration disables the feature `rule_trials`
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: this bealerted does not evaluate rules, it only receives alerts
+            text/plain:
+              schema: {type: string}
+              example: the feature rule_trials is disabled in the configuration
+        '422':
+          description: The expression is invalid or gives too many alerts, or the data source or the group does not exist
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: 'no data source "other"'
+        '502':
+          description: The data source does not answer, or refuses the query
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: 'data source "metrics": HTTP status 503 Service Unavailable'
+        '503':
+          description: Another rule is being tried
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: another rule is being tried, try again later
+        '504':
+          description: All the queries take more than one minute
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: 'the data source did not answer all the queries in 1m: choose a shorter period, or a simpler expression'
   /api/bealerted/v1/noisy-alerts:
     get:
       tags: [bealerted]
@@ -1192,6 +1268,42 @@ components:
               labels: {$ref: '#/components/schemas/Labels'}
               values: {type: array, items: {type: number, nullable: true}, description: 'Null if there is no value at this time'}
         partial: {type: boolean, description: 'Whether some data is missing, because a part of the data source is not available'}
+    RuleTrial:
+      allOf:
+        - $ref: '#/components/schemas/AlertGraph'
+        - type: object
+          required: [total, interval, every, start, end, fired, alerts, short, failed, firings, periods]
+          properties:
+            graphError: {type: string, description: Why there is no value. The rest is still true}
+            total: {type: integer, description: How many series the expression has. Only 10 of them are in `series`}
+            keepFiringFor: {type: number, description: In seconds}
+            interval: {type: number, description: 'Interval of the rule, in seconds', example: 60}
+            every: {type: number, description: 'Time between two evaluations of the trial, in seconds. If it is longer than `interval`, short problems may be missed', example: 300}
+            start: {type: string, format: date-time, description: First evaluation of the period}
+            end: {type: string, format: date-time, description: Last evaluation of the period}
+            fired: {type: integer, description: How many times an alert would have fired, example: 12}
+            alerts: {type: integer, description: How many different alerts, example: 3}
+            short: {type: integer, description: How many times the expression did not match for as long as `for`}
+            failed: {type: integer, description: 'How many evaluations fail because of the rule, such as two series for the same alert'}
+            lastError: {type: string, description: Last error of these evaluations}
+            firings:
+              type: array
+              description: The last 200, the most recent first
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/TrialPeriod'
+                  - type: object
+                    required: [labels]
+                    properties:
+                      labels: {$ref: '#/components/schemas/Labels'}
+            periods: {type: array, items: {$ref: '#/components/schemas/TrialPeriod'}, description: When at least one alert would be active}
+    TrialPeriod:
+      type: object
+      required: [startsAt]
+      properties:
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time, description: Not there if it would still fire}
+        before: {type: boolean, description: Whether it had maybe started before}
     NoisyAlerts:
       type: object
       required: [from, partial, total, frequent, short, old, days]
@@ -1437,7 +1549,7 @@ components:
       required: [name, type, language, address, discovery, state, checkDuration, lastError, groups, rules, queries, failures, partial, lastFailure]
       properties:
         name: {type: string, example: metrics}
-        type: {type: string, enum: [victoriametrics, victorialogs, prometheus]}
+        type: {type: string, enum: [victoriametrics, victorialogs, prometheus, loki]}
         language: {type: string, example: MetricsQL}
         address: {type: string, description: Without its path and parameters, example: 'http://localhost:8428'}
         discovery:
