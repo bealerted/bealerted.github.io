@@ -102,6 +102,8 @@ web:
         <dd>How often each server is read, at least <code>1s</code>. The number of people who open the page changes nothing for the servers.</dd>
         <dt><code>group_by</code> <span>default: [alertname]</span></dt>
         <dd>Labels that make a card, unless someone chooses others on the page. With <code>[]</code>, all the alerts are in one card.</dd>
+        <dt><code>views</code></dt>
+        <dd>Choices of alerts with their own address, such as one for each team, from version 0.17.0. See <a href="#views">Views</a>.</dd>
         <dt id="read-only"><code>read_only</code> <span>default: false</span></dt>
         <dd>Refuse to create, change or end silences, to create incidents, and to approve actions.</dd>
         <dt><code>actions</code></dt>
@@ -140,6 +142,33 @@ web:
         <li>A bealerted that <strong>only evaluates rules</strong> shows its alerts, but has no silences.</li>
         <li>To use the <strong>Unix socket</strong> of the package of bealerted, add the user to its group with <code>sudo usermod -aG bealerted ba-dashboard</code>, then restart ba-dashboard. This group can also read the configuration of bealerted: prefer <code>http://localhost:8880</code> if this is a problem.</li>
       </ul>
+
+      <h2 id="views">Views</h2>
+      <p>From version 0.17.0, a <a href="ba-dashboard.html#views">view</a> gives a name to the filters that a team always uses:</p>
+      <pre tabindex="0" aria-label="Views of ba-dashboard"><code>views:
+  - name: database
+    title: Database team
+    matchers: [team="db"]
+    group_by: [alertname, cluster]
+  - name: serious
+    title: Serious in Paris
+    min_level: high
+    servers: [paris]</code></pre>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Lowercase letters, digits, <code>-</code> and <code>_</code>, different for each view. It is in the address: <code>/ba-dashboard/#/?view=database</code>.</dd>
+        <dt><code>title</code> <span>default: the name</span></dt>
+        <dd>Text of the link.</dd>
+        <dt><code>matchers</code></dt>
+        <dd>Labels of the alerts, in the syntax of the <a href="alertmanager.html">routes</a>. All of them must match.</dd>
+        <dt><code>min_level</code></dt>
+        <dd><code>critical</code>, <code>high</code>, <code>medium</code> or <code>low</code>: the view has neither the less serious alerts, nor those without a level.</dd>
+        <dt><code>servers</code></dt>
+        <dd>Only the alerts of these servers.</dd>
+        <dt><code>group_by</code> <span>default: the general one</span></dt>
+        <dd>Labels that make a card.</dd>
+      </dl>
+      <p>A view is not a protection: whoever opens the page still has all the alerts.</p>
 
       <h2 id="web">Protect the page</h2>
       <p>By default, only the machine of ba-dashboard can open the page. Whoever opens it can silence the alerts of all the servers, unless <code>read_only</code> is set. Before you open it to a team, add <a href="#accounts">accounts</a> and use HTTPS, here or on a proxy:</p>

@@ -81,6 +81,15 @@
       <p><em>Filter</em> accepts any text, or labels such as <code>team="db", host=~"db-.*"</code>. The operators are <code>=</code>, <code>!=</code>, <code>=~</code> and <code>!~</code>.</p>
       <p>The filters are in the address of the page: each team can keep its own link.</p>
 
+      <h2 id="views">Views</h2>
+      <p>From version 0.17.0, the <a href="ba-dashboard-configuration.html#views">configuration</a> can name the filters that each team always uses. The views are links above the alerts, with the number of alerts that fire in each one.</p>
+      <ul>
+        <li>Each view has its own address: keep it in your bookmarks, or share it. The title of the browser tab has the number of alerts of the view.</li>
+        <li>The page tells what the view chooses. Other filters can be added inside it, and are in the address too.</li>
+        <li>A view hides nothing: <em>All alerts</em> is always there, and a server that no longer answers is shown everywhere.</li>
+        <li>If a view was removed, its address shows all the alerts, and says it.</li>
+      </ul>
+
       <h2 id="silences">Silences</h2>
       <p>The button of a card, or of an alert, opens a silence that already has its labels and its servers. <em>Preview the alerts</em> shows those that match before you save.</p>
       <ul>
