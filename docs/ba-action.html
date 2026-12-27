@@ -131,6 +131,32 @@ actions:
         <li>In trial mode, nothing really ran, so there is no check, and the next action stays <em>Standby</em>.</li>
       </ul>
 
+      <h2 id="steps">Several steps</h2>
+      <p>Emptying a machine, restarting it and checking it are three commands. From version 0.19.0, an action can have <code>steps</code>, instead of a script that does it all:</p>
+      <pre tabindex="0" aria-label="An action with three steps"><code>actions:
+  - name: restart-machine
+    when:
+      - matchers: [alertname="KernelStuck"]
+    steps:
+      - title: Empty the machine
+        command: [/usr/local/bin/drain, node-1]
+        timeout: 10m
+      - title: Restart it
+        request:
+          url: https://machines.example.com/node-1/restart
+      - title: Check it
+        command: [/usr/local/bin/wait-for, node-1]
+        timeout: 15m</code></pre>
+      <ul>
+        <li>The steps run in order. The first one that fails, or whose result is unknown, stops the others.</li>
+        <li>The page shows the result and the output of each step.</li>
+        <li>All the steps are a single run: they need one approval, and count once for <code>runs</code> and for the <a href="#shared">limits</a>. The <a href="#effect">effect</a> is checked after the last one.</li>
+        <li>The next run starts again from the first step. So a step must be able to run twice.</li>
+        <li>The conditions are not looked at between two steps.</li>
+        <li>If ba-action is killed during a step, for example because the machine restarts, the result of the step is unknown. The next ones do not run, even after the restart.</li>
+      </ul>
+      <p>A normal stop of ba-action waits for the end of the run, with all its steps. The service of the package waits 5 minutes at most: for longer steps, set <code>TimeoutStopSec</code>.</p>
+
       <h2 id="hold">Hours and maintenances</h2>
       <p>From version 0.14.0, an action can wait for the right time. It is then <em>On hold</em>, and the page says why:</p>
       <ul>
