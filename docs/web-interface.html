@@ -90,7 +90,7 @@
         <dt>Home</dt>
         <dd>The current state in a few numbers, and the alerts of the last days. <a href="#home">What it counts</a>.</dd>
         <dt>Alerts</dt>
-        <dd>Active alerts, in the groups of your routes, with what mutes them. Without a <code>route</code>, they are in the groups of the rules, and the pending ones are there too. It also shows those that <a href="alertmanager.html#unstable">keep starting and ending</a>.</dd>
+        <dd>Active alerts, in the groups of your routes, with what mutes them. Without a <code>route</code>, they are in the groups of the rules, and the pending ones are there too. It also shows those that <a href="alertmanager.html#unstable">keep starting and ending</a>. The details of an alert have its <a href="#graph">graph</a>.</dd>
         <dt>History</dt>
         <dd>Alerts that are over, and those that fire. <a href="#history">How long they are kept</a>.</dd>
         <dt>Noisy alerts</dt>
@@ -131,6 +131,17 @@
         <dd>Share of each data source in the firing alerts of the rules, and in the rules. Only with at least two data sources.</dd>
       </dl>
       <p>The days and the receivers come from the history: they are not there if it is disabled. The receivers are counted from the version that brought this page.</p>
+
+      <h2 id="graph">Graph of an alert</h2>
+      <p>From version 0.16.0, the details of an alert have the button <b>Graph</b>, in the pages Alerts and History. It shows the values that the rule saw before, during and after the alert, and the time when it was active.</p>
+      <ul>
+        <li>If the rule compares its values with a number, such as <code>latency &gt; 0.5</code>, the graph has the values, even below the threshold, and a line for the threshold. Otherwise, it has the result of the whole expression.</li>
+        <li>bealerted reads the values from the data source of the rule, at the times when the group is evaluated, with its headers and parameters. Your browser needs no access to it.</li>
+        <li>Only the expressions of your rules are used, as they are now. There is no graph for an alert that another program sent, or whose rule was removed.</li>
+        <li>A long period has fewer values: the page tells how often there is one. Move over the graph, or use the arrow keys, to read them.</li>
+        <li>If the data source does not answer, its error replaces the graph.</li>
+      </ul>
+      <p>For one graph, Prometheus receives one query, and VictoriaMetrics or VictoriaLogs up to 60 small ones, because their range queries do not give the same values as the rule. Two graphs are read at the same time at most.</p>
 
       <h2 id="noisy">Noisy alerts</h2>
       <p>From version 0.16.0, this page finds the rules to improve, from the <a href="#history">history</a> of a period that you choose, 30 days by default. The alerts with the same name count together, in three lists of 20 at most:</p>

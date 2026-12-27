@@ -625,6 +625,77 @@ paths:
             text/plain:
               schema: {type: string}
               example: the feature unstable_alerts is disabled in the configuration
+  /api/bealerted/v1/alert-graph:
+    get:
+      tags: [bealerted]
+      operationId: getAlertGraph
+      summary: Values that a rule saw around an alert
+      description: |
+        From version 0.16.0. bealerted finds the rule with the labels `alertgroup` and `alertname`,
+        and reads the values from its data source. Only the expressions of the rules are evaluated.
+      parameters:
+        - name: label
+          in: query
+          required: true
+          description: Label of the alert, with its exact value. Repeat it for each label
+          schema: {type: array, items: {type: string}}
+          example: ['alertname="HighLatency"', 'alertgroup="api"', 'host="web1"']
+        - name: start
+          in: query
+          required: true
+          description: When the alert fired
+          schema: {type: string, format: date-time}
+        - name: end
+          in: query
+          description: When it ended. Without it, the alert still fires
+          schema: {type: string, format: date-time}
+        - name: range
+          in: query
+          description: Length of the graph, from `1m` to `31d`, with the start in the middle. Without it, the graph has the whole alert, and some time before and after
+          schema: {type: string}
+          example: 6h
+      responses:
+        '200':
+          description: The values, which have no series if the data source has none for this alert
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AlertGraph'}
+        '400':
+          description: Invalid label, start, end or range
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: invalid range, want a duration from 1m to 31d
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404':
+          description: No rule gives this alert, or the configuration disables the feature `alert_graphs`
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: 'no rule of this bealerted gives this alert: another program sent it, or the rule was changed or removed'
+            text/plain:
+              schema: {type: string}
+              example: the feature alert_graphs is disabled in the configuration
+        '502':
+          description: The data source does not answer, or refuses the query
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: 'data source "metrics": HTTP status 503 Service Unavailable'
+        '503':
+          description: Too many graphs are being read
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: too many graphs are being read, try again later
+        '504':
+          description: The data source takes more than 30 seconds
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: the data source did not give the graph in 30s
   /api/bealerted/v1/noisy-alerts:
     get:
       tags: [bealerted]
@@ -1091,6 +1162,36 @@ components:
         starts: {type: integer, description: Number of starts that make an alert unstable, example: 5}
         within: {type: number, description: 'Period of these starts, in seconds', example: 3600}
         calm: {type: number, description: 'Time without a change that makes it stable, in seconds', example: 1800}
+    AlertGraph:
+      type: object
+      required: [group, datasource, query, expr, from, step, points, series, partial]
+      properties:
+        group: {type: string}
+        datasource: {type: string}
+        query: {type: string, description: Expression of the rule, example: latency > 0.5}
+        expr: {type: string, description: Part of the expression whose values are given, example: latency}
+        threshold:
+          type: object
+          description: Not there if the expression does not compare its values with a number
+          required: [op, value, others]
+          properties:
+            op: {type: string, enum: ['>', '>=', '<', '<=', '==', '!=']}
+            value: {type: number, example: 0.5}
+            others: {type: boolean, description: Whether the rule also has other conditions}
+        for: {type: number, description: 'How long the rule waits before the alert fires, in seconds'}
+        from: {type: string, format: date-time, description: Time of the first value}
+        step: {type: number, description: 'Time between two values, in seconds', example: 60}
+        points: {type: integer, description: Number of values of each series}
+        series:
+          type: array
+          description: The series that give this alert, 10 at most
+          items:
+            type: object
+            required: [labels, values]
+            properties:
+              labels: {$ref: '#/components/schemas/Labels'}
+              values: {type: array, items: {type: number, nullable: true}, description: 'Null if there is no value at this time'}
+        partial: {type: boolean, description: 'Whether some data is missing, because a part of the data source is not available'}
     NoisyAlerts:
       type: object
       required: [from, partial, total, frequent, short, old, days]
