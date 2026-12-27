@@ -97,6 +97,16 @@
       </ul>
       <p>You can change the time and the level of the reminder, or turn it off, in the <a href="ba-incident-configuration.html#tasks">settings</a>. The metrics <code>ba_incident_open_tasks</code> and <code>ba_incident_late_tasks</code> count them.</p>
 
+      <h2 id="issues">Issues in GitHub, GitLab or Jira</h2>
+      <p>If your team follows its work in another tool, there is nothing to copy by hand. From version 0.19.0, <em>Create an issue</em> on an incident sends it there, and the log keeps the link.</p>
+      <ul>
+        <li><strong>You read the text first.</strong> It has the times, the names of the alerts, the review and what is still to do. Change what you want: nothing is sent before you accept.</li>
+        <li><strong>A public project gets less.</strong> The page tells who can read the project. If everyone can, the proposed text only has the times, and the title is the one for your customers.</li>
+        <li><strong>If the answer is lost</strong>, the page says <em>Maybe not created</em>. Look at the project, then try again if the issue is not there: ba-incident never does it alone, as it could exist twice.</li>
+        <li><strong>If it is refused</strong>, the page tells why and keeps your text.</li>
+      </ul>
+      <p>Only an <code>editor</code> can create an issue, and an <a href="ai-assistants.html">assistant</a> cannot. ba-incident does not follow the issue afterwards. See its <a href="ba-incident-configuration.html#issues">settings</a>.</p>
+
       <h2 id="statistics">Statistics</h2>
       <p>Are there more incidents than before, and which alerts cause them? From version 0.19.0, the page <em>Statistics</em> answers for the last 30 days, 90 days, 12 months, or the dates that you choose.</p>
       <ul>
