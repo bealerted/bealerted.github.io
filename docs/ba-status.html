@@ -56,7 +56,7 @@
       <h1>ba-status</h1>
       <p>ba-status is a page for your customers, on the internet or on your own network. It tells whether your products work. It follows your alerts, but never shows them.</p>
       <p>It exists from version 0.11.0. It only needs bealerted, and also accepts an Alertmanager.</p>
-      <img src="ba-status.png" width="1200" height="970" alt="A page of ba-status: some products are degraded, an incident with its public messages, the state of three products, and a button to be told when one of them works again.">
+      <img src="ba-status.png" width="1200" height="1366" alt="A page of ba-status: some products are degraded, an incident with its public messages, the state, the availability and the last 90 days of three products, and a button to be told when one of them works again.">
 
       <h2 id="start">Try it</h2>
       <ol>
@@ -86,6 +86,16 @@ products:
       </ul>
       <p>The page works without JavaScript. With it, the page follows the changes by itself, and shows the times of the customer. Programs can read the same content in <code>/api/ba-status/v1/status</code>, as JSON.</p>
 
+      <h2 id="history">The last 90 days</h2>
+      <p>From version 0.16.0, the page shows one bar for each of the last 90 days, and the availability of each product.</p>
+      <ul>
+        <li><strong>Readable without colors:</strong> a lower bar is a worse day. Below, a list has each day with a problem, and how long it lasted.</li>
+        <li><strong>Never better than the truth:</strong> the time when nobody knew the state, such as during a stop of ba-status, is <em>Unknown</em>. It does not count as available, nor as unavailable.</li>
+        <li><strong>Availability</strong> is the part of the known time when the product was not <em>Unavailable</em>. <em>Degraded</em> counts as available. It is rounded down: one bad minute is never 100%.</li>
+        <li><strong>A problem counts from its start</strong>, even if the page waited for the delay before it showed it.</li>
+      </ul>
+      <p>The days before the first start of this version have no data. Programs can read the same in <code>/api/ba-status/v1/history</code>. To show fewer days, or none, see <a href="ba-status-configuration.html#page"><code>history_days</code></a>.</p>
+
       <h2 id="depends">Products that need others</h2>
       <p>If the payments need the database, a problem of the database is also one of the payments. From version 0.15.0, you say it once:</p>
       <pre tabindex="0" aria-label="A product that needs another one"><code>products:
@@ -111,6 +121,7 @@ products:
         <li>The comment of a correction is for the team only.</li>
         <li>A correction lasts until the time that you choose, or until someone removes it.</li>
         <li>A correction to <em>Operational</em> always has an end. Otherwise, one that is forgotten would hide the next problem.</li>
+        <li id="past">From version 0.16.0, a correction can start in the past. If its end is also in the past, only the <a href="#history">last days</a> change, for example to remove a false alarm. <em>What the alerts told</em> undoes it. The products that depend on this one keep their own last days: correct them too.</li>
         <li>From version 0.16.0, the button <em>Audit log</em> of this page tells who corrected what, and when. It has nothing about the customers, who cannot read it.</li>
       </ul>
       <p>This needs <a href="ba-status-configuration.html#accounts">accounts</a>. Without any, nobody can correct the page.</p>

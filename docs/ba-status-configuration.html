@@ -77,7 +77,7 @@ journalctl -u ba-status</code></pre></li>
       <p>The volume <code>status</code> has the corrections and the subscriptions. In a container, <code>localhost</code> is the container itself: use the name or address of your bealerted. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-status.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-status</code>.</p>
 
       <h3 id="internet">On the internet</h3>
-      <p>Put a proxy with HTTPS in front of ba-status. The customers only need <code>/ba-status/</code>, <code>/api/ba-status/v1/status</code> and, with <a href="ba-status-subscriptions.html">subscriptions</a>, to send to <code>/ba-status/subscriptions</code>. Keep the rest for your own network: <code>/ba-status/team</code>, the other addresses of <code>/api/</code>, and <code>/metrics</code>, which has the names of your servers.</p>
+      <p>Put a proxy with HTTPS in front of ba-status. The customers only need <code>/ba-status/</code>, <code>/api/ba-status/v1/status</code>, <code>/api/ba-status/v1/history</code> and, with <a href="ba-status-subscriptions.html">subscriptions</a>, to send to <code>/ba-status/subscriptions</code>. Keep the rest for your own network: <code>/ba-status/team</code>, the other addresses of <code>/api/</code>, and <code>/metrics</code>, which has the names of your servers.</p>
 
       <h2 id="example">A complete example</h2>
       <pre tabindex="0" aria-label="Configuration of ba-status"><code>servers:
@@ -133,7 +133,7 @@ web:
         <dt><code>cluster</code></dt>
         <dd>The other instances. See <a href="#cluster">Several instances</a>.</dd>
         <dt><code>storage_path</code> <span>default: ba-status-data</span></dt>
-        <dd>Directory for the corrections, the subscriptions and the audit log. By default, it is next to the configuration, or <code>/var/lib/ba-status</code> for the service and the image.</dd>
+        <dd>Directory for the corrections, the <a href="ba-status.html#history">last days</a>, the subscriptions and the audit log. Without accounts, subscriptions nor cluster, ba-status starts even if it cannot write there: it warns, and a restart then forgets the last days. By default, it is next to the configuration, or <code>/var/lib/ba-status</code> for the service and the image.</dd>
         <dt><code>audit_retention</code> <span>default: 365d</span></dt>
         <dd>How long the <a href="ba-status.html#team">audit log</a> keeps the corrections of the team, from version 0.16.0. <code>0</code> records nothing, and removes what it has.</dd>
         <dt><code>mcp</code></dt>
@@ -189,8 +189,12 @@ web:
         <dd>A code such as <code>fr</code> or <code>pt-BR</code>. The dates follow it.</dd>
         <dt><code>public</code> <span>default: true</span></dt>
         <dd>Opens the page without a password, even if <code>web</code> or <code>accounts</code> have some. With <code>false</code>, it asks for one.</dd>
+        <dt><code>history_days</code> <span>default: 90</span></dt>
+        <dd>How many of the <a href="ba-status.html#history">last days</a> the page shows, 90 at most. <code>0</code> shows and remembers nothing. From version 0.16.0.</dd>
+        <dt><code>time_zone</code> <span>default: UTC</span></dt>
+        <dd>When these days start, such as <code>Europe/Paris</code>. From version 0.16.0.</dd>
         <dt><code>texts</code></dt>
-        <dd>The texts to replace, in the table below. Keep <code>{time}</code> and <code>{product}</code> where they are.</dd>
+        <dd>The texts to replace, in the table below. Keep <code>{time}</code>, <code>{percent}</code> and <code>{product}</code> where they are.</dd>
       </dl>
       <div class="table" tabindex="0" role="region" aria-label="Texts of the page">
         <table>
@@ -206,6 +210,9 @@ web:
             <tr><td><code>some_unknown</code></td><td>The state of some products is unknown</td></tr>
             <tr><td><code>since</code></td><td>since {time}</td></tr>
             <tr><td><code>outdated</code></td><td>This page is not up to date since {time}.</td></tr>
+            <tr><td><code>availability</code></td><td>Availability: {percent}</td></tr>
+            <tr><td><code>problem_days</code></td><td>Days with a problem</td></tr>
+            <tr><td><code>no_data</code></td><td>No data</td></tr>
             <tr><td><code>incidents</code></td><td>Incidents</td></tr>
             <tr><td><code>maintenances</code></td><td>Planned maintenances</td></tr>
             <tr><td><code>history</code></td><td>Resolved incidents</td></tr>
@@ -250,7 +257,7 @@ web:
   peers: [https://status-1.internal:8884, https://status-2.internal:8884]
   token_file: cluster-token</code></pre>
       <ul>
-        <li>Each instance reads the servers by itself. They share the corrections and the subscriptions.</li>
+        <li>Each instance reads the servers by itself. They share the corrections, the last days and the subscriptions, so they show the same availability.</li>
         <li>Only one instance tells a subscriber. If it stops or fails, the next one does it. If the instances cannot talk to each other, a subscriber may be told twice rather than never.</li>
         <li>What they share has the addresses of the subscribers. Use HTTPS or a private network between them, and never open <code>/api/cluster/</code> to the internet.</li>
         <li>The team logs in to one instance: the load balancer must keep each person on the same one.</li>
@@ -278,6 +285,8 @@ web:
         <dd>People who wait, by <code>product</code>.</dd>
         <dt><code>ba_status_subscription_messages_total</code></dt>
         <dd>Messages to them, by <code>result</code>: <code>sent</code>, <code>failed</code> or <code>unknown</code>. One that failed is sent again later, not one that is unknown: it may have arrived.</dd>
+        <dt><code>ba_status_availability_ratio</code></dt>
+        <dd>Availability of the <code>product</code> for the last days, from 0 to 1. Not for the internal products. From version 0.16.0.</dd>
         <dt><code>ba_status_cluster_peer_up</code></dt>
         <dd>1 if the instance <code>peer</code> answers, else 0.</dd>
         <dt><code>ba_status_cluster_position</code></dt>
