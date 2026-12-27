@@ -94,7 +94,7 @@
         <li>A request that fails is tried 5 times, then the replay stops with an error. What is already written stays: start it again, with a later <code>--from</code> or fewer rules.</li>
         <li>If the rule itself has an error at some times, such as a result over its <code>limit</code>, the others are written, and the exit code is <code>1</code>.</li>
       </ul>
-      <p>For VictoriaMetrics and VictoriaLogs, there is one query for each evaluation, the same as with <code>run</code>, so any rule works.</p>
+      <p>For VictoriaMetrics, VictoriaLogs and Loki, there is one query for each evaluation, the same as with <code>run</code>, so any rule works.</p>
       <p>For Prometheus, bealerted asks for many evaluations in one query. A few functions depend on the period of the query, such as <code>start()</code> and <code>end()</code>: rules that use them have other results than with <code>run</code>.</p>
 
       <h2 id="vmalert">Differences from vmalert</h2>

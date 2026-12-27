@@ -1549,7 +1549,7 @@ components:
       required: [name, type, language, address, discovery, state, checkDuration, lastError, groups, rules, queries, failures, partial, lastFailure]
       properties:
         name: {type: string, example: metrics}
-        type: {type: string, enum: [victoriametrics, victorialogs, prometheus]}
+        type: {type: string, enum: [victoriametrics, victorialogs, prometheus, loki]}
         language: {type: string, example: MetricsQL}
         address: {type: string, description: Without its path and parameters, example: 'http://localhost:8428'}
         discovery:

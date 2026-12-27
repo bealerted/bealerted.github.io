@@ -143,7 +143,7 @@
         <li>A long period has fewer values: the page tells how often there is one. Move over the graph, or use the arrow keys, to read them.</li>
         <li>If the data source does not answer, its error replaces the graph.</li>
       </ul>
-      <p>For one graph, Prometheus receives one query, and VictoriaMetrics or VictoriaLogs up to 60 small ones, because their range queries do not give the same values as the rule. Two graphs are read at the same time at most.</p>
+      <p>For one graph, Prometheus receives one query, and VictoriaMetrics, VictoriaLogs or Loki up to 60 small ones, because their range queries do not give the same values as the rule. Two graphs are read at the same time at most.</p>
 
       <h2 id="try">Try a rule</h2>
       <p>From version 0.18.0, you can know when a rule would have fired, before you deploy it. In the page Rules, choose <b>Try a rule</b>, or <b>Try with changes</b> in the details of a rule. Write an expression and a <code>for</code>, then choose a data source and a period: 24 hours, 3 days or 7 days.</p>
@@ -154,7 +154,7 @@
         <li>It creates no alert, writes nothing and sends no notification. The labels and the annotations of the rule are not used.</li>
         <li>The address has the expression: share it with your team.</li>
       </ul>
-      <p>bealerted evaluates the past with the same code as your rules, at each interval if it can. To protect the data source, it evaluates 21,000 times at most with Prometheus, and 2,100 times with VictoriaMetrics or VictoriaLogs, which receive one query for each. With an interval of one minute, this is each minute for 24 hours, but every 5 minutes for 7 days. The page tells it, as short problems may be missed: choose a shorter period to be sure.</p>
+      <p>bealerted evaluates the past with the same code as your rules, at each interval if it can. To protect the data source, it evaluates 21,000 times at most with Prometheus, and 2,100 times with VictoriaMetrics, VictoriaLogs or Loki, which receive one query for each. With an interval of one minute, this is each minute for 24 hours, but every 5 minutes for 7 days. The page tells it, as short problems may be missed: choose a shorter period to be sure.</p>
       <p>One rule is tried at a time, for one minute at most, and an expression that gives more than 500 alerts together is refused. With <a href="#access">accounts</a>, only an <code>editor</code> can try a rule, as any query can be sent. To turn it off, set <a href="configuration.html#features"><code>rule_trials</code></a> to <code>false</code>.</p>
 
       <h2 id="noisy">Noisy alerts</h2>

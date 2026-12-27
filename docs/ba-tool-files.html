@@ -126,7 +126,7 @@ ba-tool lint-rules 'rules/*.yml'</code></pre>
           </tbody>
         </table>
       </div>
-      <p>These are only advice: a rule without any remark can still be a bad one, and some alerts are right to fire for a single event. In LogsQL, only <code>level</code> and <code>description</code> are looked for. Once the alerts fire, the <a href="web-interface.html#noisy">noisy alerts</a> of the interface tell what really disturbs you.</p>
+      <p>These are only advice: a rule without any remark can still be a bad one, and some alerts are right to fire for a single event. In LogsQL and LogQL, only <code>level</code> and <code>description</code> are looked for. Once the alerts fire, the <a href="web-interface.html#noisy">noisy alerts</a> of the interface tell what really disturbs you.</p>
       <p><code>--disable level,for</code> turns checks off for all the rules. A comment does it for a rule, a group or a file, just before it or on one of its lines. Prometheus and vmalert do not see it:</p>
       <pre tabindex="0" aria-label="Turn checks off for a rule"><code># ba-tool: ignore for, single_event - each lost backup needs someone
 - alert: BackupFailed
