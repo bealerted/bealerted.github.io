@@ -102,7 +102,7 @@ servers:
         <li>The latest version must come from GitHub, GitLab, Gitea or Forgejo. A Docker image or another address has no notes.</li>
         <li>The texts are shown as the project wrote them, without any formatting. Nothing in them can run.</li>
       </ul>
-      <p>They are only read when someone opens the page, then kept for one hour at most. GitHub accepts few requests without a <a href="ba-inventory-configuration.html#settings">token</a>: give one if the page tells that it refuses. To turn the notes off, set <code>release_notes</code> to <code>false</code>.</p>
+      <p>They are read in advance, when a version changes and once a day, and only in memory. If the project does not answer, the page shows the last ones, with the error. For GitHub, this needs a <a href="ba-inventory-configuration.html#settings">token</a>. Without one, GitHub accepts few requests, so the notes are only read when someone opens the page. To turn the notes off, set <code>release_notes</code> to <code>false</code>.</p>
 
       <h2 id="vulnerabilities">Known vulnerabilities</h2>
       <p>ba-inventory looks for the versions that run in two places. Use both if you can:</p>
