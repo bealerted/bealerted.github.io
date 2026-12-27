@@ -83,6 +83,24 @@
         <li><strong>Nobody has to touch it:</strong> after an upgrade of ba-display, the screen loads its new version by itself.</li>
       </ul>
 
+      <h2 id="rotations">Several screens in turn</h2>
+      <p>From version 0.19.0, one television can show several screens, one after the other. A rotation has its own address, here <code>/ba-display/wall</code>:</p>
+      <pre tabindex="0" aria-label="A rotation of ba-display"><code>rotations:
+  - name: wall
+    screens:
+      - name: office
+        for: 1m
+      - name: web
+        for: 30s</code></pre>
+      <ul>
+        <li><strong>A critical alert comes first.</strong> The television goes at once to the screen that has it, and stays there until the alert ends. Then the screens turn again.</li>
+        <li><strong>If several screens have one</strong>, only these screens turn. A new critical alert brings its screen first.</li>
+        <li><strong>You choose what is serious</strong> with <a href="ba-display-configuration.html#rotation"><code>alert_level</code></a>. Muted alerts do not count.</li>
+        <li><strong>Each screen keeps its settings:</strong> its alerts, its theme and its pages. Its own address still works.</li>
+        <li><strong>The bottom of the screen</strong> says where the rotation is, such as <em>Screen 1 of 2</em>, or why it stays there.</li>
+      </ul>
+      <p>A television often turns itself off or shows a screen saver. The kiosk mode of its browser, or its own settings, prevents this: ba-display does not.</p>
+
       <h2 id="around">Incidents, maintenances and products</h2>
       <p>From version 0.17.0, a screen can also tell whether someone already works on the alerts. Add your <a href="ba-incident.html">ba-incident</a>, your <a href="ba-status.html">ba-status</a>, or both:</p>
       <pre tabindex="0" aria-label="ba-incident and ba-status in ba-display"><code>incidents:
