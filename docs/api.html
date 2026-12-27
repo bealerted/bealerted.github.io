@@ -54,6 +54,7 @@
           <li><a href="web-interface.html">Web interface</a></li>
           <li><a href="high-availability.html">High availability</a></li>
           <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="ai-assistants.html">AI assistants</a></li>
         </ul>
         <p>Reference</p>
         <ul>
@@ -165,6 +166,7 @@
       </ul>
 
       <h2 id="status">Web interface</h2>
+      <p>The address <code>/mcp</code> is for the <a href="ai-assistants.html">AI assistants</a>, from version 0.16.0.</p>
       <p><code>GET /api/ui/v1/home</code> has the numbers of the <a href="web-interface.html#home">home page</a>, for the last <code>days</code> in a time <code>zone</code>. <code>GET /api/ui/v1/history</code> has a page of the <a href="web-interface.html#history">history</a>, with <code>filter</code>, <code>word</code>, <code>state</code>, <code>from</code>, <code>to</code> and <code>limit</code>; its <code>next</code> is the <code>cursor</code> of the next page. <code>POST /api/ui/v1/receivers/test</code> sends a <a href="channels.html#test">test</a>. <code>GET /api/ui/v1/digests</code> has the <a href="digests.html">digests</a>, <code>GET /api/ui/v1/digests/preview?name=</code> the text of one, <code>POST /api/ui/v1/digests/send</code> sends it, and <code>POST /api/ui/v1/digests/test</code> sends it as a test. They may change with any version, so use the metrics and the <a href="ba-tool-files.html#test-receiver">command</a> in your own tools.</p>
 
       <h2 id="reload">Reload</h2>

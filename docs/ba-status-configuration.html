@@ -136,6 +136,8 @@ web:
         <dd>Directory for the corrections, the subscriptions and the audit log. By default, it is next to the configuration, or <code>/var/lib/ba-status</code> for the service and the image.</dd>
         <dt><code>audit_retention</code> <span>default: 365d</span></dt>
         <dd>How long the <a href="ba-status.html#team">audit log</a> keeps the corrections of the team, from version 0.16.0. <code>0</code> records nothing, and removes what it has.</dd>
+        <dt><code>mcp</code></dt>
+        <dd>The access of the <a href="ai-assistants.html">AI assistants</a>, which only read here, from version 0.16.0. <code>enabled: false</code> refuses them.</dd>
         <dt><code>web</code></dt>
         <dd>Address and protection of the page, with the <a href="configuration.html#web">same settings</a> as in bealerted. The default address is <code>localhost:8884</code>.</dd>
       </dl>

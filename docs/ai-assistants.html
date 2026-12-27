@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI assistants - BeAlerted documentation</title>
+  <meta name="description" content="Let an AI assistant read your alerts, incidents and versions with the Model Context Protocol, and choose what it can change.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="AI assistants - BeAlerted documentation">
+  <meta property="og:description" content="Let an AI assistant read your alerts, incidents and versions with the Model Context Protocol, and choose what it can change.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bealerted.github.io/preview.png">
+  <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar wrap">
+    <a class="name" href="../"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="be">Be</span>Alerted</span></a>
+    <nav aria-label="Main">
+      <a href="./">Documentation</a>
+      <a href="https://github.com/bealerted/bealerted">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="docs wrap">
+    <nav class="docs-nav" aria-label="Documentation">
+      <details>
+        <summary>Menu</summary>
+        <p>Start</p>
+        <ul>
+          <li><a href="get-started.html">Get started</a></li>
+          <li><a href="installation.html">Installation</a></li>
+          <li><a href="migration.html">Migration</a></li>
+        </ul>
+        <p>Rules</p>
+        <ul>
+          <li><a href="configuration.html">Configuration</a></li>
+          <li><a href="rules.html">Rule files</a></li>
+          <li><a href="templates.html">Templates</a></li>
+          <li><a href="evaluation.html">Evaluation</a></li>
+        </ul>
+        <p>Notifications</p>
+        <ul>
+          <li><a href="alertmanager.html">Routes and silences</a></li>
+          <li><a href="channels.html">Notification channels</a></li>
+          <li><a href="digests.html">Digests</a></li>
+        </ul>
+        <p>Operation</p>
+        <ul>
+          <li><a href="web-interface.html">Web interface</a></li>
+          <li><a href="high-availability.html">High availability</a></li>
+          <li><a href="security.html">Passwords and HTTPS</a></li>
+          <li><a href="ai-assistants.html" aria-current="page">AI assistants</a></li>
+        </ul>
+        <p>Reference</p>
+        <ul>
+          <li><a href="command-line.html">Command line</a></li>
+          <li><a href="api.html">HTTP API and metrics</a></li>
+          <li><a href="api-reference.html">API reference</a></li>
+        </ul>
+        <p class="others">Programs</p>
+        <ul>
+          <li><a href="./">All programs</a></li>
+          <li><a href="get-started.html" aria-current="true">bealerted</a></li>
+          <li><a href="ba-tool.html">ba-tool</a></li>
+          <li><a href="ba-dashboard.html">ba-dashboard</a></li>
+          <li><a href="ba-display.html">ba-display</a></li>
+          <li><a href="ba-incident.html">ba-incident</a></li>
+          <li><a href="ba-status.html">ba-status</a></li>
+          <li><a href="ba-inventory.html">ba-inventory</a></li>
+          <li><a href="ba-action.html">ba-action</a></li>
+          <li><a href="programs.html">Programs together</a></li>
+        </ul>
+      </details>
+    </nav>
+
+    <main id="main">
+      <h1>AI assistants</h1>
+      <p>From version 0.16.0, an assistant that speaks the <a href="https://modelcontextprotocol.io">Model Context Protocol</a> (MCP) can read your alerts, their history, your incidents and the versions of your services. You ask, for example, whether an alert already happened and how it was fixed. It changes nothing unless you allow it.</p>
+      <p>There is nothing to install: each program answers at the address <code>/mcp</code>, next to its page.</p>
+
+      <h2 id="connect">Connect an assistant</h2>
+      <p>Give the assistant its own <a href="security.html#accounts">account</a>, with the role <code>viewer</code> if it only reads. Then add the address and the password of this account to its configuration. Many assistants read a file like this one:</p>
+      <pre tabindex="0" aria-label="Configuration of an assistant"><code>{
+  "mcpServers": {
+    "bealerted": {
+      "type": "http",
+      "url": "https://alerts.example.com/mcp",
+      "headers": { "Authorization": "Basic ${BEALERTED_LOGIN}" }
+    }
+  }
+}</code></pre>
+      <p><code>BEALERTED_LOGIN</code> is the user and the password in Base64, in an environment variable if your assistant reads them. This command writes it, without leaving the password in the history of the shell:</p>
+      <pre tabindex="0" aria-label="Write the login"><code>read -rs PASSWORD; printf 'assistant:%s' "$PASSWORD" | base64 -w0</code></pre>
+      <ul>
+        <li>Without accounts nor passwords, leave out <code>headers</code>. ba-status refuses the assistants in this case, as its page is made for the internet.</li>
+        <li>Use HTTPS, unless both are on the same machine: Base64 does not hide the password.</li>
+        <li>The assistants that only accept OAuth cannot connect yet.</li>
+      </ul>
+
+      <h2 id="tools">What an assistant can do</h2>
+      <p>It has the rights of its account. The changes are only there for the role <code>editor</code>, and if the configuration names them.</p>
+      <dl class="fields">
+        <dt>bealerted</dt>
+        <dd>Reads the alerts and what mutes them, their history, the silences, the rules, who would be notified of an alert, the state of bealerted and the <a href="web-interface.html#audit">audit log</a>. Changes: <code>create_silence</code>, <code>end_silence</code>.</dd>
+        <dt>ba-dashboard</dt>
+        <dd>Reads the alerts and the silences of all the servers, which servers answer, and the audit log. Changes: <code>create_silence</code>, <code>end_silence</code>.</dd>
+        <dt>ba-incident</dt>
+        <dd>Reads the alerts, the incidents and their log, the similar ones, the reviews, the maintenances and the audit log. Changes: <code>create_incident</code>, <code>add_message</code>.</dd>
+        <dt>ba-inventory</dt>
+        <dd>Reads the versions, the updates, the known vulnerabilities and the certificates.</dd>
+        <dt>ba-status</dt>
+        <dd>Reads the products as the team sees them, the public page and the audit log.</dd>
+        <dt>ba-action</dt>
+        <dd>Reads the actions, their conditions, their last runs and the audit log.</dd>
+      </dl>
+      <p>Some things are always for people: an assistant never writes to your customers, closes an incident, approves or starts an action, or reloads a configuration.</p>
+
+      <h2 id="allow">Allow changes</h2>
+      <pre tabindex="0" aria-label="Allow the silences"><code>mcp:
+  allow: [create_silence, end_silence]</code></pre>
+      <dl class="fields">
+        <dt><code>allow</code> <span>default: none</span></dt>
+        <dd>Names of the changes that an assistant can do, from the list above.</dd>
+        <dt><code>enabled</code> <span>default: true</span></dt>
+        <dd>Set it to <code>false</code> to refuse the assistants. In bealerted, use <code>features: {mcp: false}</code> <a href="configuration.html#features">instead</a>.</dd>
+      </dl>
+      <p>A <a href="command-line.html#reload">reload</a> is enough.</p>
+      <ul>
+        <li>A silence lasts 24 hours at most, and at least one of its matchers is an exact value, such as <code>alertname="DiskFull"</code>: a mistake cannot mute everything.</li>
+        <li>The audit log has these changes, under the name of the account. The silence or the incident also tells that an assistant did it.</li>
+      </ul>
+
+      <h2 id="risks">Before you connect one</h2>
+      <ul>
+        <li><strong>Anyone can write the text of an alert</strong>, such as the name of a container, and try to give orders to the assistant that reads it. The programs tell the assistant that these texts are only data, and remove the characters that nobody sees. This is not a full protection: only allow the changes that you accept, and keep the confirmation that your assistant asks for.</li>
+        <li><strong>What it reads leaves your servers</strong>, unless you run its model yourself. The labels, the messages of the incidents and the output of the actions go to the company that runs it.</li>
+        <li><strong>An assistant makes mistakes.</strong> Look at the page before you decide something important.</li>
+      </ul>
+      <p class="next">Next: <a href="command-line.html">Command line</a></p>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <p>Something is wrong or missing? <a href="https://github.com/bealerted/bealerted.github.io/issues">Open an issue</a>.</p>
+    <p>bealerted is an independent project, not affiliated with Prometheus or VictoriaMetrics.</p>
+  </footer>
+</body>
+</html>
