@@ -143,6 +143,7 @@
           <tbody>
             <tr><td><code>GET /api/bealerted/v1/route</code></td><td>Who would be notified of an alert with each <code>label</code>, such as <code>team="db"</code>, and what mutes it. <code>at</code> is another time than now. Nothing is sent</td></tr>
             <tr><td><code>/api/bealerted/v1/recurring-silences</code></td><td><a href="web-interface.html#recurring">Recurring silences</a>: <code>GET</code> lists them, <code>POST</code> creates or changes one, and <code>DELETE</code> with <code>/</code> and its <code>id</code> stops it</td></tr>
+            <tr><td><code>GET /api/bealerted/v1/unstable-alerts</code></td><td>The <a href="alertmanager.html#unstable">alerts that keep starting and ending</a>, from version 0.16.0</td></tr>
             <tr><td><code>GET /api/bealerted/v1/audit</code></td><td>What people changed, as the <a href="web-interface.html#audit">audit log</a>, from version 0.16.0. The other programs have the same at <code>/api/ba-dashboard/v1/audit</code>, and so on</td></tr>
             <tr><td><code>GET /api/bealerted/v1/status</code></td><td>Version, last reload, receivers, servers, storage and cluster, without their addresses</td></tr>
             <tr><td><code>GET /api/bealerted/v1/datasources</code></td><td><a href="evaluation.html#health">Health of the data sources</a></td></tr>
@@ -214,6 +215,7 @@
             <tr><td><code>bealerted_alert_groups</code></td><td>Groups of alerts of all the routes</td></tr>
             <tr><td><code>bealerted_received_alerts_total</code></td><td>Alerts received by the API, by <code>status</code>: <code>firing</code> or <code>resolved</code></td></tr>
             <tr><td><code>bealerted_received_alerts_invalid_total</code></td><td>Received alerts that are invalid</td></tr>
+            <tr><td><code>bealerted_unstable_alerts</code></td><td><a href="alertmanager.html#unstable">Alerts that keep starting and ending</a>, from version 0.16.0</td></tr>
             <tr><td><code>bealerted_silences</code></td><td>Silences, by <code>state</code>: <code>active</code>, <code>pending</code> or <code>expired</code></td></tr>
             <tr><td><code>bealerted_storage_last_save_successful</code></td><td>1 if the <a href="alertmanager.html#restart">state</a> is saved, by <code>file</code>: <code>alerts</code>, <code>silences</code>, <code>notifiers</code>, <code>digests</code>, <code>history</code> or <code>audit</code>. The last two also exist without a <code>route</code></td></tr>
             <tr><td><code>bealerted_storage_last_save_success_timestamp_seconds</code></td><td>Time of the last save, with the same label</td></tr>
