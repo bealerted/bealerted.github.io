@@ -94,6 +94,16 @@ servers:
       <p><em>Vulnerable</em> is next to the state if a version that runs has a known vulnerability. Click on a state at the top of the page to see only its services. The filter accepts labels, such as <code>team="web"</code>, or words.</p>
       <p>When a service does not answer, its last version stays on the page, with the error and the time of the last success. But ba-inventory stores nothing: after its own restart, it does not know this version until the service answers.</p>
 
+      <h2 id="notes">Release notes</h2>
+      <p>Before an update, you want to know what changes. From version 0.18.0, <em>Release notes</em>, under the latest version of a service, shows on one page the notes of all the versions between yours and the latest one. The newest is first.</p>
+      <ul>
+        <li><strong>If some notes are missing, the page names these versions.</strong> Some projects write none, or only create a tag.</li>
+        <li>If the instances have different versions, the page starts after the oldest one.</li>
+        <li>The latest version must come from GitHub, GitLab, Gitea or Forgejo. A Docker image or another address has no notes.</li>
+        <li>The texts are shown as the project wrote them, without any formatting. Nothing in them can run.</li>
+      </ul>
+      <p>They are only read when someone opens the page, then kept for one hour at most. GitHub accepts few requests without a <a href="ba-inventory-configuration.html#settings">token</a>: give one if the page tells that it refuses. To turn the notes off, set <code>release_notes</code> to <code>false</code>.</p>
+
       <h2 id="vulnerabilities">Known vulnerabilities</h2>
       <p>ba-inventory looks for the versions that run in two places. Use both if you can:</p>
       <ul>
