@@ -116,6 +116,20 @@
         <li><a href="ba-dashboard-configuration.html#read-only"><code>read_only</code></a> refuses any change.</li>
       </ul>
 
+      <h3 id="several-cards">Silence several cards</h3>
+      <p>From version 0.17.0, <em>Choose cards</em>, above the cards, silences several of them with one form:</p>
+      <ol>
+        <li>Choose the cards. The filters and the levels still work: only the chosen cards that are on the page count.</li>
+        <li>Press <em>Silence</em>. The form has the labels that all these cards have. If their values differ, it uses a regular expression, such as <code>alertname=~"HostDown|QueueStuck"</code>.</li>
+        <li>Read what the silence will do, at the end of the form. It follows each change of the labels and of the servers.</li>
+      </ol>
+      <p>It is one silence, so its labels can match more than the chosen cards. The form tells it before you create anything:</p>
+      <ul>
+        <li><strong>Other alerts silenced too</strong>: they match the labels, but you did not choose them. Add a label or choose fewer cards to leave them out.</li>
+        <li><strong>Chosen alerts not silenced</strong>: the labels no longer match them, or they also fire on a server that you did not choose.</li>
+      </ul>
+      <p>The form only knows the current alerts. Until the silence ends, it also mutes the new ones that match.</p>
+
       <h2 id="actions">Approve actions</h2>
       <p>If you use <a href="ba-action.html">ba-action</a>, from version 0.13.0, the runs that wait for an <a href="ba-action.html#approval">approval</a> can be above the alerts. Each one tells what would run and why, with the buttons <em>Approve</em> and <em>Refuse</em>.</p>
       <ul>
