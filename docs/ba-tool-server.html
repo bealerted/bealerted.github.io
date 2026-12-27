@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Alerts and silences - BeAlerted documentation</title>
-  <meta name="description" content="List and send alerts, manage the silences and show the state of bealerted with ba-tool.">
+  <meta name="description" content="List and send alerts, search their history, manage the silences and show the state of bealerted with ba-tool.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="Alerts and silences - BeAlerted documentation">
-  <meta property="og:description" content="List and send alerts, manage the silences and show the state of bealerted with ba-tool.">
+  <meta property="og:description" content="List and send alerts, search their history, manage the silences and show the state of bealerted with ba-tool.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
@@ -60,7 +60,7 @@
       <p>These commands of <a href="ba-tool.html">ba-tool</a> manage the alerts and the silences of a bealerted that runs, from a terminal or a script.</p>
 
       <h2 id="server">Choose the server</h2>
-      <p>They call a bealerted that runs, at <code>http://localhost:8880</code> by default. The commands of the alerts and of the silences also work with an Alertmanager.</p>
+      <p>They call a bealerted that runs, at <code>http://localhost:8880</code> by default. <code>alerts</code>, <code>send-alert</code> and the commands of the silences also work with an Alertmanager.</p>
       <dl class="fields">
         <dt><code>--url</code></dt>
         <dd>Address of the server, such as <code>https://alerts.example.com</code>, or <code>unix:///run/bealerted.sock</code> for a <a href="security.html">Unix socket</a>. The variable <code>BEALERTED_URL</code> replaces the default.</dd>
@@ -80,6 +80,30 @@ ba-tool send-alert [--annotation &lt;name&gt;=&lt;value&gt;...] [--start &lt;tim
 ba-tool alerts --state firing severity=critical
 ba-tool send-alert BackupFailed host=db1 severity=critical --end now</code></pre>
       <p>Without an end, the alert is resolved after the <code>resolve_timeout</code>, 5 minutes by default, unless it is sent again.</p>
+
+      <h2 id="history">History</h2>
+      <p>From version 0.18.0, <code>history</code> lists the alerts of the past, and those that still fire: when they started, how long they lasted, and who was notified. It also works with a bealerted from 0.15.0, but not with an Alertmanager, which has no history.</p>
+      <pre tabindex="0" aria-label="Usage of history"><code>ba-tool history [--last &lt;duration&gt; | --from &lt;time&gt;] [--to &lt;time&gt;] [--state firing|resolved] [--receiver &lt;name&gt;]
+                [--output text|json|csv] [--columns &lt;label&gt;,...] [&lt;matcher&gt;...]</code></pre>
+      <p>See what happened to a team this week, or make a report of January for a spreadsheet:</p>
+      <pre tabindex="0" aria-label="Search the history and export it"><code>ba-tool history --last 7d team=db
+ba-tool history --from 2026-01-01T00:00:00Z --to 2026-02-01T00:00:00Z --output csv --columns team,severity &gt; january.csv</code></pre>
+      <dl class="fields">
+        <dt><code>--last</code>, <code>--from</code>, <code>--to</code></dt>
+        <dd>The period: the last 24 hours by default. It has the alerts that fired at some time of it, even if they started before.</dd>
+        <dt><code>--receiver</code></dt>
+        <dd>Only the alerts that this receiver was notified of.</dd>
+        <dt><code>--output</code></dt>
+        <dd><code>csv</code> has one line per alert, with times in UTC. <code>json</code> has the exact texts, for a script.</dd>
+        <dt><code>--columns</code></dt>
+        <dd>Labels that get a column of their own in the CSV. All the labels are also together in the column <code>labels</code>.</dd>
+      </dl>
+      <ul>
+        <li><strong>An export is complete, or there is none.</strong> If the server stops answering in the middle, nothing is written and the exit code is 1.</li>
+        <li><strong>A text never becomes a formula.</strong> Anyone who sends an alert chooses its texts, and a spreadsheet would run <code>=...</code>. In the CSV, such a text gets an apostrophe before it, and each text is on one line.</li>
+        <li>If the history starts after the period that you ask for, a warning tells it. See <a href="web-interface.html#history">how long it is kept</a>.</li>
+        <li>In a <a href="high-availability.html">cluster</a>, give the address of one instance: each one has its own history.</li>
+      </ul>
 
       <h2 id="silences">Silences</h2>
       <pre tabindex="0" aria-label="Commands of the silences"><code>ba-tool silences [--state active|pending|expired|all] [--output text|json|id] [&lt;matcher&gt;...]
