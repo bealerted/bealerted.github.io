@@ -109,6 +109,15 @@
       </ul>
       <p>See its <a href="ba-dashboard-configuration.html#incidents">settings</a>.</p>
 
+      <h2 id="audit">Who changed what</h2>
+      <p>From version 0.16.0, the button <em>Audit log</em>, at the top of the page, tells who changed a silence, answered ba-action or created an incident, and when.</p>
+      <ul>
+        <li>It only has what was done from this page. The <a href="web-interface.html#audit">other programs</a> have their own.</li>
+        <li>Without <a href="ba-dashboard-configuration.html#accounts">accounts</a> nor passwords, the name is the one that the person wrote: the log says that nobody checked it.</li>
+        <li>If a server took the change but its answer was lost, the log says that the result is unknown.</li>
+      </ul>
+      <p>To keep it after a restart, see <a href="ba-dashboard-configuration.html#settings"><code>storage_path</code></a>.</p>
+
       <h2 id="outage">If a server no longer answers</h2>
       <p>The page says it, and keeps the last alerts of this server, marked as outdated. So an outage never looks like a quiet day. If another server has the same alert, its answer wins.</p>
 

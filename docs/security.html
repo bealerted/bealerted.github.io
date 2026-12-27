@@ -118,7 +118,7 @@
       <ul>
         <li>A <code>viewer</code>, the default, reads everything and changes nothing, in ba-ui and with the API.</li>
         <li>An <code>editor</code> can do everything. The programs that send alerts or create silences need this role.</li>
-        <li>The author of a silence created in ba-ui is the person who logged in. A program, such as ba-dashboard or <code>amtool</code>, tells for whom it acts. The log has the account in both cases.</li>
+        <li>The author of a silence created in ba-ui is the person who logged in. A program, such as ba-dashboard or <code>amtool</code>, tells for whom it acts. The log has the account in both cases, and the <a href="web-interface.html#audit">audit log</a> too.</li>
         <li>The programs send the name and the password with each request, as below.</li>
         <li>The sessions are only in memory: a restart asks to log in again. In a <a href="high-availability.html">cluster</a>, each instance has its own: the load balancer must always send a person to the same one.</li>
         <li>A <a href="command-line.html#reload">reload</a> changes the users. To add or remove the whole section, restart bealerted.</li>
