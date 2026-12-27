@@ -98,7 +98,7 @@
         <dt>Noisy alerts</dt>
         <dd>Those that disturb people for little, and what to change, from version 0.16.0. <a href="#noisy">What it shows</a>.</dd>
         <dt>Rules</dt>
-        <dd>Groups and rules, with their state, query, last evaluation, last error and alerts. It also shows the rules that <a href="evaluation.html#missing-data">no longer find their data</a>, and the invalid <a href="kubernetes.html#problems">objects of Kubernetes</a>.</dd>
+        <dd>Groups and rules, with their state, query, last evaluation, last error and alerts. It also shows the rules that <a href="evaluation.html#missing-data">no longer find their data</a>, and the invalid <a href="kubernetes.html#problems">objects of Kubernetes</a>. <a href="#try">Try a rule</a> before you deploy it.</dd>
         <dt>Silences</dt>
         <dd>Create, change, end or create again a silence. Only with a <code>route</code>.</dd>
         <dt>Data sources</dt>
@@ -144,6 +144,18 @@
         <li>If the data source does not answer, its error replaces the graph.</li>
       </ul>
       <p>For one graph, Prometheus receives one query, and VictoriaMetrics or VictoriaLogs up to 60 small ones, because their range queries do not give the same values as the rule. Two graphs are read at the same time at most.</p>
+
+      <h2 id="try">Try a rule</h2>
+      <p>From version 0.18.0, you can know when a rule would have fired, before you deploy it. In the page Rules, choose <b>Try a rule</b>, or <b>Try with changes</b> in the details of a rule. Write an expression and a <code>for</code>, then choose a data source and a period: 24 hours, 3 days or 7 days.</p>
+      <ul>
+        <li>The page tells how many times the rule would have fired, for how many alerts, when and how long. It also tells how many times the <code>for</code> avoided an alert.</li>
+        <li>The graph has the values, the threshold, and the periods when an alert would have been active.</li>
+        <li>Choose a group instead of a data source to use its interval, its headers and its parameters. Otherwise, the interval is <code>evaluation_interval</code>.</li>
+        <li>It creates no alert, writes nothing and sends no notification. The labels and the annotations of the rule are not used.</li>
+        <li>The address has the expression: share it with your team.</li>
+      </ul>
+      <p>bealerted evaluates the past with the same code as your rules, at each interval if it can. To protect the data source, it evaluates 21,000 times at most with Prometheus, and 2,100 times with VictoriaMetrics or VictoriaLogs, which receive one query for each. With an interval of one minute, this is each minute for 24 hours, but every 5 minutes for 7 days. The page tells it, as short problems may be missed: choose a shorter period to be sure.</p>
+      <p>One rule is tried at a time, for one minute at most, and an expression that gives more than 500 alerts together is refused. With <a href="#access">accounts</a>, only an <code>editor</code> can try a rule, as any query can be sent. To turn it off, set <a href="configuration.html#features"><code>rule_trials</code></a> to <code>false</code>.</p>
 
       <h2 id="noisy">Noisy alerts</h2>
       <p>From version 0.16.0, this page finds the rules to improve, from the <a href="#history">history</a> of a period that you choose, 30 days by default. The alerts with the same name count together, in three lists of 20 at most:</p>
