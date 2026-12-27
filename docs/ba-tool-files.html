@@ -107,6 +107,32 @@ files: 3, errors: 1, warnings: 0, other YAML files: 7</code></pre>
       codequality: codequality.json</code></pre>
       <p><code>--output json</code> is for your own scripts: <code>files</code>, <code>problems</code>, with <code>file</code>, <code>line</code>, <code>column</code>, <code>severity</code> and <code>message</code>, and <code>others</code>, the number of other YAML files.</p>
 
+      <h2 id="lint-rules"><code>lint-rules</code></h2>
+      <pre tabindex="0" aria-label="Syntax of lint-rules"><code>ba-tool lint-rules [--config &lt;file&gt;] [--disable &lt;check&gt;,...] [--output text|github|gitlab|json] [--templates &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
+      <p>From version 0.17.0, finds the alerting rules that are valid, but that wake someone up for nothing or without telling enough. It does not contact any server:</p>
+      <pre tabindex="0" aria-label="Find the weak rules"><code>ba-tool lint-rules --config bealerted.yml
+ba-tool lint-rules 'rules/*.yml'</code></pre>
+      <div class="table" tabindex="0" role="region" aria-label="Checks of lint-rules">
+        <table>
+          <thead><tr><th scope="col">Check</th><th scope="col">An alert</th></tr></thead>
+          <tbody>
+            <tr><td><code>for</code></td><td>Without <code>for</code>, unless its expression always looks at 5 minutes or more</td></tr>
+            <tr><td><code>level</code></td><td>Without the label <code>level</code> or <code>severity</code>, also in its group and in <code>external_labels</code></td></tr>
+            <tr><td><code>description</code></td><td>Without the annotation <code>summary</code> or <code>description</code></td></tr>
+            <tr><td><code>last_values</code></td><td>With <code>irate</code>, <code>idelta</code> or <code>ideriv</code>, that one jump is enough to move</td></tr>
+            <tr><td><code>single_event</code></td><td>For a single event, such as <code>rate(errors_total[5m]) &gt; 0</code> with a shorter <code>for</code></td></tr>
+            <tr><td><code>low_traffic</code></td><td>For a ratio alone, such as errors / requests: with one request, it can be 100%. Add a condition, such as <code>and sum(rate(requests_total[5m])) &gt; 1</code></td></tr>
+            <tr><td><code>short_range</code></td><td>Whose range is shorter than the interval: it misses what happens in between</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These are only advice: a rule without any remark can still be a bad one, and some alerts are right to fire for a single event. In LogsQL, only <code>level</code> and <code>description</code> are looked for. Once the alerts fire, the <a href="web-interface.html#noisy">noisy alerts</a> of the interface tell what really disturbs you.</p>
+      <p><code>--disable level,for</code> turns checks off for all the rules. A comment does it for a rule, a group or a file, just before it or on one of its lines. Prometheus and vmalert do not see it:</p>
+      <pre tabindex="0" aria-label="Turn checks off for a rule"><code># ba-tool: ignore for, single_event - each lost backup needs someone
+- alert: BackupFailed
+  expr: increase(backup_failures_total[1h]) &gt; 0</code></pre>
+      <p>The name <code>all</code> turns every check off. An unknown name is an error. The exit code is <code>1</code> if there is something to improve, and <code>--output</code> is the same as for <a href="#check-all-ci"><code>check-all</code></a>.</p>
+
       <h2 id="test-receiver"><code>test-receiver</code></h2>
       <pre tabindex="0" aria-label="Syntax of test-receiver"><code>ba-tool test-receiver [--config &lt;file&gt;] [--alertmanager-config &lt;file&gt;] [--channel &lt;name&gt;] [--label &lt;name&gt;=&lt;value&gt;...] [--annotation &lt;name&gt;=&lt;value&gt;...] [--external-url &lt;address&gt;] &lt;receiver&gt;</code></pre>
       <p>Sends a <a href="channels.html#test">test alert</a> to the channels of a receiver, and shows the result of each one. The exit code is <code>1</code> if one fails. bealerted does not need to run.</p>
