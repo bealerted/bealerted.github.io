@@ -115,8 +115,18 @@ servers:
       </ul>
       <p>ba-inventory only starts the TLS connection, and closes it before any request.</p>
 
+      <h2 id="support">End of maintenance</h2>
+      <p>A version can be the latest of its branch and still be near the end of its maintenance. After it, there is no correction, even for a vulnerability. From version 0.17.0, the page tells until when each version that runs is maintained.</p>
+      <p>The dates come from <a href="https://endoflife.date">endoflife.date</a>, a public site about hundreds of products, or from <a href="ba-inventory-configuration.html#support">your file</a>. The site only receives the name of the product, never the version that you run.</p>
+      <ul>
+        <li><em>Maintenance ends soon</em> starts 90 days before the end. For a release with a short life, it is when a quarter of its life remains. You can choose another delay.</li>
+        <li><em>No longer maintained</em>: the end is in the past.</li>
+        <li><em>Maintained, end not known</em>: nobody published a date. Some projects, such as Traefik or Argo CD, maintain a release until the next one. ba-inventory then cannot warn you before the end, only after it.</li>
+        <li><em>Unknown</em>: the site does not have this version, or its variants have several dates, such as one for an LTS. It does not mean that the version is maintained. Write your own date.</li>
+      </ul>
+
       <h2 id="alerts">Alerts</h2>
-      <p>With <code>servers</code>, ba-inventory sends three alerts at most for each service:</p>
+      <p>With <code>servers</code>, ba-inventory sends four alerts at most for each service:</p>
       <div class="table" tabindex="0" role="region" aria-label="Alerts of ba-inventory">
         <table>
           <thead><tr><th scope="col">Alert</th><th scope="col">When</th><th scope="col">Default <code>level</code></th></tr></thead>
@@ -124,6 +134,7 @@ servers:
             <tr><td><code>ServiceUpdateAvailable</code></td><td>A newer version exists</td><td><code>low</code></td></tr>
             <tr><td><code>ServiceVulnerable</code></td><td>A version that runs has a known vulnerability</td><td><code>high</code></td></tr>
             <tr><td><code>ServiceCertificateExpiring</code></td><td>A certificate expires soon, or is expired</td><td><code>high</code></td></tr>
+            <tr><td><code>ServiceSupportEnding</code></td><td>The maintenance of a version that runs ends soon, or has ended (from version 0.17.0)</td><td><code>medium</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -132,7 +143,7 @@ servers:
         <li>The level of <code>ServiceVulnerable</code> does not depend on the severity of the vulnerabilities, which is in its text.</li>
         <li>You choose the <a href="ba-inventory-configuration.html#alerts">levels</a>, for all the services or for one, or no alert at all.</li>
         <li>A newer version, or one more vulnerability, changes the text of the alert. It is still the same alert, so nobody is told again before the <code>repeat_interval</code> of the route. But if the update becomes a major one, for example, and this size has another level, it is a new alert.</li>
-        <li>An alert ends when the service is up to date, no longer vulnerable, or has its next certificates. A service that does not answer keeps its alerts, unless ba-inventory restarts: they then end after one hour.</li>
+        <li>An alert ends when the service is up to date, no longer vulnerable, has its next certificates, or runs a maintained version. A service that does not answer keeps its alerts, unless ba-inventory restarts: they then end after one hour.</li>
         <li>If ba-inventory stops, its alerts end after one hour.</li>
       </ul>
       <p>This route sends the vulnerabilities to a team, and the updates to a channel. A new update is sent soon, and those that remain are sent again after a week:</p>
@@ -146,7 +157,7 @@ servers:
       repeat_interval: 1w</code></pre>
 
       <h2 id="read">Use the versions elsewhere</h2>
-      <p><code>/api/ba-inventory/v1/services</code> has the whole page as JSON. The <a href="ba-inventory-configuration.html#metrics">metrics</a> have the updates, the vulnerabilities and the end of the certificates, for your own rules and dashboards.</p>
+      <p><code>/api/ba-inventory/v1/services</code> has the whole page as JSON. The <a href="ba-inventory-configuration.html#metrics">metrics</a> have the updates, the vulnerabilities, the end of the certificates and the end of the maintenance, for your own rules and dashboards.</p>
       <p class="next">Next: <a href="ba-inventory-configuration.html">Installation and settings</a></p>
     </main>
   </div>
