@@ -77,7 +77,7 @@ journalctl -u ba-status</code></pre></li>
       <p>The volume <code>status</code> has the corrections and the subscriptions. In a container, <code>localhost</code> is the container itself: use the name or address of your bealerted. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-status.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-status</code>.</p>
 
       <h3 id="internet">On the internet</h3>
-      <p>Put a proxy with HTTPS in front of ba-status. The customers only need <code>/ba-status/</code>, <code>/api/ba-status/v1/status</code>, <code>/api/ba-status/v1/history</code> and, with <a href="ba-status-subscriptions.html">subscriptions</a>, to send to <code>/ba-status/subscriptions</code>. Keep the rest for your own network: <code>/ba-status/team</code>, the other addresses of <code>/api/</code>, and <code>/metrics</code>, which has the names of your servers.</p>
+      <p>Put a proxy with HTTPS in front of ba-status. The customers only need <code>/ba-status/</code>, <code>/api/ba-status/v1/status</code>, <code>/api/ba-status/v1/history</code> and, with <a href="ba-status-subscriptions.html">subscriptions</a>, to send to <code>/ba-status/subscriptions</code>. With <a href="#pages">several pages</a>, see <a href="#pages-proxy">an address for each customer</a>. Keep the rest for your own network: <code>/ba-status/team</code>, the other addresses of <code>/api/</code>, and <code>/metrics</code>, which has the names of your servers.</p>
 
       <h2 id="example">A complete example</h2>
       <pre tabindex="0" aria-label="Configuration of ba-status"><code>servers:
@@ -124,6 +124,8 @@ web:
         <dd>What the customers use. See <a href="#products">Products</a>.</dd>
         <dt><code>page</code></dt>
         <dd>Title, language and texts. See <a href="#page">Page and translation</a>.</dd>
+        <dt><code>pages</code></dt>
+        <dd>From version 0.19.0, other pages, such as one for each customer. See <a href="#pages">Several pages</a>.</dd>
         <dt><code>incidents</code></dt>
         <dd>The ba-incident to show. See <a href="#incidents">Incidents</a>.</dd>
         <dt><code>subscriptions</code></dt>
@@ -197,6 +199,10 @@ web:
         <dd>Public address of the page, such as <code>https://status.example.com/</code>, for the links of the <a href="ba-status.html#feeds">feeds</a>. The default is the <code>url</code> of <code>subscriptions</code>, or else the address that the reader uses. Set it if your proxy changes the path or the header <code>Host</code>. From version 0.17.0.</dd>
         <dt><code>feeds</code> <span>default: true</span></dt>
         <dd>Offers the <a href="ba-status.html#feeds">RSS feed and the calendar</a>, if there is a ba-incident. From version 0.17.0.</dd>
+        <dt><code>products</code> <span>default: all, except the internal ones</span></dt>
+        <dd>Names of the products to show, in this order. Required if there are other <a href="#pages">pages</a>. From version 0.19.0.</dd>
+        <dt><code>incidents</code> <span>default: true</span></dt>
+        <dd>Shows the messages of ba-incident, if there is one. From version 0.19.0.</dd>
         <dt><code>texts</code></dt>
         <dd>The texts to replace, in the table below. Keep <code>{time}</code>, <code>{percent}</code> and <code>{product}</code> where they are.</dd>
       </dl>
@@ -242,6 +248,50 @@ web:
           </tbody>
         </table>
       </div>
+
+      <h2 id="pages">Several pages</h2>
+      <p>From version 0.19.0, one ba-status can have <a href="ba-status.html#pages">a page for each customer</a>. Each one has a name, which is in its address:</p>
+      <pre tabindex="0" aria-label="A page for each customer"><code>page:
+  title: Example status
+  products: [blog]
+pages:
+  - name: acme
+    title: Status for Acme
+    products: [shop, blog]
+    url: https://status.acme.example/
+    texts:
+      all_operational: All is well at Acme
+  - name: globex
+    title: État des services de Globex
+    products: [shop]
+    url: https://status.globex.example/
+    language: fr</code></pre>
+      <p>Here, <code>/ba-status/</code> shows the blog, <code>/ba-status/acme/</code> the shop and the blog, and <code>/ba-status/globex/</code> the shop. If nobody needs the first one, write <code>products: []</code> in <code>page</code>: it then does not exist.</p>
+      <p>The pages start with the <code>language</code>, <code>texts</code>, <code>public</code>, <code>time_zone</code> and <code>feeds</code> of <code>page</code>, and can change them. A page in another language starts with the English texts. <code>history_days</code> is the same for all.</p>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Lowercase letters, digits, <code>-</code> and <code>_</code>. <code>team</code> and <code>subscriptions</code> are reserved.</dd>
+        <dt><code>title</code> <span>required</span></dt>
+        <dd>Title of the page.</dd>
+        <dt><code>products</code> <span>required</span></dt>
+        <dd>Names of the products to show, in this order. A product can be on several pages, but not an internal one.</dd>
+        <dt><code>url</code></dt>
+        <dd>Public address of this page. Required with <a href="ba-status-subscriptions.html">subscriptions</a>, whose messages have it.</dd>
+        <dt><code>incidents</code> <span>default: false</span></dt>
+        <dd>Shows the messages of ba-incident. All of them: ba-incident does not know which customer a message is for, so do not write the name of one in them.</dd>
+      </dl>
+      <h3 id="pages-proxy">An address for each customer</h3>
+      <p>A proxy can give its own name to each page. With nginx, this customer only reaches this page:</p>
+      <pre tabindex="0" aria-label="A name for a page in nginx"><code>server {
+  listen 443 ssl;
+  server_name status.acme.example;
+  # ssl_certificate and ssl_certificate_key
+  location / {
+    proxy_pass http://127.0.0.1:8884/ba-status/acme/;
+  }
+}</code></pre>
+      <p>Without it, anyone who knows or guesses the name of a page can open it: choose one that is hard to guess, such as <code>acme-7k2m9q</code>.</p>
+      <p><code>public: false</code> asks for an account of your team, who can see all the pages. It is for a page that is not ready, not for a customer.</p>
 
       <h2 id="incidents">Incidents</h2>
       <p>The section <code>incidents</code> has the address of <a href="ba-incident.html">ba-incident</a>, version 0.11.0 or later.</p>

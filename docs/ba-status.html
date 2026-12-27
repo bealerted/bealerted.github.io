@@ -144,8 +144,19 @@ products:
       <p>Each calendar decides when it reads the address again. Some do it only once a day, so do not count on it for a late change.</p>
       <p>To choose the address in the links, or to remove the feeds, see <a href="ba-status-configuration.html#page"><code>url</code> and <code>feeds</code></a>.</p>
 
+      <h2 id="pages">A page for each customer</h2>
+      <p>From version 0.19.0, one ba-status can have several pages. Each one has its products, its title, its texts, its language and its address, such as <code>/ba-status/acme/</code>.</p>
+      <ul>
+        <li><strong>A page never tells that the others exist.</strong> A product that is not on it does not exist for its customers.</li>
+        <li><strong>The subscriptions belong to one page.</strong> The message has the title and the address of the page where the customer asked for it.</li>
+        <li><strong>The incidents are for all, so a page does not show them</strong> unless you ask for it: ba-incident does not know which customer a message is for.</li>
+        <li><strong>Your team has one page</strong>, with all the products and the pages of each one. A correction changes all of them.</li>
+      </ul>
+      <p>See <a href="ba-status-configuration.html#pages">the settings</a>, and how to give its own name to each page.</p>
+
       <h2 id="needs">With the other programs</h2>
       <p>ba-status never needs another program than bealerted. Without ba-incident, only the incidents, the maintenances and their feeds are missing.</p>
+      <p><a href="ba-display.html#around">ba-display</a> reads the page <code>/ba-status/</code>. If it has no product, the screens cannot show any: keep all of them there, with <code>public: false</code>, and <code>public: true</code> in the other pages.</p>
       <p class="next">Next: <a href="ba-status-subscriptions.html">Subscriptions</a></p>
     </main>
   </div>
