@@ -8,10 +8,12 @@ both together. It is split by program: the menu, which is
 repeated in each page, lists the programs and the pages of the current one. A program has at least
 one page, even before it exists. Do not change the address of a page: bealerted and other sites link to them.
 
-Plain HTML and CSS: no build step, no external resources, and no JavaScript except in the API
-reference. This page shows `docs/openapi.yaml`, to update with the API of bealerted, with
-[Swagger UI](https://github.com/swagger-api/swagger-ui) 5.36.0. Its files in `docs/swagger-ui/`
-come from the npm package `swagger-ui-dist`, without the links to the source maps.
+Plain HTML and CSS: no build step, no external resources, and JavaScript in two places only.
+`github.js` reads the version, stars, forks and downloads of the home page from the public API of
+GitHub, which also hosts this site. The API reference shows `docs/openapi.yaml`, to update with
+the API of bealerted, with [Swagger UI](https://github.com/swagger-api/swagger-ui) 5.36.0. Its
+files in `docs/swagger-ui/` come from the npm package `swagger-ui-dist`, without the links to the
+source maps.
 
 Preview it locally, then open <http://localhost:8000>:
 
