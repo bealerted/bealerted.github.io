@@ -201,7 +201,7 @@ web:
         <dt><code>title</code> <span>default: the name</span></dt>
         <dd>Name on the page.</dd>
         <dt><code>when</code> <span>required</span></dt>
-        <dd>The conditions, which must all be met. See <a href="#conditions">below</a>. Not for an action that <a href="#check">follows another one</a>.</dd>
+        <dd>The conditions, which must all be met. See <a href="#conditions">below</a>. Not for an action that <a href="#check">follows another one</a>, and optional with <code>by_hand</code>.</dd>
         <dt><code>command</code>, <code>request</code> or <code>steps</code> <span>required</span></dt>
         <dd>What to do. See <a href="#command">Command</a>, <a href="#request">Request</a> and <a href="#steps">Steps</a>.</dd>
         <dt><code>for</code> <span>default: 0s</span></dt>
@@ -216,6 +216,8 @@ web:
         <dd>Look at the effect of each run. See <a href="#check">Check</a>.</dd>
         <dt><code>approval</code> <span>default: false</span></dt>
         <dd>Wait for the <a href="ba-action.html#approval">approval</a> of someone before each run. From version 0.18.0, a number asks <a href="ba-action.html#people">several people</a>, such as <code>2</code>, and <code>10</code> at most.</dd>
+        <dt><code>by_hand</code> <span>default: false</span></dt>
+        <dd>From version 0.19.0, let the users with the role <code>editor</code> <a href="ba-action.html#by-hand">start the action</a> on the page. <code>runs</code> and <code>wait</code> also limit these runs.</dd>
         <dt><code>hours</code> <span>default: always</span></dt>
         <dd>When the action can run: a list with the format of the <code>time_intervals</code> of Alertmanager. One that matches is enough. Without <code>location</code>, the hours are in UTC. A night needs two <code>times</code>, before and after midnight.</dd>
         <dt><code>limits</code></dt>
