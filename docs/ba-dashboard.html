@@ -90,6 +90,23 @@
         <li>If a view was removed, its address shows all the alerts, and says it.</li>
       </ul>
 
+      <h2 id="history">What happened last night</h2>
+      <p>From version 0.19.0, the page <em>History</em> shows what started and what ended on all the servers, the last event first, during the last 24 hours, 3 days or 7 days. It is made for the morning, or for the end of a weekend.</p>
+      <ul>
+        <li>The view, the server, the filter and the level are the same as for the alerts, and stay when you go from one page to the other. They are in the address, with the period.</li>
+        <li>Open a line to see the labels, how long the alert fired on each server, and which receivers were notified.</li>
+        <li>An alert that several servers have at the same time is there once: from its first start to its last end.</li>
+        <li>The silenced alerts are there too, because they did happen.</li>
+      </ul>
+      <p>There is nothing to configure: the page reads the <a href="web-interface.html#history">history</a> of each bealerted, from its version 0.15.0. It always tells what is missing:</p>
+      <ul>
+        <li>An Alertmanager keeps no history.</li>
+        <li>A bealerted whose history is disabled has none either. Without <code>storage_path</code>, its history starts again at each restart.</li>
+        <li>If a server does not answer, its part is missing until it does.</li>
+        <li>At most about 5,000 alerts are read on each instance. If there were more, the page tells since when it has all of them.</li>
+      </ul>
+      <p>All the instances of a cluster are read, because each one only has what it saw.</p>
+
       <h2 id="signals">A signal for the new alerts</h2>
       <p>From version 0.17.0, a page left open, such as on a second screen, can tell that a serious alert has just come. Open the settings, at the top of the page, then choose a sound, a notification of the browser, or both. <em>Try it</em> gives the signal now.</p>
       <ul>
