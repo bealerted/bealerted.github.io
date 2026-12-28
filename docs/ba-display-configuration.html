@@ -138,6 +138,8 @@ web:
         <dd>What ba-display shows. Without any of them, there is a single screen, <code>main</code>, with all the alerts.</dd>
         <dt><code>rotations</code> <span>optional</span></dt>
         <dd>From version 0.19.0, <a href="#rotation">several screens in turn</a>.</dd>
+        <dt><code>brand</code> <span>optional</span></dt>
+        <dd>Your <a href="#brand">logo and your colors</a>, for all the screens or in one of them. From version 0.19.0.</dd>
         <dt><code>datasources</code>, <code>values</code> <span>optional</span></dt>
         <dd>From version 0.19.0, <a href="#value">numbers from your metrics</a>.</dd>
         <dt id="programs"><code>incidents</code>, <code>status</code> <span>optional</span></dt>
@@ -211,6 +213,34 @@ web:
         <dt><code>screens</code> <span>required</span></dt>
         <dd>At least two, in order. Each one has the <code>name</code> of one of the <code>screens</code>, and how long it stays, <code>for</code>: at least <code>5s</code>, and <code>30s</code> by default. The same screen can be there several times.</dd>
       </dl>
+
+      <h3 id="brand">Logo and colors</h3>
+      <p>From version 0.19.0, <code>brand</code> gives your look to all the screens:</p>
+      <pre tabindex="0" aria-label="A logo and colors"><code>brand:
+  logo: logo.svg
+  logo_dark: logo-dark.svg
+  light:
+    background: "#eef2fa"
+    text: "#10203c"
+  dark:
+    background: "#0b1220"
+    header: "#0b3d91"
+screens:
+  - name: hall
+    title: Welcome
+  - name: operations
+    brand: {}</code></pre>
+      <p>Here, the screen <code>operations</code> keeps the usual look. The <code>brand</code> of a screen replaces all of the other one. The widgets, which are in the pages of other sites, and the images do not change.</p>
+      <dl class="fields">
+        <dt><code>logo</code></dt>
+        <dd>An image before the title: SVG, PNG, JPEG or WebP, 512 KiB at most. SVG is best, as a screen can be very large. The path starts at the directory of the configuration.</dd>
+        <dt><code>logo_dark</code> <span>default: the same logo</span></dt>
+        <dd>The one of the dark theme, which is the <a href="#screen">theme</a> of a screen by default.</dd>
+        <dt><code>light</code>, <code>dark</code></dt>
+        <dd>The colors of each theme, such as <code>"#1a2b3c"</code>. Keep the quotes: without them, YAML reads a comment. All of them are optional: <code>background</code>, <code>block</code> (behind the cards, below the color of their level), <code>text</code>, and <code>header</code> (behind the logo and the title, which is then white or black).</dd>
+      </dl>
+      <p>What you leave out follows the rest. The colors of the levels cannot change. <code>ba-display check</code> <strong>warns if a text is hard to read, or if a color looks like the one of a level</strong>, such as a red background. It is only a warning: the screens still work, and the log has it too.</p>
+      <p>A new logo or color only needs a <a href="#reload">reload</a>: the screens that are open change by themselves. In a container, put the images next to <code>ba-display.yml</code>. With the <a href="helm.html">Helm chart</a>, put them in a <code>ConfigMap</code> of yours, with <code>extraVolumes</code> and <code>extraVolumeMounts</code>, and write their whole path. An SVG can have its own styles, but its scripts never run, and it cannot load another file, such as a font.</p>
 
       <h3 id="widget">Widgets only</h3>
       <dl class="fields">
