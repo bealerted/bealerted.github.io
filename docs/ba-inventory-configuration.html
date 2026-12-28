@@ -53,7 +53,7 @@
 
     <main id="main">
       <h1>Installation and settings</h1>
-      <p>ba-inventory is a single program with a single YAML file. It stores nothing.</p>
+      <p>ba-inventory is a single program with a single YAML file. It only stores what it needs for the <a href="#report">report</a>, if you want one.</p>
 
       <h2 id="install">Installation</h2>
       <p>ba-inventory must reach your services and, for the latest versions, the vulnerabilities and the end of the maintenance, <code>api.github.com</code>, <code>api.osv.dev</code> and <code>endoflife.date</code>, or the servers that you choose. With a proxy, set <code>HTTPS_PROXY</code> and <code>NO_PROXY</code> in its environment.</p>
@@ -72,6 +72,7 @@ journalctl -u ba-inventory</code></pre></li>
       <p>The image is <code>ghcr.io/bealerted/ba-inventory</code>. Put <code>ba-inventory.yml</code> in a directory, readable by the user <code>65532</code>, with <code>listen: ":8885"</code> in <code>web</code>: the default address is only open inside the container.</p>
       <pre tabindex="0" aria-label="Run the image of ba-inventory"><code>docker run -d --name ba-inventory -p 127.0.0.1:8885:8885 \
   -v "$PWD/inventory:/etc/ba-inventory:ro" \
+  -v ba-inventory:/var/lib/ba-inventory \
   ghcr.io/bealerted/ba-inventory:latest</code></pre>
       <p>In a container, <code>localhost</code> is the container itself: use the names or addresses of your services. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-inventory.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-inventory</code>.</p>
 
@@ -151,6 +152,10 @@ web:
         <dd>The bealerted, or the Alertmanagers, that receive the alerts, with the <a href="ba-dashboard-configuration.html#servers">same settings</a> as in ba-dashboard. To use the Unix socket of the package of bealerted, the user to add to its group is <code>ba-inventory</code>.</dd>
         <dt><code>alerts</code></dt>
         <dd>Their levels. It needs <code>servers</code>. See <a href="#alerts">Alerts</a>.</dd>
+        <dt><code>report</code></dt>
+        <dd>A message about all the services, at chosen times, from version 0.19.0. It needs <code>servers</code>. See <a href="#report">Report</a>.</dd>
+        <dt><code>storage_path</code> <span>default: ba-inventory-data</span></dt>
+        <dd>The directory of what the last report told. If it is relative, it starts from the directory of the configuration. For the service of the package and the image, it is <code>/var/lib/ba-inventory</code>. Without a report, nothing is written.</dd>
         <dt><code>accounts</code></dt>
         <dd>Who can see the page, with the <a href="ba-dashboard-configuration.html#accounts">same settings</a> as in ba-dashboard. Nobody can change anything on it, so both roles are the same here.</dd>
         <dt><code>mcp</code></dt>
@@ -352,8 +357,32 @@ support:   # For all the services.
         <dd>Added to all the alerts. Not for a single service, which has its own <code>labels</code>. The names <code>alertname</code>, <code>service</code> and <code>level</code> are already used.</dd>
       </dl>
 
+      <h2 id="report">Report</h2>
+      <p>From version 0.19.0, the section <code>report</code> sends <a href="ba-inventory.html#report">a message about all the services</a>, here every Monday at 9:00:</p>
+      <pre tabindex="0" aria-label="A report every Monday"><code>servers:
+  - name: main
+    url: http://localhost:8880
+report:
+  schedule: "0 9 * * 1"
+  timezone: Europe/Paris
+  receiver: team
+  url: https://versions.example.com</code></pre>
+      <dl class="fields">
+        <dt><code>schedule</code> <span>required</span></dt>
+        <dd>A cron expression, as for the <a href="digests.html">digests</a>: minute, hour, day of the month, month and day of the week, or <code>@weekly</code>.</dd>
+        <dt><code>timezone</code> <span>default: the one of the machine</span></dt>
+        <dd>For the schedule and the dates of the report, such as <code>Europe/Paris</code>. In a container, the default is UTC.</dd>
+        <dt><code>receiver</code> <span>required</span></dt>
+        <dd>The name of a receiver of bealerted, which needs version 0.10.0 or later. Those that only have channels for incidents, such as PagerDuty, cannot have a message. The page tells if the receiver does not exist.</dd>
+        <dt><code>server</code></dt>
+        <dd>The name of the one of <code>servers</code> that has this receiver. Required if there are several.</dd>
+        <dt><code>url</code></dt>
+        <dd>The address of ba-inventory for the people, for the link of the message.</dd>
+      </dl>
+      <p>If you run several ba-inventory with the same services, give <code>report</code> to only one: they do not know each other.</p>
+
       <h2 id="reload">Reload</h2>
-      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. The services that did not change keep their versions. These changes need a restart: <code>listen</code>, <code>socket</code>, <code>socket_mode</code> or <code>config_file</code> in <code>web</code>, and turning on or off the accounts, the passwords or HTTPS.</p>
+      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. The services that did not change keep their versions. These changes need a restart: <code>storage_path</code>, <code>listen</code>, <code>socket</code>, <code>socket_mode</code> or <code>config_file</code> in <code>web</code>, and turning on or off the accounts, the passwords or HTTPS.</p>
 
       <h2 id="metrics">Metrics</h2>
       <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
@@ -370,6 +399,10 @@ support:   # For all the services.
         <dd>When the maintenance of a <code>version</code> of the <code>service</code> ends. There is none if the date is not known.</dd>
         <dt><code>ba_inventory_support_ended</code></dt>
         <dd>1 if this <code>version</code> is no longer maintained, else 0. There is none if it is unknown.</dd>
+        <dt><code>ba_inventory_report_problem</code></dt>
+        <dd>1 if someone may not have the last report, or if the next one cannot be sent, else 0. Only with a <a href="#report">report</a>.</dd>
+        <dt><code>ba_inventory_report_last_sent_timestamp_seconds</code></dt>
+        <dd>When the last report was sent.</dd>
         <dt><code>ba_inventory_version_info</code></dt>
         <dd>Always 1, with the versions in <code>running</code> and <code>latest</code>.</dd>
         <dt><code>ba_inventory_check_up</code></dt>
