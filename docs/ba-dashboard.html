@@ -124,6 +124,22 @@
       </ul>
       <p>This does not replace a <a href="channels.html">notification</a> of bealerted, which needs no open page.</p>
 
+      <h2 id="phone">On a phone</h2>
+      <p>From version 0.19.0, the page can be an application on a phone or a computer, with its own icon and without the bars of the browser. There is no application store: it is the same page, always in the version of your ba-dashboard.</p>
+      <ol>
+        <li>Open the page on the phone, with its HTTPS address.</li>
+        <li>On Android, choose <em>Add to Home screen</em> or <em>Install</em> in the menu of the browser. On an iPhone, use the button <em>Share</em> of Safari, then <em>Add to Home Screen</em>.</li>
+        <li>Open the application. You may have to log in once more there.</li>
+      </ol>
+      <ul>
+        <li><strong>Old alerts never look like the current ones.</strong> Without a network, or when ba-dashboard does not answer, the alerts turn grey, and the page says when it read them. It is the same when the phone wakes up, until the new alerts are there.</li>
+        <li><strong>No alert is kept on the phone.</strong> If you open the application without a network, it says that the alerts are unknown, and opens them as soon as it can.</li>
+        <li>On a small screen, the filters are behind a button that names those in use, and the pages are at the bottom.</li>
+        <li>The application opens the last <a href="#views">view</a> that you used.</li>
+      </ul>
+      <p>The application does not wake you up: a phone stops it when the screen is off. This is for the <a href="channels.html">receivers</a> of bealerted, such as ntfy, Telegram or an SMS. Their messages can have a link to the page.</p>
+      <p>HTTPS is necessary, with a certificate that the phone accepts. Without it, the page still works in the browser, but it has no message of its own when it is opened without a network.</p>
+
       <h2 id="silences">Silences</h2>
       <p>The button of a card, or of an alert, opens a silence that already has its labels and its servers. <em>Preview the alerts</em> shows those that match before you save.</p>
       <ul>
@@ -178,6 +194,7 @@
 
       <h2 id="outage">If a server no longer answers</h2>
       <p>The page says it, and keeps the last alerts of this server, marked as outdated. So an outage never looks like a quiet day. If another server has the same alert, its answer wins.</p>
+      <p>If ba-dashboard itself no longer answers, all the alerts turn grey from version 0.19.0, and the page says when it read them.</p>
 
       <h2 id="needs">With the other programs</h2>
       <p>ba-dashboard never needs another program than bealerted. Two of them add something to it:</p>
