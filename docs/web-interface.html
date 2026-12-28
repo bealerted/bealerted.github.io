@@ -134,6 +134,24 @@
       </dl>
       <p>The days and the receivers come from the history: they are not there if it is disabled. The receivers are counted from the version that brought this page.</p>
 
+      <h2 id="related">Related alerts</h2>
+      <p>When <code>db-1</code> goes down, twelve alerts come. From version 0.19.0, choose <b>What they have in common</b> in the list <b>Group by</b> of the page Alerts: these twelve alerts are then in one group, named <code>db-1</code>. Each group says why its alerts are related:</p>
+      <dl class="fields">
+        <dt>Same server</dt>
+        <dd>At least 2 alerts that started one after another, with 15 minutes at most between two, name the same server. It can be in different labels: <code>host="db-1"</code>, <code>instance="db-1:9100"</code> and <code>database="db-1"</code> are the same one.</dd>
+        <dt>Same label</dt>
+        <dd>At least 3 alerts of the same time have a label, such as <code>datacenter="paris"</code>, that is much rarer in the last 30 days of the history: it is hardly a chance. This needs a history with at least 20 different alerts.</dd>
+        <dt>Inhibition rule</dt>
+        <dd>An <a href="alertmanager.html#mute">inhibition rule</a> says that an alert mutes the others.</dd>
+        <dt>Seen before</dt>
+        <dd>The alerts have nothing in common, but they started together at least 3 times during the last 30 days, and more often together than not. For example, the shop is slow each time that its database stops.</dd>
+      </dl>
+      <ul>
+        <li>The time is the one of the problem: bealerted removes the <code>for</code> of the rule from the start of the alert.</li>
+        <li>If one alert mutes the others, or started at least a minute before them, the group says to look at it first.</li>
+        <li>It is a hint, not a proof. Nothing is hidden: the alerts that nothing relates are below, in <b>Other alerts</b>. The notifications, their groups and the silences do not change.</li>
+      </ul>
+
       <h2 id="graph">Graph of an alert</h2>
       <p>From version 0.16.0, the details of an alert have the button <b>Graph</b>, in the pages Alerts and History. It shows the values that the rule saw before, during and after the alert, and the time when it was active.</p>
       <ul>

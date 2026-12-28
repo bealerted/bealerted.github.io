@@ -772,6 +772,30 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
               example: 'the data source did not answer all the queries in 1m: choose a shorter period, or a simpler expression'
+  /api/bealerted/v1/related-alerts:
+    get:
+      tags: [bealerted]
+      operationId: getRelatedAlerts
+      summary: Related alerts
+      description: |
+        From version 0.19.0. All the alerts that fire, muted or not, each one once: those that
+        have something in common are in a group, which says why. It is a hint, not a proof, and it
+        changes nothing for the notifications.
+      responses:
+        '200':
+          description: The groups, the largest first, and the other alerts
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RelatedAlerts'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404':
+          description: The configuration disables the feature `related_alerts`
+          content:
+            text/plain:
+              schema: {type: string}
+              example: the feature related_alerts is disabled in the configuration
   /api/bealerted/v1/noisy-alerts:
     get:
       tags: [bealerted]
@@ -1304,6 +1328,32 @@ components:
         startsAt: {type: string, format: date-time}
         endsAt: {type: string, format: date-time, description: Not there if it would still fire}
         before: {type: boolean, description: Whether it had maybe started before}
+    RelatedAlerts:
+      type: object
+      required: [groups, alone, history]
+      properties:
+        groups:
+          type: array
+          items:
+            type: object
+            required: [kind, title, reason, first, alerts]
+            properties:
+              kind: {type: string, enum: [server, label, inhibition, past]}
+              title: {type: string, example: db-1}
+              reason: {type: string, example: 'These 2 alerts started within 3m and have host="db-1", of the 5 that started then.'}
+              first: {type: integer, nullable: true, description: 'Place in `alerts` of the one to look at first, or null if nothing tells it', example: 0}
+              firstReason: {type: string, description: Not there if `first` is null, example: It started 2m before the others.}
+              alerts: {type: array, items: {$ref: '#/components/schemas/RelatedAlert'}, description: In the order of their problems}
+        alone: {type: array, items: {$ref: '#/components/schemas/RelatedAlert'}, description: Those that nothing relates to another one}
+        history: {type: boolean, description: Whether bealerted has a history to compare with}
+    RelatedAlert:
+      type: object
+      required: [labels, annotations, startsAt]
+      properties:
+        labels: {$ref: '#/components/schemas/Labels'}
+        annotations: {$ref: '#/components/schemas/Labels'}
+        startsAt: {type: string, format: date-time}
+        why: {type: string, description: How this alert is related to its group, example: 'host="db-1"'}
     NoisyAlerts:
       type: object
       required: [from, partial, total, frequent, short, old, days]
