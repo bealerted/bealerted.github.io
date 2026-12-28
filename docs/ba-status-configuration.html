@@ -203,6 +203,8 @@ web:
         <dd>Names of the products to show, in this order. Required if there are other <a href="#pages">pages</a>. From version 0.19.0.</dd>
         <dt><code>incidents</code> <span>default: true</span></dt>
         <dd>Shows the messages of ba-incident, if there is one. From version 0.19.0.</dd>
+        <dt><code>brand</code></dt>
+        <dd>Your <a href="#brand">logo and your colors</a>. From version 0.19.0.</dd>
         <dt><code>texts</code></dt>
         <dd>The texts to replace, in the table below. Keep <code>{time}</code>, <code>{percent}</code> and <code>{product}</code> where they are.</dd>
       </dl>
@@ -249,6 +251,51 @@ web:
         </table>
       </div>
 
+      <h2 id="brand">Your logo and your colors</h2>
+      <p>From version 0.19.0, the page can look like the rest of your site. Everything here is optional:</p>
+      <pre tabindex="0" aria-label="A logo and colors"><code>page:
+  title: Example status
+  brand:
+    logo: logo.svg
+    logo_dark: logo-dark.svg
+    icon: icon.png
+    light:
+      background: "#eef2fa"
+      text: "#10203c"
+      accent: "#0b3d91"
+      header: "#0b3d91"
+    dark:
+      background: "#0b1220"
+      accent: "#8ab4ff"</code></pre>
+      <dl class="fields">
+        <dt><code>logo</code></dt>
+        <dd>An image before the title: SVG, PNG, JPEG or WebP, 512 KiB at most. It is 48 pixels high on the page, so give a PNG twice that height for the best screens. The path starts at the directory of the configuration.</dd>
+        <dt><code>logo_dark</code> <span>default: the same logo</span></dt>
+        <dd>The one for the visitors whose device has a dark theme.</dd>
+        <dt><code>icon</code> <span>default: the one of bealerted</span></dt>
+        <dd>An SVG or PNG image for the tab of the browser. A square one is best.</dd>
+        <dt><code>light</code>, <code>dark</code></dt>
+        <dd>The colors of each theme: the device of the visitor chooses the theme. One that you leave out keeps its usual colors.</dd>
+      </dl>
+      <p>A color is written as <code>"#1a2b3c"</code>. Keep the quotes: without them, YAML reads a comment. In each theme:</p>
+      <dl class="fields">
+        <dt><code>background</code></dt>
+        <dd>Behind everything.</dd>
+        <dt><code>block</code></dt>
+        <dd>Behind the products and the messages.</dd>
+        <dt><code>text</code></dt>
+        <dd>The texts. The less important ones and the lines are computed from it, and can always be read if it can.</dd>
+        <dt><code>accent</code></dt>
+        <dd>The links and the buttons.</dd>
+        <dt><code>header</code></dt>
+        <dd>A band behind the logo and the title, which is then white or black, whichever can be read. Look at your logo on it: nothing can check that.</dd>
+      </dl>
+      <p>What you leave out follows the rest. With a dark <code>background</code> in <code>light</code>, for a site that is always dark, the texts and the states become light.</p>
+      <p><code>ba-status check</code> <strong>warns if something is hard to read</strong>, with the contrasts of the accessibility rules (WCAG 2, level AA). It is only a warning: the page still starts, and its log has it too. <a href="ba-tool-files.html#check-all"><code>ba-tool check-all</code></a> shows it in your CI.</p>
+      <p>The colors of the states cannot change, as visitors know what green and red mean. There is no free HTML nor CSS either, so the page keeps its strict security policy. An SVG can have its own styles, but its scripts never run, and it cannot load another file, such as a font: convert its texts to paths.</p>
+      <p>A new image or color needs a <a href="#reload">reload</a>. In a container, put the images next to <code>ba-status.yml</code>. With the <a href="helm.html">Helm chart</a>, put them in a <code>ConfigMap</code> of yours, with <code>extraVolumes</code> and <code>extraVolumeMounts</code>, and write their whole path.</p>
+      <p>With <a href="#pages">several pages</a>, one without <code>brand</code> has the one of <code>page</code>. Its own <code>brand</code> replaces all of it: <code>brand: {}</code> gives the usual look.</p>
+
       <h2 id="pages">Several pages</h2>
       <p>From version 0.19.0, one ba-status can have <a href="ba-status.html#pages">a page for each customer</a>. Each one has a name, which is in its address:</p>
       <pre tabindex="0" aria-label="A page for each customer"><code>page:
@@ -267,7 +314,7 @@ pages:
     url: https://status.globex.example/
     language: fr</code></pre>
       <p>Here, <code>/ba-status/</code> shows the blog, <code>/ba-status/acme/</code> the shop and the blog, and <code>/ba-status/globex/</code> the shop. If nobody needs the first one, write <code>products: []</code> in <code>page</code>: it then does not exist.</p>
-      <p>The pages start with the <code>language</code>, <code>texts</code>, <code>public</code>, <code>time_zone</code> and <code>feeds</code> of <code>page</code>, and can change them. A page in another language starts with the English texts. <code>history_days</code> is the same for all.</p>
+      <p>The pages start with the <code>language</code>, <code>texts</code>, <code>public</code>, <code>time_zone</code>, <code>feeds</code> and <a href="#brand"><code>brand</code></a> of <code>page</code>, and can change them. A page in another language starts with the English texts. <code>history_days</code> is the same for all.</p>
       <dl class="fields">
         <dt><code>name</code> <span>required</span></dt>
         <dd>Lowercase letters, digits, <code>-</code> and <code>_</code>. <code>team</code> and <code>subscriptions</code> are reserved.</dd>
