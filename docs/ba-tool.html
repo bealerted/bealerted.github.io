@@ -78,11 +78,25 @@
             <tr id="compare"><td><a href="ba-tool-routes.html#compare"><code>compare</code></a></td><td>Tell which alerts would go to other receivers with another configuration</td><td>Your files, and bealerted or an Alertmanager for its alerts</td></tr>
             <tr id="status"><td><a href="ba-tool-server.html#status"><code>status</code></a></td><td>Show the state of bealerted</td><td>bealerted</td></tr>
             <tr id="migrate"><td><a href="migration.html#migrate"><code>migrate</code></a></td><td>Write the configuration from the command of vmalert or Alertmanager</td><td>No</td></tr>
+            <tr id="completion-command"><td><a href="#completion"><code>completion</code></a></td><td>Write the completion of a shell</td><td>No</td></tr>
             <tr id="version"><td><a href="#version-command"><code>version</code></a></td><td>Show the version</td><td>No</td></tr>
           </tbody>
         </table>
       </div>
       <p><code>ba-tool</code> alone shows all the options.</p>
+
+      <h2 id="completion">Completion</h2>
+      <p>From version 0.19.0, the key Tab completes the commands, their options and the files in bash, zsh and fish. For example, <code>ba-tool alerts --state=f</code> becomes <code>ba-tool alerts --state=firing</code>. It never calls a server and does not read your files.</p>
+      <p>The packages <code>ba-utils</code> for Debian and RPM install it: open a new shell. bash also needs the package <code>bash-completion</code>. If you installed ba-tool in another way, add one line to the file of your shell:</p>
+      <dl class="fields">
+        <dt>bash, in <code>~/.bashrc</code></dt>
+        <dd><code>source &lt;(ba-tool completion bash)</code></dd>
+        <dt>zsh, in <code>~/.zshrc</code>, after <code>compinit</code></dt>
+        <dd><code>source &lt;(ba-tool completion zsh)</code></dd>
+        <dt>fish, in <code>~/.config/fish/config.fish</code></dt>
+        <dd><code>ba-tool completion fish | source</code></dd>
+      </dl>
+      <p>On macOS, the bash of the system is too old: use zsh, which is the default there.</p>
 
       <h2 id="version-command"><code>version</code></h2>
       <p>Shows the version, like <code>ba-tool --version</code>. Use the same version as bealerted, so that both read the files in the same way.</p>
