@@ -176,6 +176,8 @@ web:
         <dd>From version 0.17.0, what is around the alerts: <code>incidents</code>, <code>maintenances</code> and <code>products</code>. The first two need <a href="#programs"><code>incidents</code></a>, the last one <code>status</code>. <code>[]</code> only shows the alerts.</dd>
         <dt><code>values</code> <span>default: all of them</span></dt>
         <dd>From version 0.19.0, the names of the <a href="#value">values</a> above the alerts, in this order, 8 at most. <code>[]</code> shows none.</dd>
+        <dt><code>map</code></dt>
+        <dd>From version 0.19.0, a picture with the alerts at their place. See <a href="#map">below</a>.</dd>
         <dt><code>internal_details</code> <span>default: false</span></dt>
         <dd>Show the incidents and the maintenances with the titles, levels and status of the team, and not <a href="ba-display.html#details">those of the customers</a>.</dd>
       </dl>
@@ -202,6 +204,24 @@ web:
         <dt><code>interval</code> <span>default: refresh_interval</span></dt>
         <dd>How often the query is sent. A longer one is useful for a query over many days.</dd>
       </dl>
+
+      <h3 id="map">Map</h3>
+      <p>The <a href="ba-display.html#map">picture</a> of a screen, with its places:</p>
+      <dl class="fields">
+        <dt><code>image</code> <span>required</span></dt>
+        <dd>SVG, PNG, JPEG or WebP, 5 MiB at most. The path starts at the directory of the configuration. An SVG must have <code>viewBox</code>, or <code>width</code> and <code>height</code>. It can have images inside it, but its scripts never run, and it cannot load another file.</dd>
+        <dt><code>image_dark</code> <span>default: the same picture</span></dt>
+        <dd>The one of the dark theme, which is the <a href="#screen">theme</a> of a screen by default. The places are the same, so it must have the same proportions.</dd>
+        <dt><code>places</code> <span>required</span></dt>
+        <dd>From 1 to 200 places. All their fields are required:
+          <ul>
+            <li><code>name</code>: unique in this map;</li>
+            <li><code>x</code> and <code>y</code>: percentages of the picture, from the left and from the top. Add <code>?grid</code> to the address of the screen to read them;</li>
+            <li><code>matchers</code>: which alerts are there, as for a <a href="#common">screen</a>.</li>
+          </ul>
+        </dd>
+      </dl>
+      <p>An alert can be at several places. The <code>matchers</code> and the <code>min_level</code> of the screen still choose its alerts, also those of the map. A new picture only needs a <a href="#reload">reload</a>.</p>
 
       <h3 id="rotation">Rotations</h3>
       <p>From version 0.19.0, <a href="ba-display.html#rotations">several screens in turn</a> on one television:</p>

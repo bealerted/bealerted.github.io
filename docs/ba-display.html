@@ -132,6 +132,28 @@ values:
       </ul>
       <p>See <a href="ba-display-configuration.html#brand">the settings</a>.</p>
 
+      <h2 id="map">A map or a plan</h2>
+      <p>For a server room or several sites, the place of an alert says more than its name. From version 0.19.0, a screen can have your own picture, such as a plan or a map, with the alerts at their place:</p>
+      <img src="ba-display-map.png" width="1200" height="700" alt="The plan of a server room: Rack B and Cooling have critical and high alerts, with their names and levels beside them. The cards of the alerts are on the right.">
+      <pre tabindex="0" aria-label="A screen with a plan"><code>screens:
+  - name: room
+    title: Server room
+    map:
+      image: plan.svg
+      places:
+        - name: Rack B
+          x: 41
+          y: 30
+          matchers: ['rack="b"']</code></pre>
+      <p>To place them, open the screen with <code>?grid</code> after its address, such as <code>/ba-display/room?grid</code>: it shows a grid, and the position of the pointer to copy.</p>
+      <ul>
+        <li><strong>No alert is lost.</strong> Those that no place has are counted above the cards, with their level. The cards tell the place of each alert.</li>
+        <li><strong>It is readable from far away, and without colors.</strong> The names and the levels are written, as large as the room allows. If two places are close, their names move apart, with a line to each place.</li>
+        <li><strong>It does not hide an outage.</strong> If a server does not answer, a place without any alert has a question mark. If the picture cannot be shown, the places are still there.</li>
+        <li><strong>Nothing comes from the internet.</strong> The picture is a file of yours, and ba-display uses no map service.</li>
+      </ul>
+      <p>See <a href="ba-display-configuration.html#map">the settings</a>.</p>
+
       <h2 id="around">Incidents, maintenances and products</h2>
       <p>From version 0.17.0, a screen can also tell whether someone already works on the alerts. Add your <a href="ba-incident.html">ba-incident</a>, your <a href="ba-status.html">ba-status</a>, or both:</p>
       <pre tabindex="0" aria-label="ba-incident and ba-status in ba-display"><code>incidents:
