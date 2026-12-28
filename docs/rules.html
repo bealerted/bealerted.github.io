@@ -197,6 +197,47 @@
           <dd>From Prometheus: <code>help</code>, <code>type</code> and <code>unit</code> of a recorded metric. Accepted but not used yet.</dd>
         </dl>
 
+      <h2 id="objectives">Service level objectives</h2>
+      <p>An objective such as “99.9% of the orders work” leaves an error budget: 0.1% of them may fail in 30 days. Good alerts tell when this budget is used too fast, but they need many rules, over several windows. From version 0.19.0, write the objective in a rule file, and bealerted has the rules for it:</p>
+      <pre tabindex="0" aria-label="Example of an objective"><code>version: prometheus/v1
+service: shop
+labels: {team: web}                 # On all the series and alerts.
+slos:
+  - name: orders
+    objective: 99.9                 # Percentage of the orders that must work, over 30 days.
+    description: Orders that work
+    sli:
+      events:
+        error_query: sum(rate(orders_total{status="failed"}[{{.window}}]))
+        total_query: sum(rate(orders_total[{{.window}}]))
+    alerting:
+      name: OrdersFail
+      page_alert: {labels: {severity: page}}
+      ticket_alert: {labels: {severity: ticket}}</code></pre>
+      <p>The format is the one of <a href="https://sloth.dev/">Sloth</a>, version <code>prometheus/v1</code>, and the series and groups have the same names: its files and its Grafana dashboards still work. The file is in <code>rule_files</code> like the others, or in the same file after a line with <code>---</code>. The configuration must have <a href="configuration.html#remote-write"><code>remote_write</code></a>, to the storage that the data source reads.</p>
+      <dl class="fields">
+        <dt><code>sli</code></dt>
+        <dd>How to count the errors. Either <code>events</code>, with the queries of the errors and of the total, or <code>raw</code>, with <code>error_ratio_query</code>, which gives the share of the errors from 0 to 1. <code>{{.window}}</code> is the length of each window.</dd>
+        <dt><code>page_alert</code></dt>
+        <dd>The urgent alert: 2% of the budget used in 1 hour, or 5% in 6 hours, and it still goes on.</dd>
+        <dt><code>ticket_alert</code></dt>
+        <dd>The other one: 10% of the budget used in 1 day or in 3 days, and it still goes on. <code>disable: true</code> removes either of them.</dd>
+        <dt><code>period</code></dt>
+        <dd>At the first level, next to <code>service</code>: <code>30d</code>, the default, or <code>28d</code>. Sloth has an option of its command instead.</dd>
+        <dt><code>datasource</code>, <code>interval</code></dt>
+        <dd>Also at the first level: the data source, if there are several ones for metrics, and the evaluation interval of the rules. Sloth ignores them.</dd>
+      </dl>
+      <p>The page <a href="web-interface.html#objectives">Objectives</a> of ba-ui shows what is left of each budget. The rules are ordinary ones: they are in the page Rules, and <code>ba-tool</code> can <a href="ba-tool-files.html#check">check</a>, <a href="unit-tests.html">test</a> and <a href="replay.html">replay</a> them. To read them before you deploy the file:</p>
+      <pre tabindex="0" aria-label="Show the rules of the objectives"><code>ba-tool objective-rules objectives.yml</code></pre>
+      <ul>
+        <li>If no error ever happened, <code>error_query</code> may find nothing at all, and the budget is not known. End it with <code>or vector(0)</code>.</li>
+        <li>The share of the errors over 30 days is the average of the values of each evaluation, as in Sloth: a quiet hour counts as much as a busy one, and a time without any event does not count.</li>
+        <li>A new objective only knows what happens from now on. <a href="replay.html"><code>ba-tool replay</code></a> can compute the last 30 days, which may take long.</li>
+        <li>With an objective below about 83%, the urgent alert could never fire: bealerted refuses the file until <code>page_alert</code> has <code>disable: true</code>.</li>
+        <li>The plugins of Sloth, its objects for Kubernetes and OpenSLO are not supported.</li>
+        <li>Unlike with Sloth, a time without traffic does not make the whole budget unknown, and two instances with their own <code>external_labels</code> can share a storage.</li>
+      </ul>
+
       <h2 id="differences">Differences from Prometheus and vmalert</h2>
       <p>These files are valid for one of the tools, but bealerted refuses them because a part would be ignored:</p>
       <ul>

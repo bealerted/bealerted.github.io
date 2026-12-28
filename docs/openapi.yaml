@@ -796,6 +796,34 @@ paths:
             text/plain:
               schema: {type: string}
               example: the feature related_alerts is disabled in the configuration
+  /api/bealerted/v1/objectives:
+    get:
+      tags: [bealerted]
+      operationId: getObjectives
+      summary: Service level objectives
+      description: |
+        From version 0.19.0. What is left of the error budget of each objective, in the order of the
+        files. The answer may be the one of up to a minute ago: `readAt` tells it.
+      responses:
+        '200':
+          description: The objectives
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [objectives, readAt]
+                properties:
+                  objectives: {type: array, items: {$ref: '#/components/schemas/Objective'}}
+                  readAt: {type: string, format: date-time}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '404':
+          description: The configuration disables the feature `objectives`
+          content:
+            text/plain:
+              schema: {type: string}
+              example: the feature objectives is disabled in the configuration
   /api/bealerted/v1/noisy-alerts:
     get:
       tags: [bealerted]
@@ -1354,6 +1382,40 @@ components:
         annotations: {$ref: '#/components/schemas/Labels'}
         startsAt: {type: string, format: date-time}
         why: {type: string, description: How this alert is related to its group, example: 'host="db-1"'}
+    Objective:
+      type: object
+      required: [id, service, name, objective, period, file, datasource, alerts, budgets]
+      properties:
+        id: {type: string, example: shop-orders}
+        service: {type: string, example: shop}
+        name: {type: string, example: orders}
+        description: {type: string}
+        objective: {type: number, description: Percentage, example: 99.9}
+        period: {type: number, description: In seconds, example: 2592000}
+        labels: {$ref: '#/components/schemas/Labels'}
+        file: {type: string}
+        datasource: {type: string}
+        alerts:
+          type: array
+          items:
+            type: object
+            required: [name, severity, state]
+            properties:
+              name: {type: string, example: OrdersFail}
+              severity: {type: string, enum: [page, ticket]}
+              state: {type: string, enum: [firing, pending, inactive, error]}
+        budgets:
+          type: array
+          description: One, or one for each series of the queries. Empty if nothing is known.
+          items:
+            type: object
+            required: [remaining, burnRate, measured]
+            properties:
+              labels: {$ref: '#/components/schemas/Labels'}
+              remaining: {type: number, description: 'Share of the budget that is left: 1 is all of it, and the objective is missed below 0', example: 0.72}
+              burnRate: {type: number, nullable: true, description: 'How fast it is used now: at 1, it is all used at the end of the period. Null if it is not known', example: 0.35}
+              measured: {type: number, description: 'Share of the period that has values, from 0 to 1', example: 1}
+        unknown: {type: string, description: Why there is no budget}
     NoisyAlerts:
       type: object
       required: [from, partial, total, frequent, short, old, days]
@@ -1469,6 +1531,7 @@ components:
         version: {type: string, example: 0.7.0}
         rules: {type: boolean, description: Whether it evaluates rules}
         notifications: {type: boolean, description: Whether it has a `route`}
+        objectives: {type: boolean, description: 'Whether there are service level objectives to show, from version 0.19.0'}
         logNotifications: {type: boolean, description: Whether the notifications are only logged}
         startedAt: {type: string, format: date-time}
         reloadedAt: {type: string, format: date-time}

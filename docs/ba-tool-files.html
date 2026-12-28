@@ -107,6 +107,10 @@ files: 3, errors: 1, warnings: 0, other YAML files: 7</code></pre>
       codequality: codequality.json</code></pre>
       <p><code>--output json</code> is for your own scripts: <code>files</code>, <code>problems</code>, with <code>file</code>, <code>line</code>, <code>column</code>, <code>severity</code> and <code>message</code>, and <code>others</code>, the number of other YAML files.</p>
 
+      <h2 id="objective-rules"><code>objective-rules</code></h2>
+      <pre tabindex="0" aria-label="Syntax of objective-rules"><code>ba-tool objective-rules [--config &lt;file&gt;] [--templates &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
+      <p>From version 0.19.0, writes the rules that bealerted makes for the <a href="rules.html#objectives">service level objectives</a> of these files, or of those of a configuration, in the format of Prometheus. It is to read them: bealerted does not need this output.</p>
+
       <h2 id="lint-rules"><code>lint-rules</code></h2>
       <pre tabindex="0" aria-label="Syntax of lint-rules"><code>ba-tool lint-rules [--config &lt;file&gt;] [--disable &lt;check&gt;,...] [--output text|github|gitlab|json] [--templates &lt;file&gt;] [&lt;rule file&gt;...]</code></pre>
       <p>From version 0.17.0, finds the alerting rules that are valid, but that wake someone up for nothing or without telling enough. It does not contact any server:</p>

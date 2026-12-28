@@ -99,6 +99,8 @@
         <dd>Those that disturb people for little, and what to change, from version 0.16.0. <a href="#noisy">What it shows</a>.</dd>
         <dt>Rules</dt>
         <dd>Groups and rules, with their state, query, last evaluation, last error and alerts. It also shows the rules that <a href="evaluation.html#missing-data">no longer find their data</a>, and the invalid <a href="kubernetes.html#problems">objects of Kubernetes</a>. <a href="#try">Try a rule</a> before you deploy it.</dd>
+        <dt>Objectives</dt>
+        <dd>What is left of the error budgets, from version 0.19.0. <a href="#objectives">What it shows</a>. Only if a rule file has <a href="rules.html#objectives">objectives</a>.</dd>
         <dt>Silences</dt>
         <dd>Create, change, end or create again a silence. Only with a <code>route</code>.</dd>
         <dt>Data sources</dt>
@@ -162,6 +164,18 @@
         <li>If the data source does not answer, its error replaces the graph.</li>
       </ul>
       <p>For one graph, Prometheus receives one query, and VictoriaMetrics, VictoriaLogs or Loki up to 60 small ones, because their range queries do not give the same values as the rule. Two graphs are read at the same time at most.</p>
+
+      <h2 id="objectives">Objectives</h2>
+      <p>From version 0.19.0, this page shows each <a href="rules.html#objectives">service level objective</a>, those with the least budget first:</p>
+      <dl class="fields">
+        <dt>Left</dt>
+        <dd>The part of the error budget that is not used, and how long a complete outage could still be. Below 0, the objective is missed.</dd>
+        <dt>Used now</dt>
+        <dd>How fast the errors of the last 5 minutes use the budget: at 1, it is all used at the end of the period.</dd>
+        <dt>Measured</dt>
+        <dd>The part of the period that has values. The rest does not count: with 2 days out of 30, the budget says little.</dd>
+      </dl>
+      <p>If a budget is not known, the page says why, for example that the queries find nothing or that the data source does not answer. It never shows an older value instead.</p>
 
       <h2 id="try">Try a rule</h2>
       <p>From version 0.18.0, you can know when a rule would have fired, before you deploy it. In the page Rules, choose <b>Try a rule</b>, or <b>Try with changes</b> in the details of a rule. Write an expression and a <code>for</code>, then choose a data source and a period: 24 hours, 3 days or 7 days.</p>
