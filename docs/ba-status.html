@@ -96,6 +96,30 @@ products:
       </ul>
       <p>The days before the first start of this version have no data. Programs can read the same in <code>/api/ba-status/v1/history</code>. To show fewer days, or none, see <a href="ba-status-configuration.html#page"><code>history_days</code></a>.</p>
 
+      <h2 id="measures">Response time and other numbers</h2>
+      <p>From version 0.19.0, a product can show a few numbers to the customers, such as its response time, each with a small graph. They come from VictoriaMetrics or Prometheus:</p>
+      <pre tabindex="0" aria-label="A measure of a product"><code>datasources:
+  - name: metrics
+    type: victoriametrics
+    url: http://localhost:8428
+products:
+  - name: shop
+    title: Online shop
+    unavailable:
+      - matchers: [alertname="ShopDown"]
+    measures:
+      - title: Response time
+        query: 1000 * sum(rate(http_seconds_sum[5m])) / sum(rate(http_seconds_count[5m]))
+        unit: ms
+        decimals: 0</code></pre>
+      <ul>
+        <li><strong>Only what you write for the customers is public:</strong> the title, the unit, the number and its past. The page never has the query, the labels, the data source or an error.</li>
+        <li><strong>An old number never looks like a current one.</strong> When the data source no longer answers, the number leaves at once and the page says <em>No data</em>. The log tells why.</li>
+        <li><strong>A hole in the data is a hole in the line.</strong> Data that comes late fills it after 10 minutes.</li>
+        <li><strong>A measure never changes the state of a product.</strong> For this, write an alert.</li>
+      </ul>
+      <p>The lowest and the highest numbers of the graph are written below it, and nothing needs JavaScript. Programs can read the same in <code>/api/ba-status/v1/status</code>. See <a href="ba-status-configuration.html#measures">the settings</a>.</p>
+
       <h2 id="depends">Products that need others</h2>
       <p>If the payments need the database, a problem of the database is also one of the payments. From version 0.15.0, you say it once:</p>
       <pre tabindex="0" aria-label="A product that needs another one"><code>products:

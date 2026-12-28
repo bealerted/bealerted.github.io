@@ -122,6 +122,8 @@ web:
         <dd>How often each server is read, at least <code>1s</code>.</dd>
         <dt><code>products</code> <span>required</span></dt>
         <dd>What the customers use. See <a href="#products">Products</a>.</dd>
+        <dt><code>datasources</code></dt>
+        <dd>From version 0.19.0, where the <a href="#measures">measures</a> come from. Each one has a <code>name</code>, a <code>type</code> (<code>victoriametrics</code> or <code>prometheus</code>), a <code>url</code>, and the same authentication and TLS settings as <code>servers</code>.</dd>
         <dt><code>page</code></dt>
         <dd>Title, language and texts. See <a href="#page">Page and translation</a>.</dd>
         <dt><code>pages</code></dt>
@@ -162,6 +164,27 @@ web:
         <dd>The <a href="#depends">products that this one needs</a>, from version 0.15.0.</dd>
         <dt><code>internal</code> <span>default: false</span></dt>
         <dd>With <code>true</code>, the customers do not see this product, only its effect on those that need it. From version 0.15.0.</dd>
+        <dt><code>measures</code></dt>
+        <dd>Numbers for the customers, 4 at most. See <a href="#measures">Measures</a>. From version 0.19.0.</dd>
+      </dl>
+
+      <h3 id="measures">Measures</h3>
+      <p>Each element of <code>measures</code> has these settings. All the pages that show the product have its measures. An <code>internal</code> product cannot have any.</p>
+      <dl class="fields">
+        <dt><code>title</code> <span>required</span></dt>
+        <dd>What the customers read, such as <em>Response time</em>.</dd>
+        <dt><code>query</code> <span>required</span></dt>
+        <dd>A query in MetricsQL or PromQL that gives a single series, for example with <code>sum</code>. Otherwise the page says <em>No data</em>, and the log tells why.</dd>
+        <dt><code>datasource</code></dt>
+        <dd>Name of the data source. Required if there are several.</dd>
+        <dt><code>unit</code></dt>
+        <dd>Written after the number, such as <code>ms</code>, 20 characters at most.</dd>
+        <dt><code>decimals</code> <span>default: a short number</span></dt>
+        <dd>Digits after the decimal point, from 0 to 6. By default, a large number is short, such as 1.235M.</dd>
+        <dt><code>graph</code> <span>default: 24h</span></dt>
+        <dd>How far the graph goes back, from <code>10m</code> to <code>31d</code>, or <code>0</code> for the number only. It has 60 points: for 24 hours, one every 24 minutes. Each point is the result of the query at its time, not an average since the point before.</dd>
+        <dt><code>interval</code> <span>default: 1m</span></dt>
+        <dd>How often the query is sent, at least <code>refresh_interval</code>. The number of customers does not change it.</dd>
       </dl>
 
       <h3 id="depends">Products that this one needs</h3>
@@ -225,6 +248,8 @@ web:
             <tr><td><code>availability</code></td><td>Availability: {percent}</td></tr>
             <tr><td><code>problem_days</code></td><td>Days with a problem</td></tr>
             <tr><td><code>no_data</code></td><td>No data</td></tr>
+            <tr><td><code>lowest</code></td><td>Lowest</td></tr>
+            <tr><td><code>highest</code></td><td>Highest</td></tr>
             <tr><td><code>incidents</code></td><td>Incidents</td></tr>
             <tr><td><code>maintenances</code></td><td>Planned maintenances</td></tr>
             <tr><td><code>history</code></td><td>Resolved incidents</td></tr>
@@ -390,6 +415,8 @@ pages:
         <dd>Messages to them, by <code>result</code>: <code>sent</code>, <code>failed</code> or <code>unknown</code>. One that failed is sent again later, not one that is unknown: it may have arrived.</dd>
         <dt><code>ba_status_availability_ratio</code></dt>
         <dd>Availability of the <code>product</code> for the last days, from 0 to 1. Not for the internal products. From version 0.16.0.</dd>
+        <dt><code>ba_status_measure_up</code></dt>
+        <dd>1 if the page has the number of the <code>measure</code> of the <code>product</code>, else 0. From version 0.19.0.</dd>
         <dt><code>ba_status_cluster_peer_up</code></dt>
         <dd>1 if the instance <code>peer</code> answers, else 0.</dd>
         <dt><code>ba_status_cluster_position</code></dt>
