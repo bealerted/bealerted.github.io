@@ -126,11 +126,11 @@ journalctl -u bealerted</code></pre></li>
 gh attestation verify bealerted_*.tar.gz --repo bealerted/bealerted</code></pre>
 
       <h2 id="pre-release">Try a pre-release</h2>
-      <p>A version such as <code>1.0.0-rc.1</code> is a pre-release: it is there to be tried before the version itself, here 1.0.0. What this site describes as <q>from version 1.0.0</q> is already in it. You only get it if you ask for it:</p>
+      <p>A version such as <code>1.0.0-rc.2</code> is a pre-release: it is there to be tried before the version itself, here 1.0.0. What this site describes as <q>from version 1.0.0</q> is already in it. You only get it if you ask for it:</p>
       <ul>
         <li>Packages and binaries: they are in its own <a href="https://github.com/bealerted/bealerted/releases">release</a>, marked <em>Pre-release</em>. The version itself will replace the packages as any upgrade.</li>
-        <li>Docker: give the exact version, such as <code>ghcr.io/bealerted/bealerted:1.0.0-rc.1</code>. <code>latest</code> is never a pre-release.</li>
-        <li>Helm: add <code>--version 1.0.0-rc.1</code>.</li>
+        <li>Docker: give the exact version, such as <code>ghcr.io/bealerted/bealerted:1.0.0-rc.2</code>. <code>latest</code> is never a pre-release.</li>
+        <li>Helm: add <code>--version 1.0.0-rc.2</code>.</li>
       </ul>
       <p>Read its notes in the <a href="https://github.com/bealerted/bealerted/blob/main/CHANGELOG.md">changelog</a> first: they tell which programs cannot go back to the version that you have. Then <a href="https://github.com/bealerted/bealerted/issues">tell us</a> what does not work.</p>
 
