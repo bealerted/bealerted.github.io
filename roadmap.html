@@ -52,8 +52,31 @@
       </div>
       <p><a href="https://github.com/bealerted/bealerted/issues?q=is%3Aissue%20is%3Aopen%20label%3Aroadmap%20sort%3Areactions-%2B1-desc">See the ideas on GitHub, with the most votes first</a></p>
 
+      <h2 id="declined">Declined ideas</h2>
+      <p>These ideas were read and will not be built. If your need is different, say it in a comment of the issue instead of opening another one.</p>
+      <dl class="fields">
+        <dt><a href="https://github.com/bealerted/bealerted/issues/575">A map of the dependencies between services (ba-topology)</a></dt>
+        <dd>Someone must keep the map up to date by hand, and a wrong map misleads people during an outage.</dd>
+        <dd>Today: the <a href="docs/web-interface.html#related">related alerts</a>, the <a href="docs/ba-display.html#map">alerts on a picture</a> of ba-display, and the <a href="docs/ba-status.html#depends">products that depend on others</a> in ba-status.</dd>
+        <dt><a href="https://github.com/bealerted/bealerted/issues/579">Your own delays before a fallback receiver</a></dt>
+        <dd>One more setting to understand, in the part that must stay the most predictable, for a rare need.</dd>
+        <dd>Today: the <a href="docs/alertmanager.html#fallback">fallback</a> starts at once after a refusal, and after one minute of attempts otherwise.</dd>
+        <dt><a href="https://github.com/bealerted/bealerted/issues/585">The rollback of a failed action in ba-action</a></dt>
+        <dd>After a failure, ba-action cannot know for certain what really changed: undoing it could make things worse.</dd>
+        <dd>Today: a separate action that undoes the change, which a person <a href="docs/ba-action.html#by-hand">starts by hand</a>.</dd>
+        <dt><a href="https://github.com/bealerted/bealerted/issues/591">Signed configuration files</a></dt>
+        <dd>The tool that deploys the files is the right place to check where they come from.</dd>
+        <dd>Today: signatures checked during the deployment, few people who can write the files, and <a href="docs/ba-tool-files.html#check-all">ba-tool check-all</a> in the CI.</dd>
+        <dt><a href="https://github.com/bealerted/bealerted/issues/592">An operator for Kubernetes</a></dt>
+        <dd>A second way to install the same thing, with much to maintain at each version of Kubernetes.</dd>
+        <dd>Today: the <a href="docs/helm.html">Helm chart</a>, and the rules read from <a href="docs/kubernetes.html"><code>PrometheusRule</code></a> objects.</dd>
+        <dt><a href="https://github.com/bealerted/bealerted/issues/594">Pull requests opened from ba-ui</a></dt>
+        <dd>ba-ui would need the right to write to your Git repository, only to replace a copy and paste.</dd>
+        <dd>Today: <a href="docs/web-interface.html#try">try the rule</a> in ba-ui, then copy it into your repository.</dd>
+      </dl>
+
       <h2>Something is missing?</h2>
-      <p><a href="https://github.com/bealerted/bealerted/issues/new?template=feature.yml">Describe your idea</a>. Once we have read it, it can join this list and receive votes.</p>
+      <p>If it is in neither list, <a href="https://github.com/bealerted/bealerted/issues/new?template=feature.yml">describe your idea</a>. Once we have read it, it can join this list and receive votes.</p>
       <p>What is already done is in the <a href="https://github.com/bealerted/bealerted/blob/main/CHANGELOG.md">changelog</a>.</p>
     </section>
   </main>
