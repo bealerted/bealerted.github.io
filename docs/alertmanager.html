@@ -158,6 +158,7 @@ This replaces 15 messages.
 The limit is 20 messages in 1h. Next summary in 15m at the earliest.</code></pre>
       <ul>
         <li>The alerts of a summary are notified: they do not come again one by one, but their end does.</li>
+        <li>From version 1.0.0-rc.3, a channel whose destination is a template, such as a Slack channel chosen by a label, has no limit: one summary cannot go to several destinations. A warning in the log tells it. To have a limit, use one receiver for each destination.</li>
         <li>A new alert may wait for the next summary, even a serious one. Give the alerts that cannot wait their own receiver, without a limit.</li>
         <li>Once fewer messages were sent in the period, the messages come again as usual.</li>
         <li>If the summary fails, bealerted tries again each minute, and the <a href="#fallback">fallback</a> gets the messages that wait. A fallback has its own <code>limit</code>.</li>
