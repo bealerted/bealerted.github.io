@@ -100,7 +100,7 @@
         <dt>Rules</dt>
         <dd>Groups and rules, with their state, query, last evaluation, last error and alerts. It also shows the rules that <a href="evaluation.html#missing-data">no longer find their data</a>, and the invalid <a href="kubernetes.html#problems">objects of Kubernetes</a>. <a href="#try">Try a rule</a> before you deploy it.</dd>
         <dt>Objectives</dt>
-        <dd>What is left of the error budgets, from version 0.19.0. <a href="#objectives">What it shows</a>. Only if a rule file has <a href="rules.html#objectives">objectives</a>.</dd>
+        <dd>What is left of the error budgets, from version 1.0.0. <a href="#objectives">What it shows</a>. Only if a rule file has <a href="rules.html#objectives">objectives</a>.</dd>
         <dt>Silences</dt>
         <dd>Create, change, end or create again a silence. Only with a <code>route</code>.</dd>
         <dt>Data sources</dt>
@@ -137,7 +137,7 @@
       <p>The days and the receivers come from the history: they are not there if it is disabled. The receivers are counted from the version that brought this page.</p>
 
       <h2 id="related">Related alerts</h2>
-      <p>When <code>db-1</code> goes down, twelve alerts come. From version 0.19.0, choose <b>What they have in common</b> in the list <b>Group by</b> of the page Alerts: these twelve alerts are then in one group, named <code>db-1</code>. Each group says why its alerts are related:</p>
+      <p>When <code>db-1</code> goes down, twelve alerts come. From version 1.0.0, choose <b>What they have in common</b> in the list <b>Group by</b> of the page Alerts: these twelve alerts are then in one group, named <code>db-1</code>. Each group says why its alerts are related:</p>
       <dl class="fields">
         <dt>Same server</dt>
         <dd>At least 2 alerts that started one after another, with 15 minutes at most between two, name the same server. It can be in different labels: <code>host="db-1"</code>, <code>instance="db-1:9100"</code> and <code>database="db-1"</code> are the same one.</dd>
@@ -166,7 +166,7 @@
       <p>For one graph, Prometheus receives one query, and VictoriaMetrics, VictoriaLogs or Loki up to 60 small ones, because their range queries do not give the same values as the rule. Two graphs are read at the same time at most.</p>
 
       <h2 id="objectives">Objectives</h2>
-      <p>From version 0.19.0, this page shows each <a href="rules.html#objectives">service level objective</a>, those with the least budget first:</p>
+      <p>From version 1.0.0, this page shows each <a href="rules.html#objectives">service level objective</a>, those with the least budget first:</p>
       <dl class="fields">
         <dt>Left</dt>
         <dd>The part of the error budget that is not used, and how long a complete outage could still be. Below 0, the objective is missed.</dd>

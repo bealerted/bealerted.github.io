@@ -84,7 +84,7 @@
       </ul>
 
       <h2 id="rotations">Several screens in turn</h2>
-      <p>From version 0.19.0, one television can show several screens, one after the other. A rotation has its own address, here <code>/ba-display/wall</code>:</p>
+      <p>From version 1.0.0, one television can show several screens, one after the other. A rotation has its own address, here <code>/ba-display/wall</code>:</p>
       <pre tabindex="0" aria-label="A rotation of ba-display"><code>rotations:
   - name: wall
     screens:
@@ -102,7 +102,7 @@
       <p>A television often turns itself off or shows a screen saver. The kiosk mode of its browser, or its own settings, prevents this: ba-display does not.</p>
 
       <h2 id="values">Numbers from your metrics</h2>
-      <p>From version 0.19.0, a screen can show a few numbers above the alerts, with a small graph. They come from VictoriaMetrics or Prometheus:</p>
+      <p>From version 1.0.0, a screen can show a few numbers above the alerts, with a small graph. They come from VictoriaMetrics or Prometheus:</p>
       <pre tabindex="0" aria-label="A value of ba-display"><code>datasources:
   - name: metrics
     type: victoriametrics
@@ -125,7 +125,7 @@ values:
       <p>People who pass by can read these numbers, but not the queries, nor the addresses, nor the errors, which are in the log of ba-display.</p>
 
       <h2 id="brand">Your logo and your colors</h2>
-      <p>From version 0.19.0, a screen in an entrance hall can look like your organization, with your logo and a few colors for the light and dark themes. All the screens have them, or each one its own.</p>
+      <p>From version 1.0.0, a screen in an entrance hall can look like your organization, with your logo and a few colors for the light and dark themes. All the screens have them, or each one its own.</p>
       <ul>
         <li><strong>The alerts come first.</strong> The logo is on the line of the title and takes no room from the cards. If this line is full, the logo becomes smaller.</li>
         <li><strong>The levels keep their colors</strong>, so that everyone knows them. The check of the configuration tells if one of your colors hides a level, or makes a text hard to read.</li>
@@ -133,7 +133,7 @@ values:
       <p>See <a href="ba-display-configuration.html#brand">the settings</a>.</p>
 
       <h2 id="map">A map or a plan</h2>
-      <p>For a server room or several sites, the place of an alert says more than its name. From version 0.19.0, a screen can have your own picture, such as a plan or a map, with the alerts at their place:</p>
+      <p>For a server room or several sites, the place of an alert says more than its name. From version 1.0.0, a screen can have your own picture, such as a plan or a map, with the alerts at their place:</p>
       <img src="ba-display-map.png" width="1200" height="700" alt="The plan of a server room: Rack B and Cooling have critical and high alerts, with their names and levels beside them. The cards of the alerts are on the right.">
       <pre tabindex="0" aria-label="A screen with a plan"><code>screens:
   - name: room

@@ -97,7 +97,7 @@ products:
       <p>The days before the first start of this version have no data. Programs can read the same in <code>/api/ba-status/v1/history</code>. To show fewer days, or none, see <a href="ba-status-configuration.html#page"><code>history_days</code></a>.</p>
 
       <h2 id="measures">Response time and other numbers</h2>
-      <p>From version 0.19.0, a product can show a few numbers to the customers, such as its response time, each with a small graph. They come from VictoriaMetrics or Prometheus:</p>
+      <p>From version 1.0.0, a product can show a few numbers to the customers, such as its response time, each with a small graph. They come from VictoriaMetrics or Prometheus:</p>
       <pre tabindex="0" aria-label="A measure of a product"><code>datasources:
   - name: metrics
     type: victoriametrics
@@ -169,10 +169,10 @@ products:
       <p>To choose the address in the links, or to remove the feeds, see <a href="ba-status-configuration.html#page"><code>url</code> and <code>feeds</code></a>.</p>
 
       <h2 id="brand">Your logo and your colors</h2>
-      <p>From version 0.19.0, the page can have your logo, an icon for the tab, and the colors of your site, for the light and dark themes. A few colors are enough: the others follow. If the result is hard to read, the check of the configuration tells it. See <a href="ba-status-configuration.html#brand">the settings</a>.</p>
+      <p>From version 1.0.0, the page can have your logo, an icon for the tab, and the colors of your site, for the light and dark themes. A few colors are enough: the others follow. If the result is hard to read, the check of the configuration tells it. See <a href="ba-status-configuration.html#brand">the settings</a>.</p>
 
       <h2 id="pages">A page for each customer</h2>
-      <p>From version 0.19.0, one ba-status can have several pages. Each one has its products, its title, its texts, its language, its logo, its colors and its address, such as <code>/ba-status/acme/</code>.</p>
+      <p>From version 1.0.0, one ba-status can have several pages. Each one has its products, its title, its texts, its language, its logo, its colors and its address, such as <code>/ba-status/acme/</code>.</p>
       <ul>
         <li><strong>A page never tells that the others exist.</strong> A product that is not on it does not exist for its customers.</li>
         <li><strong>The subscriptions belong to one page.</strong> The message has the title and the address of the page where the customer asked for it.</li>

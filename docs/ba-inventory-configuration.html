@@ -153,9 +153,9 @@ web:
         <dt><code>alerts</code></dt>
         <dd>Their levels. It needs <code>servers</code>. See <a href="#alerts">Alerts</a>.</dd>
         <dt><code>report</code></dt>
-        <dd>A message about all the services, at chosen times, from version 0.19.0. It needs <code>servers</code>. See <a href="#report">Report</a>.</dd>
+        <dd>A message about all the services, at chosen times, from version 1.0.0. It needs <code>servers</code>. See <a href="#report">Report</a>.</dd>
         <dt><code>find</code></dt>
-        <dd>Look for the services that run and are not followed, from version 0.19.0. It needs <code>datasources</code>. See <a href="#find">below</a>.</dd>
+        <dd>Look for the services that run and are not followed, from version 1.0.0. It needs <code>datasources</code>. See <a href="#find">below</a>.</dd>
         <dt><code>storage_path</code> <span>default: ba-inventory-data</span></dt>
         <dd>The directory of what the last report told. If it is relative, it starts from the directory of the configuration. For the service of the package and the image, it is <code>/var/lib/ba-inventory</code>. Without a report, nothing is written.</dd>
         <dt><code>accounts</code></dt>
@@ -213,7 +213,7 @@ web:
         <dd>As above, to find the version in the label.</dd>
       </dl>
       <h3 id="image-version">The version that runs, in the tag of an image</h3>
-      <p>From version 0.19.0, for what runs in Kubernetes or Docker:</p>
+      <p>From version 1.0.0, for what runs in Kubernetes or Docker:</p>
       <dl class="fields">
         <dt><code>image</code></dt>
         <dd>Instead of <code>url</code>, the name of the image without its tag, such as <code>redis</code> or <code>quay.io/prometheus/prometheus</code>, or a list if several images are the same program. The versions are the tags of the containers that run, by namespace for Kubernetes and by <code>instance</code> for Docker. It needs the <a href="#find">same metrics</a> as <code>find</code>.</dd>
@@ -397,7 +397,7 @@ find:
       <p>The exit code is <code>0</code> if everything is followed, <code>1</code> if something is not, and <code>2</code> on error.</p>
 
       <h2 id="report">Report</h2>
-      <p>From version 0.19.0, the section <code>report</code> sends <a href="ba-inventory.html#report">a message about all the services</a>, here every Monday at 9:00:</p>
+      <p>From version 1.0.0, the section <code>report</code> sends <a href="ba-inventory.html#report">a message about all the services</a>, here every Monday at 9:00:</p>
       <pre tabindex="0" aria-label="A report every Monday"><code>servers:
   - name: main
     url: http://localhost:8880

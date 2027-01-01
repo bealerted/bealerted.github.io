@@ -198,7 +198,7 @@
         </dl>
 
       <h2 id="objectives">Service level objectives</h2>
-      <p>An objective such as “99.9% of the orders work” leaves an error budget: 0.1% of them may fail in 30 days. Good alerts tell when this budget is used too fast, but they need many rules, over several windows. From version 0.19.0, write the objective in a rule file, and bealerted has the rules for it:</p>
+      <p>An objective such as “99.9% of the orders work” leaves an error budget: 0.1% of them may fail in 30 days. Good alerts tell when this budget is used too fast, but they need many rules, over several windows. From version 1.0.0, write the objective in a rule file, and bealerted has the rules for it:</p>
       <pre tabindex="0" aria-label="Example of an objective"><code>version: prometheus/v1
 service: shop
 labels: {team: web}                 # On all the series and alerts.

@@ -132,7 +132,7 @@ actions:
       </ul>
 
       <h2 id="steps">Several steps</h2>
-      <p>Emptying a machine, restarting it and checking it are three commands. From version 0.19.0, an action can have <code>steps</code>, instead of a script that does it all:</p>
+      <p>Emptying a machine, restarting it and checking it are three commands. From version 1.0.0, an action can have <code>steps</code>, instead of a script that does it all:</p>
       <pre tabindex="0" aria-label="An action with three steps"><code>actions:
   - name: restart-machine
     when:
@@ -189,7 +189,7 @@ actions:
       <p>ba-action knows people by their name, with or without capital letters. Give each person the same name in all your programs, and avoid shared accounts. To approve from ba-dashboard or ba-incident, name their accounts in <a href="ba-action-configuration.html#behalf"><code>on_behalf_of</code></a>.</p>
 
       <h2 id="by-hand">Start an action by hand</h2>
-      <p>An action that is ready and tested is also useful when you decide to run it. From version 0.19.0, <code>by_hand: true</code> adds the button <em>Run now</em> to an action. It is off by default, needs <a href="ba-action-configuration.html#accounts">accounts</a>, and only an <code>editor</code> can use it:</p>
+      <p>An action that is ready and tested is also useful when you decide to run it. From version 1.0.0, <code>by_hand: true</code> adds the button <em>Run now</em> to an action. It is off by default, needs <a href="ba-action-configuration.html#accounts">accounts</a>, and only an <code>editor</code> can use it:</p>
       <pre tabindex="0" aria-label="An action that only runs by hand"><code>actions:
   - name: empty-cache
     title: Empty the cache

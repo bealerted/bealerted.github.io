@@ -77,7 +77,7 @@ servers:
         <li>Start it, then open <a href="http://localhost:8885/">localhost:8885</a>:
           <pre tabindex="0" aria-label="Start ba-inventory"><code>ba-inventory run --config ba-inventory.yml</code></pre></li>
       </ol>
-      <p>The services are only in this file. Nobody can add one on the page. From version 0.19.0, ba-inventory can <a href="#find">write these lines</a> for what runs in Docker or Kubernetes.</p>
+      <p>The services are only in this file. Nobody can add one on the page. From version 1.0.0, ba-inventory can <a href="#find">write these lines</a> for what runs in Docker or Kubernetes.</p>
 
       <h2 id="versions">Versions</h2>
       <ul>
@@ -95,7 +95,7 @@ servers:
       <p>When a service does not answer, its last version stays on the page, with the error and the time of the last success. But ba-inventory does not store it: after its own restart, it does not know this version until the service answers.</p>
 
       <h2 id="find">Find what you forgot</h2>
-      <p>A new service is easily forgotten. From version 0.19.0, ba-inventory finds what runs in Docker or Kubernetes, and writes the lines of the configuration. Nothing is followed before you add them.</p>
+      <p>A new service is easily forgotten. From version 1.0.0, ba-inventory finds what runs in Docker or Kubernetes, and writes the lines of the configuration. Nothing is followed before you add them.</p>
       <p>To start, give the list of the containers to the command <code>find</code>:</p>
       <pre tabindex="0" aria-label="Find the services of Docker or Kubernetes"><code>docker ps --format json | ba-inventory find -
 kubectl get pods -A -o json | ba-inventory find -</code></pre>
@@ -194,7 +194,7 @@ kubectl get pods -A -o json | ba-inventory find -</code></pre>
       repeat_interval: 1w</code></pre>
 
       <h2 id="report">A report every week</h2>
-      <p>Nobody opens a page every week to see what is late. From version 0.19.0, ba-inventory can write a report about all the services, and a bealerted sends it to the <a href="alertmanager.html">receiver</a> and at the times that you choose:</p>
+      <p>Nobody opens a page every week to see what is late. From version 1.0.0, ba-inventory can write a report about all the services, and a bealerted sends it to the <a href="alertmanager.html">receiver</a> and at the times that you choose:</p>
       <pre tabindex="0" aria-label="Example of a report"><code>Services: 1 vulnerable, 2 to update, 1 not known, 1 updated
 
 From 2026-12-21 09:00 to 2026-12-28 09:00.

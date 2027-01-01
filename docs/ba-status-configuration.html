@@ -123,11 +123,11 @@ web:
         <dt><code>products</code> <span>required</span></dt>
         <dd>What the customers use. See <a href="#products">Products</a>.</dd>
         <dt><code>datasources</code></dt>
-        <dd>From version 0.19.0, where the <a href="#measures">measures</a> come from. Each one has a <code>name</code>, a <code>type</code> (<code>victoriametrics</code> or <code>prometheus</code>), a <code>url</code>, and the same authentication and TLS settings as <code>servers</code>.</dd>
+        <dd>From version 1.0.0, where the <a href="#measures">measures</a> come from. Each one has a <code>name</code>, a <code>type</code> (<code>victoriametrics</code> or <code>prometheus</code>), a <code>url</code>, and the same authentication and TLS settings as <code>servers</code>.</dd>
         <dt><code>page</code></dt>
         <dd>Title, language and texts. See <a href="#page">Page and translation</a>.</dd>
         <dt><code>pages</code></dt>
-        <dd>From version 0.19.0, other pages, such as one for each customer. See <a href="#pages">Several pages</a>.</dd>
+        <dd>From version 1.0.0, other pages, such as one for each customer. See <a href="#pages">Several pages</a>.</dd>
         <dt><code>incidents</code></dt>
         <dd>The ba-incident to show. See <a href="#incidents">Incidents</a>.</dd>
         <dt><code>subscriptions</code></dt>
@@ -165,7 +165,7 @@ web:
         <dt><code>internal</code> <span>default: false</span></dt>
         <dd>With <code>true</code>, the customers do not see this product, only its effect on those that need it. From version 0.15.0.</dd>
         <dt><code>measures</code></dt>
-        <dd>Numbers for the customers, 4 at most. See <a href="#measures">Measures</a>. From version 0.19.0.</dd>
+        <dd>Numbers for the customers, 4 at most. See <a href="#measures">Measures</a>. From version 1.0.0.</dd>
       </dl>
 
       <h3 id="measures">Measures</h3>
@@ -223,11 +223,11 @@ web:
         <dt><code>feeds</code> <span>default: true</span></dt>
         <dd>Offers the <a href="ba-status.html#feeds">RSS feed and the calendar</a>, if there is a ba-incident. From version 0.17.0.</dd>
         <dt><code>products</code> <span>default: all, except the internal ones</span></dt>
-        <dd>Names of the products to show, in this order. Required if there are other <a href="#pages">pages</a>. From version 0.19.0.</dd>
+        <dd>Names of the products to show, in this order. Required if there are other <a href="#pages">pages</a>. From version 1.0.0.</dd>
         <dt><code>incidents</code> <span>default: true</span></dt>
-        <dd>Shows the messages of ba-incident, if there is one. From version 0.19.0.</dd>
+        <dd>Shows the messages of ba-incident, if there is one. From version 1.0.0.</dd>
         <dt><code>brand</code></dt>
-        <dd>Your <a href="#brand">logo and your colors</a>. From version 0.19.0.</dd>
+        <dd>Your <a href="#brand">logo and your colors</a>. From version 1.0.0.</dd>
         <dt><code>texts</code></dt>
         <dd>The texts to replace, in the table below. Keep <code>{time}</code>, <code>{percent}</code> and <code>{product}</code> where they are.</dd>
       </dl>
@@ -277,7 +277,7 @@ web:
       </div>
 
       <h2 id="brand">Your logo and your colors</h2>
-      <p>From version 0.19.0, the page can look like the rest of your site. Everything here is optional:</p>
+      <p>From version 1.0.0, the page can look like the rest of your site. Everything here is optional:</p>
       <pre tabindex="0" aria-label="A logo and colors"><code>page:
   title: Example status
   brand:
@@ -322,7 +322,7 @@ web:
       <p>With <a href="#pages">several pages</a>, one without <code>brand</code> has the one of <code>page</code>. Its own <code>brand</code> replaces all of it: <code>brand: {}</code> gives the usual look.</p>
 
       <h2 id="pages">Several pages</h2>
-      <p>From version 0.19.0, one ba-status can have <a href="ba-status.html#pages">a page for each customer</a>. Each one has a name, which is in its address:</p>
+      <p>From version 1.0.0, one ba-status can have <a href="ba-status.html#pages">a page for each customer</a>. Each one has a name, which is in its address:</p>
       <pre tabindex="0" aria-label="A page for each customer"><code>page:
   title: Example status
   products: [blog]
@@ -416,7 +416,7 @@ pages:
         <dt><code>ba_status_availability_ratio</code></dt>
         <dd>Availability of the <code>product</code> for the last days, from 0 to 1. Not for the internal products. From version 0.16.0.</dd>
         <dt><code>ba_status_measure_up</code></dt>
-        <dd>1 if the page has the number of the <code>measure</code> of the <code>product</code>, else 0. From version 0.19.0.</dd>
+        <dd>1 if the page has the number of the <code>measure</code> of the <code>product</code>, else 0. From version 1.0.0.</dd>
         <dt><code>ba_status_cluster_peer_up</code></dt>
         <dd>1 if the instance <code>peer</code> answers, else 0.</dd>
         <dt><code>ba_status_cluster_position</code></dt>

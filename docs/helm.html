@@ -145,7 +145,7 @@ helm install bealerted oci://ghcr.io/bealerted/charts/bealerted \
       <p>These settings are the same for each program. In <code>defaults</code>, they are for all of them.</p>
       <dl class="fields">
         <dt><code>persistence</code></dt>
-        <dd><code>size</code>, <code>1Gi</code> by default, <code>storageClass</code> and <code>accessModes</code> of the volume that keeps the state. <code>enabled: false</code> loses the state with the pod. ba-display has no state, and ba-inventory only has one from version 0.19.0, for its <a href="ba-inventory.html#report">report</a>.</dd>
+        <dd><code>size</code>, <code>1Gi</code> by default, <code>storageClass</code> and <code>accessModes</code> of the volume that keeps the state. <code>enabled: false</code> loses the state with the pod. ba-display has no state, and ba-inventory only has one from version 1.0.0, for its <a href="ba-inventory.html#report">report</a>.</dd>
         <dt><code>ingress</code></dt>
         <dd><code>enabled</code>, <code>host</code>, <code>className</code>, <code>annotations</code>, and <code>tlsSecret</code>, the name of a secret with the certificate.</dd>
         <dt><code>service</code></dt>
