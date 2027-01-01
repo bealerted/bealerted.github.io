@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Roadmap - BeAlerted</title>
-  <meta name="description" content="The next features of bealerted and of its programs, in order of priority.">
+  <meta name="description" content="Vote for the next features of bealerted and of its programs.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="Roadmap - BeAlerted">
-  <meta property="og:description" content="The next features of bealerted and of its programs, in order of priority.">
+  <meta property="og:description" content="Vote for the next features of bealerted and of its programs.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://bealerted.github.io/preview.png">
   <meta property="og:image:alt" content="BeAlerted: alerting for Prometheus and VictoriaMetrics, fully open source">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <script src="roadmap.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -31,8 +32,28 @@
   <main id="main">
     <section class="wrap" id="roadmap">
       <h1>Roadmap</h1>
-      <p>bealerted now replaces vmalert and Alertmanager, and all the planned programs and features are done. Nothing else is planned for now.</p>
-      <p>What comes next depends on what you need. Something is missing? <a href="https://github.com/bealerted/bealerted/issues">Tell us</a>: an accepted idea has its issue, and its line here.</p>
+      <p>bealerted now replaces vmalert and Alertmanager, and all the planned programs and features are done. <strong>Your votes now mostly decide what comes next.</strong></p>
+
+      <h2>How to vote</h2>
+      <ul>
+        <li>Open an idea below, then add a 👍 to the first message of its issue. You need a GitHub account.</li>
+        <li>Only this 👍 counts: not the other reactions, nor those on the comments.</li>
+        <li>Say in a comment how you would use it: this helps to build the right thing.</li>
+      </ul>
+      <p>The votes are the main reason to choose a feature, but not the only one: it must also suit the project and remain possible to maintain. An idea in this list is therefore not a promise, and has no date.</p>
+
+      <h2>Ideas</h2>
+      <p id="ideas-state" role="status"></p>
+      <div class="table" hidden>
+        <table id="ideas">
+          <thead><tr><th scope="col">👍 Votes</th><th scope="col">Idea</th><th scope="col">Program</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p><a href="https://github.com/bealerted/bealerted/issues?q=is%3Aissue%20is%3Aopen%20label%3Aroadmap%20sort%3Areactions-%2B1-desc">See the ideas on GitHub, with the most votes first</a></p>
+
+      <h2>Something is missing?</h2>
+      <p><a href="https://github.com/bealerted/bealerted/issues/new?template=feature.yml">Describe your idea</a>. Once we have read it, it can join this list and receive votes.</p>
       <p>What is already done is in the <a href="https://github.com/bealerted/bealerted/blob/main/CHANGELOG.md">changelog</a>.</p>
     </section>
   </main>
