@@ -122,6 +122,8 @@ web:
         <dd>The ba-action whose runs people can approve in the incidents. See <a href="#actions">Actions</a>.</dd>
         <dt><code>public_receivers</code></dt>
         <dd>Who can get the public messages. See <a href="#public">Public messages</a>.</dd>
+        <dt><code>issue_trackers</code></dt>
+        <dd>From version 1.0.0, <a href="#issues">where an issue can be created</a>.</dd>
         <dt><code>public_statuses</code></dt>
         <dd>Names of the statuses in these messages.</dd>
         <dt><code>tasks</code></dt>
@@ -198,6 +200,47 @@ external_url: https://incidents.example.com</code></pre>
         <dt><code>timezone</code> <span>default: the one of the machine</span></dt>
         <dd>Where the days start and end, such as <code>Europe/Paris</code>. In a container, the default is UTC.</dd>
       </dl>
+
+      <h2 id="issues">Issues</h2>
+      <p>From version 1.0.0, <a href="ba-incident.html#issues">issues</a> can be created in one or several projects:</p>
+      <pre tabindex="0" aria-label="Projects for the issues in the configuration of ba-incident"><code>issue_trackers:
+  - type: github
+    project: example/backend
+    labels: [incident]
+    bearer_token_file: github-token
+  - type: gitlab
+    url: https://gitlab.example.com
+    project: infra/platform
+    bearer_token_file: gitlab-token
+  - type: jira
+    url: https://example.atlassian.net
+    project: OPS
+    basic_auth:
+      username: bot@example.com
+      password_file: jira-token</code></pre>
+      <dl class="fields">
+        <dt><code>type</code> <span>required</span></dt>
+        <dd><code>github</code>, <code>gitlab</code> or <code>jira</code>.</dd>
+        <dt><code>project</code> <span>required</span></dt>
+        <dd><code>owner/name</code> for GitHub, the whole path for GitLab, and the key of the project for Jira.</dd>
+        <dt><code>url</code> <span>required for Jira</span></dt>
+        <dd>By default, github.com or gitlab.com. For GitHub Enterprise, it ends with <code>/api/v3</code>.</dd>
+        <dt><code>name</code> <span>default: the project</span></dt>
+        <dd>Name on the page, different for each one.</dd>
+        <dt><code>labels</code></dt>
+        <dd>Added to each issue.</dd>
+        <dt><code>issue_type</code> <span>default: Task</span></dt>
+        <dd>Only for Jira.</dd>
+      </dl>
+      <p>A token is required. Give it as few rights as you can:</p>
+      <ul>
+        <li><strong>GitHub:</strong> a fine-grained token for this repository only, with <em>Issues: Read and write</em>.</li>
+        <li><strong>GitLab:</strong> a token of the project, with the role <em>Reporter</em> and the scope <code>api</code>.</li>
+        <li><strong>Jira Cloud:</strong> an API token in <code>basic_auth</code>, with the e-mail of its account. <strong>Jira Data Center:</strong> a personal token in <code>bearer_token_file</code>.</li>
+        <li><strong>Gitea and Forgejo:</strong> use the type <code>github</code>, a <code>url</code> that ends with <code>/api/v1</code>, and no <code>labels</code>.</li>
+      </ul>
+      <p>The other <a href="ba-dashboard-configuration.html#servers">connection settings</a> of a server work too, such as <code>tls</code>. If a project of Jira requires other fields, it refuses the issue, and the page tells which ones.</p>
+      <p>If you set <code>external_url</code>, the proposed text has a link to the incident, unless the project is public.</p>
 
       <h2 id="actions">Actions</h2>
       <p>From version 0.13.0, the open incidents can show the runs of <a href="ba-action.html">ba-action</a> that wait for an <a href="ba-incident.html#actions">approval</a>.</p>

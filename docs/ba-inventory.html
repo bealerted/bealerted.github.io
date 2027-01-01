@@ -77,7 +77,7 @@ servers:
         <li>Start it, then open <a href="http://localhost:8885/">localhost:8885</a>:
           <pre tabindex="0" aria-label="Start ba-inventory"><code>ba-inventory run --config ba-inventory.yml</code></pre></li>
       </ol>
-      <p>The services are only in this file. Nobody can add one on the page.</p>
+      <p>The services are only in this file. Nobody can add one on the page. From version 1.0.0, ba-inventory can <a href="#find">write these lines</a> for what runs in Docker or Kubernetes.</p>
 
       <h2 id="versions">Versions</h2>
       <ul>
@@ -92,7 +92,34 @@ servers:
         <li><em>Not tracked</em>: the file does not tell where the latest version is.</li>
       </ul>
       <p><em>Vulnerable</em> is next to the state if a version that runs has a known vulnerability. Click on a state at the top of the page to see only its services. The filter accepts labels, such as <code>team="web"</code>, or words.</p>
-      <p>When a service does not answer, its last version stays on the page, with the error and the time of the last success. But ba-inventory stores nothing: after its own restart, it does not know this version until the service answers.</p>
+      <p>When a service does not answer, its last version stays on the page, with the error and the time of the last success. But ba-inventory does not store it: after its own restart, it does not know this version until the service answers.</p>
+
+      <h2 id="find">Find what you forgot</h2>
+      <p>A new service is easily forgotten. From version 1.0.0, ba-inventory finds what runs in Docker or Kubernetes, and writes the lines of the configuration. Nothing is followed before you add them.</p>
+      <p>To start, give the list of the containers to the command <code>find</code>:</p>
+      <pre tabindex="0" aria-label="Find the services of Docker or Kubernetes"><code>docker ps --format json | ba-inventory find -
+kubectl get pods -A -o json | ba-inventory find -</code></pre>
+      <pre tabindex="0" aria-label="Example of what find writes"><code>services:
+  - name: redis
+    # redis: 8.2.1-alpine, in shop
+    version: { image: redis }
+    latest: { github: redis/redis }
+    vulnerabilities: { package: redis, github: redis/redis }
+    support: { product: redis }
+  # - name: nginx
+  #   # nginx: no tag, in shop
+  #   # The tag latest does not tell the version: write where the service itself gives it, at an address or in a metric.
+  #   version: { url: "https://…", json: version }
+  #   latest: { github: nginx/nginx }
+  #   vulnerabilities: { package: nginx }
+  #   support: { product: nginx }</code></pre>
+      <p>Then add <a href="ba-inventory-configuration.html#find"><code>find</code></a> to the configuration. The page tells how many services are found and not followed, with their lines, and the <a href="ba-inventory-configuration.html#metrics">metrics</a> have their number, for an alert.</p>
+      <ul>
+        <li><strong>It needs no access to Docker nor to Kubernetes.</strong> The socket of Docker gives full control of the machine, so ba-inventory never uses it. It reads the metrics that you already have, from <a href="https://github.com/kubernetes/kube-state-metrics">kube-state-metrics</a> or <a href="https://github.com/google/cadvisor">cAdvisor</a>.</li>
+        <li><strong>It does not guess.</strong> If the tag of an image does not tell the version, such as <code>latest</code> or <code>8</code>, the lines are comments, with what is missing.</li>
+        <li>For 33 well-known projects, such as PostgreSQL, Redis, Grafana or Traefik, the lines also have the vulnerabilities and the end of the maintenance, if they are published. For the others, the latest version is the highest tag of the image.</li>
+        <li>If the metrics cannot be read, the page and the command tell it. An empty list means that everything is followed.</li>
+      </ul>
 
       <h2 id="notes">Release notes</h2>
       <p>Before an update, you want to know what changes. From version 0.18.0, <em>Release notes</em>, under the latest version of a service, shows on one page the notes of all the versions between yours and the latest one. The newest is first.</p>
@@ -166,8 +193,37 @@ servers:
       receiver: updates
       repeat_interval: 1w</code></pre>
 
+      <h2 id="report">A report every week</h2>
+      <p>Nobody opens a page every week to see what is late. From version 1.0.0, ba-inventory can write a report about all the services, and a bealerted sends it to the <a href="alertmanager.html">receiver</a> and at the times that you choose:</p>
+      <pre tabindex="0" aria-label="Example of a report"><code>Services: 1 vulnerable, 2 to update, 1 not known, 1 updated
+
+From 2026-12-21 09:00 to 2026-12-28 09:00.
+
+Updated (1):
+- Grafana: from 13.3.0 to 13.4.1
+
+With known vulnerabilities (1):
+- Redis: 8.4.1 has 2 known vulnerabilities, critical at most: CVE-2026-2, CVE-2026-1. Fixed in 8.4.3
+
+To update (2):
+- PostgreSQL: 16.4 runs, 17.2 is the latest (major update)
+- Redis: 8.4.1 runs, 8.4.3 is the latest (patch)
+
+Not known (1):
+- Loki: the version that runs is not read since 2026-12-26 04:12 (HTTP status 503 Service Unavailable)
+
+Up to date, without any known problem: 12 services.</code></pre>
+      <ul>
+        <li><strong>What is not known is always there.</strong> A service that does not answer is never told as up to date.</li>
+        <li>It also has the versions at the end of their maintenance and the certificates to renew. Each part names 20 services at most, and the title has all the numbers, as some channels cut a long text.</li>
+        <li>The page has the date of the next report. Click on it to see what it would tell now, before the first one is sent.</li>
+        <li>The report is sent even if there is nothing to do: you know that it still works.</li>
+      </ul>
+      <p><strong>Nobody receives the same report twice.</strong> If a channel certainly does not have it, it is tried again every 5 minutes, for 24 hours. If nobody knows, because the answer is lost, it is not sent again and the page says so. What nobody received is in the next report. If ba-inventory was stopped at the chosen time, it sends the report when it starts.</p>
+      <p>The routes and the silences of bealerted do not change it. An Alertmanager cannot send it. See <a href="ba-inventory-configuration.html#report">the settings</a>.</p>
+
       <h2 id="read">Use the versions elsewhere</h2>
-      <p><code>/api/ba-inventory/v1/services</code> has the whole page as JSON. The <a href="ba-inventory-configuration.html#metrics">metrics</a> have the updates, the vulnerabilities, the end of the certificates and the end of the maintenance, for your own rules and dashboards.</p>
+      <p><code>/api/ba-inventory/v1/services</code> has the whole page as JSON, <code>/api/ba-inventory/v1/report</code> the report as it would be now, and <code>/api/ba-inventory/v1/found</code> what is found and not followed. The <a href="ba-inventory-configuration.html#metrics">metrics</a> have the updates, the vulnerabilities, the end of the certificates and the end of the maintenance, for your own rules and dashboards.</p>
       <p class="next">Next: <a href="ba-inventory-configuration.html">Installation and settings</a></p>
     </main>
   </div>

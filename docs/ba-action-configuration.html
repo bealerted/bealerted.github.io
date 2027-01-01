@@ -201,9 +201,9 @@ web:
         <dt><code>title</code> <span>default: the name</span></dt>
         <dd>Name on the page.</dd>
         <dt><code>when</code> <span>required</span></dt>
-        <dd>The conditions, which must all be met. See <a href="#conditions">below</a>. Not for an action that <a href="#check">follows another one</a>.</dd>
-        <dt><code>command</code> or <code>request</code> <span>required</span></dt>
-        <dd>What to do. See <a href="#command">Command</a> and <a href="#request">Request</a>.</dd>
+        <dd>The conditions, which must all be met. See <a href="#conditions">below</a>. Not for an action that <a href="#check">follows another one</a>, and optional with <code>by_hand</code>.</dd>
+        <dt><code>command</code>, <code>request</code> or <code>steps</code> <span>required</span></dt>
+        <dd>What to do. See <a href="#command">Command</a>, <a href="#request">Request</a> and <a href="#steps">Steps</a>.</dd>
         <dt><code>for</code> <span>default: 0s</span></dt>
         <dd>How long the conditions must be met before a run. If one becomes unknown, the count starts again.</dd>
         <dt><code>runs</code> <span>default: 1</span></dt>
@@ -216,6 +216,8 @@ web:
         <dd>Look at the effect of each run. See <a href="#check">Check</a>.</dd>
         <dt><code>approval</code> <span>default: false</span></dt>
         <dd>Wait for the <a href="ba-action.html#approval">approval</a> of someone before each run. From version 0.18.0, a number asks <a href="ba-action.html#people">several people</a>, such as <code>2</code>, and <code>10</code> at most.</dd>
+        <dt><code>by_hand</code> <span>default: false</span></dt>
+        <dd>From version 1.0.0, let the users with the role <code>editor</code> <a href="ba-action.html#by-hand">start the action</a> on the page. <code>runs</code> and <code>wait</code> also limit these runs.</dd>
         <dt><code>hours</code> <span>default: always</span></dt>
         <dd>When the action can run: a list with the format of the <code>time_intervals</code> of Alertmanager. One that matches is enough. Without <code>location</code>, the hours are in UTC. A night needs two <code>times</code>, before and after midnight.</dd>
         <dt><code>limits</code></dt>
@@ -259,6 +261,17 @@ web:
         <dd>Time that the server has to answer.</dd>
         <dt><code>basic_auth</code>, <code>bearer_token</code>, <code>bearer_token_file</code>, <code>headers</code>, <code>tls</code></dt>
         <dd>How to connect, as for a <a href="configuration.html#datasources">data source</a> of bealerted. The body is sent as <code>application/json</code>. A redirection is an error: write the final address.</dd>
+      </dl>
+
+      <h3 id="steps">Steps</h3>
+      <p>From version 1.0.0, <code>steps</code> is a list of commands and requests, 10 at most. They run in order, up to the first one that <a href="ba-action.html#steps">does not work</a>.</p>
+      <dl class="fields">
+        <dt><code>command</code> or <code>request</code> <span>required</span></dt>
+        <dd>What the step does, with the settings above.</dd>
+        <dt><code>title</code> <span>default: the program or the server</span></dt>
+        <dd>Name of the step in the page and in the alerts.</dd>
+        <dt><code>timeout</code> <span>default: 30s</span></dt>
+        <dd>The one of the command of this step.</dd>
       </dl>
 
       <h3 id="check">Check</h3>

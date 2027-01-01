@@ -97,6 +97,27 @@
       </ul>
       <p>You can change the time and the level of the reminder, or turn it off, in the <a href="ba-incident-configuration.html#tasks">settings</a>. The metrics <code>ba_incident_open_tasks</code> and <code>ba_incident_late_tasks</code> count them.</p>
 
+      <h2 id="issues">Issues in GitHub, GitLab or Jira</h2>
+      <p>If your team follows its work in another tool, there is nothing to copy by hand. From version 1.0.0, <em>Create an issue</em> on an incident sends it there, and the log keeps the link.</p>
+      <ul>
+        <li><strong>You read the text first.</strong> It has the times, the names of the alerts, the review and what is still to do. Change what you want: nothing is sent before you accept.</li>
+        <li><strong>A public project gets less.</strong> The page tells who can read the project. If everyone can, the proposed text only has the times, and the title is the one for your customers.</li>
+        <li><strong>If the answer is lost</strong>, the page says <em>Maybe not created</em>. Look at the project, then try again if the issue is not there: ba-incident never does it alone, as it could exist twice.</li>
+        <li><strong>If it is refused</strong>, the page tells why and keeps your text.</li>
+      </ul>
+      <p>Only an <code>editor</code> can create an issue, and an <a href="ai-assistants.html">assistant</a> cannot. ba-incident does not follow the issue afterwards. See its <a href="ba-incident-configuration.html#issues">settings</a>.</p>
+
+      <h2 id="statistics">Statistics</h2>
+      <p>Are there more incidents than before, and which alerts cause them? From version 1.0.0, the page <em>Statistics</em> answers for the last 30 days, 90 days, 12 months, or the dates that you choose.</p>
+      <ul>
+        <li><strong>How many, and how long:</strong> the incidents opened during the period, their duration, and the time until their cause was known, which is their first status <em>Identified</em>. The same time just before is next to them, to compare.</li>
+        <li><strong>The alerts of the most incidents</strong>, with links to the last ones. They are the first ones to fix, or to <a href="ba-tool.html">check</a>.</li>
+        <li><strong>By level</strong>, and the five longest incidents.</li>
+        <li><strong>The durations are medians:</strong> half of the incidents were shorter. A single incident of three days does not change them, as it would change an average.</li>
+        <li><strong>It is not about people:</strong> there is no figure, and no ranking, by person.</li>
+      </ul>
+      <p>An incident without the status <em>Identified</em> is not in the time until the cause is known. One that was already over when you wrote it has no duration. For a report or another tool, <code>/api/ba-incident/v1/statistics?from=2027-01-01&amp;to=2027-01-31&amp;zone=Europe/Paris</code> gives the same figures in JSON, with the durations in seconds.</p>
+
       <h2 id="similar">Similar incidents</h2>
       <p>For each alert without an incident, when you create one, and on its page, ba-incident suggests the incidents that look like it, open ones included. It shows why, and their last message, which often tells the solution.</p>
       <p>An incident is similar if it had an alert with the same name, and at least one other label in common. The 5000 most recent alerts that have these names are compared.</p>

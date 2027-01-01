@@ -53,7 +53,7 @@
 
     <main id="main">
       <h1>Installation and settings</h1>
-      <p>ba-inventory is a single program with a single YAML file. It stores nothing.</p>
+      <p>ba-inventory is a single program with a single YAML file. It only stores what it needs for the <a href="#report">report</a>, if you want one.</p>
 
       <h2 id="install">Installation</h2>
       <p>ba-inventory must reach your services and, for the latest versions, the vulnerabilities and the end of the maintenance, <code>api.github.com</code>, <code>api.osv.dev</code> and <code>endoflife.date</code>, or the servers that you choose. With a proxy, set <code>HTTPS_PROXY</code> and <code>NO_PROXY</code> in its environment.</p>
@@ -72,6 +72,7 @@ journalctl -u ba-inventory</code></pre></li>
       <p>The image is <code>ghcr.io/bealerted/ba-inventory</code>. Put <code>ba-inventory.yml</code> in a directory, readable by the user <code>65532</code>, with <code>listen: ":8885"</code> in <code>web</code>: the default address is only open inside the container.</p>
       <pre tabindex="0" aria-label="Run the image of ba-inventory"><code>docker run -d --name ba-inventory -p 127.0.0.1:8885:8885 \
   -v "$PWD/inventory:/etc/ba-inventory:ro" \
+  -v ba-inventory:/var/lib/ba-inventory \
   ghcr.io/bealerted/ba-inventory:latest</code></pre>
       <p>In a container, <code>localhost</code> is the container itself: use the names or addresses of your services. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-inventory.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-inventory</code>.</p>
 
@@ -126,9 +127,9 @@ web:
       <h2 id="settings">Settings</h2>
       <dl class="fields">
         <dt><code>services</code> <span>required</span></dt>
-        <dd>What you run. See <a href="#services">Services</a>.</dd>
+        <dd>What you run. See <a href="#services">Services</a>. Not required with <code>find</code>.</dd>
         <dt><code>datasources</code></dt>
-        <dd>Where <code>query</code> reads the versions, with the settings of a <a href="configuration.html#datasources">data source</a> of bealerted, but without service discovery. The type is <code>victoriametrics</code> or <code>prometheus</code>. The default <code>timeout</code> is <code>10s</code>.</dd>
+        <dd>Where <code>query</code>, <code>image</code> and <code>find</code> read the metrics, with the settings of a <a href="configuration.html#datasources">data source</a> of bealerted, but without service discovery. The type is <code>victoriametrics</code> or <code>prometheus</code>. The default <code>timeout</code> is <code>10s</code>.</dd>
         <dt><code>refresh_interval</code> <span>default: 5m</span></dt>
         <dd>How often the versions that run are read, at least <code>1s</code>.</dd>
         <dt><code>latest_interval</code> <span>default: 6h</span></dt>
@@ -151,6 +152,12 @@ web:
         <dd>The bealerted, or the Alertmanagers, that receive the alerts, with the <a href="ba-dashboard-configuration.html#servers">same settings</a> as in ba-dashboard. To use the Unix socket of the package of bealerted, the user to add to its group is <code>ba-inventory</code>.</dd>
         <dt><code>alerts</code></dt>
         <dd>Their levels. It needs <code>servers</code>. See <a href="#alerts">Alerts</a>.</dd>
+        <dt><code>report</code></dt>
+        <dd>A message about all the services, at chosen times, from version 1.0.0. It needs <code>servers</code>. See <a href="#report">Report</a>.</dd>
+        <dt><code>find</code></dt>
+        <dd>Look for the services that run and are not followed, from version 1.0.0. It needs <code>datasources</code>. See <a href="#find">below</a>.</dd>
+        <dt><code>storage_path</code> <span>default: ba-inventory-data</span></dt>
+        <dd>The directory of what the last report told. If it is relative, it starts from the directory of the configuration. For the service of the package and the image, it is <code>/var/lib/ba-inventory</code>. Without a report, nothing is written.</dd>
         <dt><code>accounts</code></dt>
         <dd>Who can see the page, with the <a href="ba-dashboard-configuration.html#accounts">same settings</a> as in ba-dashboard. Nobody can change anything on it, so both roles are the same here.</dd>
         <dt><code>mcp</code></dt>
@@ -204,6 +211,16 @@ web:
         <dd>Name of the data source, if there are several.</dd>
         <dt><code>pattern</code></dt>
         <dd>As above, to find the version in the label.</dd>
+      </dl>
+      <h3 id="image-version">The version that runs, in the tag of an image</h3>
+      <p>From version 1.0.0, for what runs in Kubernetes or Docker:</p>
+      <dl class="fields">
+        <dt><code>image</code></dt>
+        <dd>Instead of <code>url</code>, the name of the image without its tag, such as <code>redis</code> or <code>quay.io/prometheus/prometheus</code>, or a list if several images are the same program. The versions are the tags of the containers that run, by namespace for Kubernetes and by <code>instance</code> for Docker. It needs the <a href="#find">same metrics</a> as <code>find</code>.</dd>
+        <dt><code>pattern</code></dt>
+        <dd>To find the version in the tag. Without it, a tag such as <code>latest</code>, <code>8</code> or <code>8.2</code> is an error: it may move to newer versions, so it does not tell which one runs. For a tag with two numbers that never moves, write <code>'.+'</code>.</dd>
+        <dt><code>datasource</code></dt>
+        <dd>Name of the data source, if there are several.</dd>
       </dl>
 
       <h3 id="latest">The latest version</h3>
@@ -352,8 +369,59 @@ support:   # For all the services.
         <dd>Added to all the alerts. Not for a single service, which has its own <code>labels</code>. The names <code>alertname</code>, <code>service</code> and <code>level</code> are already used.</dd>
       </dl>
 
+      <h2 id="find">Find</h2>
+      <pre tabindex="0" aria-label="Example of find"><code>datasources:
+  - name: main
+    type: prometheus
+    url: http://localhost:9090
+find:
+  ignore:
+    - busybox
+    - registry.example.com/shop/*</code></pre>
+      <p><code>find</code> can be empty: <code>find: {}</code>. The <a href="ba-inventory.html#find">page</a> then has what runs and is not followed.</p>
+      <dl class="fields">
+        <dt><code>datasource</code></dt>
+        <dd>Name of the data source, if there are several.</dd>
+        <dt><code>ignore</code></dt>
+        <dd>Images that nobody wants to follow, without their tags. <code>*</code> is any text.</dd>
+      </dl>
+      <p>The data source must have the metrics of one of these programs, or of both:</p>
+      <ul>
+        <li>For Kubernetes, <a href="https://github.com/kubernetes/kube-state-metrics">kube-state-metrics</a>: <code>kube_pod_container_info</code> and <code>kube_pod_status_phase</code>. Its scrape needs <code>honor_labels: true</code>, as usual, to keep the namespaces. Only the pods that run count, without their init containers.</li>
+        <li>For Docker, <a href="https://github.com/google/cadvisor">cAdvisor</a>: <code>container_last_seen</code>. Use a recent version: 0.52 does not see the containers of Docker 29, 0.56 does.</li>
+      </ul>
+      <p>A service of the configuration follows an image if it has this image in <code>version</code> or in <code>latest</code>, if its query names it, or if it uses the GitHub repository of the project. If you follow one in another way, write it in <code>ignore</code>.</p>
+      <h3 id="find-command">The command</h3>
+      <pre tabindex="0" aria-label="Syntax of find"><code>ba-inventory find [--config &lt;file&gt;] [&lt;file&gt;|-]...</code></pre>
+      <p>It writes the lines to add, and changes nothing. A file, or the standard input with <code>-</code>, is the output of <code>docker ps --format json</code>, <code>docker compose ps --format json</code>, <code>podman ps --format json</code>, <code>docker inspect</code> or <code>kubectl get pods -A -o json</code>: only the images, the names and the states are used. Without any file, it reads the data source of <code>find</code>. With <code>--config</code>, what this configuration already follows or ignores is left out.</p>
+      <p>The exit code is <code>0</code> if everything is followed, <code>1</code> if something is not, and <code>2</code> on error.</p>
+
+      <h2 id="report">Report</h2>
+      <p>From version 1.0.0, the section <code>report</code> sends <a href="ba-inventory.html#report">a message about all the services</a>, here every Monday at 9:00:</p>
+      <pre tabindex="0" aria-label="A report every Monday"><code>servers:
+  - name: main
+    url: http://localhost:8880
+report:
+  schedule: "0 9 * * 1"
+  timezone: Europe/Paris
+  receiver: team
+  url: https://versions.example.com</code></pre>
+      <dl class="fields">
+        <dt><code>schedule</code> <span>required</span></dt>
+        <dd>A cron expression, as for the <a href="digests.html">digests</a>: minute, hour, day of the month, month and day of the week, or <code>@weekly</code>.</dd>
+        <dt><code>timezone</code> <span>default: the one of the machine</span></dt>
+        <dd>For the schedule and the dates of the report, such as <code>Europe/Paris</code>. In a container, the default is UTC.</dd>
+        <dt><code>receiver</code> <span>required</span></dt>
+        <dd>The name of a receiver of bealerted, which needs version 0.10.0 or later. Those that only have channels for incidents, such as PagerDuty, cannot have a message. The page tells if the receiver does not exist.</dd>
+        <dt><code>server</code></dt>
+        <dd>The name of the one of <code>servers</code> that has this receiver. Required if there are several.</dd>
+        <dt><code>url</code></dt>
+        <dd>The address of ba-inventory for the people, for the link of the message.</dd>
+      </dl>
+      <p>If you run several ba-inventory with the same services, give <code>report</code> to only one: they do not know each other.</p>
+
       <h2 id="reload">Reload</h2>
-      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. The services that did not change keep their versions. These changes need a restart: <code>listen</code>, <code>socket</code>, <code>socket_mode</code> or <code>config_file</code> in <code>web</code>, and turning on or off the accounts, the passwords or HTTPS.</p>
+      <p><code>SIGHUP</code> reads the file again. An invalid file changes nothing: the error is in the log. The services that did not change keep their versions. These changes need a restart: <code>storage_path</code>, <code>listen</code>, <code>socket</code>, <code>socket_mode</code> or <code>config_file</code> in <code>web</code>, and turning on or off the accounts, the passwords or HTTPS.</p>
 
       <h2 id="metrics">Metrics</h2>
       <p><code>/metrics</code> has these metrics, and those of the process. <code>/-/healthy</code> and <code>/-/ready</code> are for the probes, and need no password.</p>
@@ -362,6 +430,10 @@ support:   # For all the services.
         <dd>1 if the <code>service</code> can be updated, 0 if it is up to date. There is none if it is unknown or not tracked.</dd>
         <dt><code>ba_inventory_vulnerabilities</code></dt>
         <dd>Known vulnerabilities, by <code>service</code> and <code>severity</code>, which is <code>unknown</code> for those without one. There is no metric if the vulnerabilities themselves are unknown.</dd>
+        <dt><code>ba_inventory_services_not_followed</code></dt>
+        <dd>Services that are <a href="#find">found</a> and not followed. There is none without <code>find</code>, or if they were never read.</dd>
+        <dt><code>ba_inventory_find_up</code></dt>
+        <dd>1 if the last search worked, else 0.</dd>
         <dt><code>ba_inventory_certificate_expiry_timestamp_seconds</code></dt>
         <dd>When the last certificate read at an <code>address</code> of the <code>service</code> expires.</dd>
         <dt><code>ba_inventory_certificate_up</code></dt>
@@ -370,6 +442,10 @@ support:   # For all the services.
         <dd>When the maintenance of a <code>version</code> of the <code>service</code> ends. There is none if the date is not known.</dd>
         <dt><code>ba_inventory_support_ended</code></dt>
         <dd>1 if this <code>version</code> is no longer maintained, else 0. There is none if it is unknown.</dd>
+        <dt><code>ba_inventory_report_problem</code></dt>
+        <dd>1 if someone may not have the last report, or if the next one cannot be sent, else 0. Only with a <a href="#report">report</a>.</dd>
+        <dt><code>ba_inventory_report_last_sent_timestamp_seconds</code></dt>
+        <dd>When the last report was sent.</dd>
         <dt><code>ba_inventory_version_info</code></dt>
         <dd>Always 1, with the versions in <code>running</code> and <code>latest</code>.</dd>
         <dt><code>ba_inventory_check_up</code></dt>

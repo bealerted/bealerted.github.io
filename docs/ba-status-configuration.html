@@ -77,7 +77,7 @@ journalctl -u ba-status</code></pre></li>
       <p>The volume <code>status</code> has the corrections and the subscriptions. In a container, <code>localhost</code> is the container itself: use the name or address of your bealerted. There is an example for <a href="https://github.com/bealerted/bealerted/blob/main/deploy/docker/ba-status.yml">Docker Compose</a>, alone or next to bealerted. Reload with <code>docker kill -s HUP ba-status</code>.</p>
 
       <h3 id="internet">On the internet</h3>
-      <p>Put a proxy with HTTPS in front of ba-status. The customers only need <code>/ba-status/</code>, <code>/api/ba-status/v1/status</code>, <code>/api/ba-status/v1/history</code> and, with <a href="ba-status-subscriptions.html">subscriptions</a>, to send to <code>/ba-status/subscriptions</code>. Keep the rest for your own network: <code>/ba-status/team</code>, the other addresses of <code>/api/</code>, and <code>/metrics</code>, which has the names of your servers.</p>
+      <p>Put a proxy with HTTPS in front of ba-status. The customers only need <code>/ba-status/</code>, <code>/api/ba-status/v1/status</code>, <code>/api/ba-status/v1/history</code> and, with <a href="ba-status-subscriptions.html">subscriptions</a>, to send to <code>/ba-status/subscriptions</code>. With <a href="#pages">several pages</a>, see <a href="#pages-proxy">an address for each customer</a>. Keep the rest for your own network: <code>/ba-status/team</code>, the other addresses of <code>/api/</code>, and <code>/metrics</code>, which has the names of your servers.</p>
 
       <h2 id="example">A complete example</h2>
       <pre tabindex="0" aria-label="Configuration of ba-status"><code>servers:
@@ -122,8 +122,12 @@ web:
         <dd>How often each server is read, at least <code>1s</code>.</dd>
         <dt><code>products</code> <span>required</span></dt>
         <dd>What the customers use. See <a href="#products">Products</a>.</dd>
+        <dt><code>datasources</code></dt>
+        <dd>From version 1.0.0, where the <a href="#measures">measures</a> come from. Each one has a <code>name</code>, a <code>type</code> (<code>victoriametrics</code> or <code>prometheus</code>), a <code>url</code>, and the same authentication and TLS settings as <code>servers</code>.</dd>
         <dt><code>page</code></dt>
         <dd>Title, language and texts. See <a href="#page">Page and translation</a>.</dd>
+        <dt><code>pages</code></dt>
+        <dd>From version 1.0.0, other pages, such as one for each customer. See <a href="#pages">Several pages</a>.</dd>
         <dt><code>incidents</code></dt>
         <dd>The ba-incident to show. See <a href="#incidents">Incidents</a>.</dd>
         <dt><code>subscriptions</code></dt>
@@ -160,6 +164,27 @@ web:
         <dd>The <a href="#depends">products that this one needs</a>, from version 0.15.0.</dd>
         <dt><code>internal</code> <span>default: false</span></dt>
         <dd>With <code>true</code>, the customers do not see this product, only its effect on those that need it. From version 0.15.0.</dd>
+        <dt><code>measures</code></dt>
+        <dd>Numbers for the customers, 4 at most. See <a href="#measures">Measures</a>. From version 1.0.0.</dd>
+      </dl>
+
+      <h3 id="measures">Measures</h3>
+      <p>Each element of <code>measures</code> has these settings. All the pages that show the product have its measures. An <code>internal</code> product cannot have any.</p>
+      <dl class="fields">
+        <dt><code>title</code> <span>required</span></dt>
+        <dd>What the customers read, such as <em>Response time</em>.</dd>
+        <dt><code>query</code> <span>required</span></dt>
+        <dd>A query in MetricsQL or PromQL that gives a single series, for example with <code>sum</code>. Otherwise the page says <em>No data</em>, and the log tells why.</dd>
+        <dt><code>datasource</code></dt>
+        <dd>Name of the data source. Required if there are several.</dd>
+        <dt><code>unit</code></dt>
+        <dd>Written after the number, such as <code>ms</code>, 20 characters at most.</dd>
+        <dt><code>decimals</code> <span>default: a short number</span></dt>
+        <dd>Digits after the decimal point, from 0 to 6. By default, a large number is short, such as 1.235M.</dd>
+        <dt><code>graph</code> <span>default: 24h</span></dt>
+        <dd>How far the graph goes back, from <code>10m</code> to <code>31d</code>, or <code>0</code> for the number only. It has 60 points: for 24 hours, one every 24 minutes. Each point is the result of the query at its time, not an average since the point before.</dd>
+        <dt><code>interval</code> <span>default: 1m</span></dt>
+        <dd>How often the query is sent, at least <code>refresh_interval</code>. The number of customers does not change it.</dd>
       </dl>
 
       <h3 id="depends">Products that this one needs</h3>
@@ -197,6 +222,12 @@ web:
         <dd>Public address of the page, such as <code>https://status.example.com/</code>, for the links of the <a href="ba-status.html#feeds">feeds</a>. The default is the <code>url</code> of <code>subscriptions</code>, or else the address that the reader uses. Set it if your proxy changes the path or the header <code>Host</code>. From version 0.17.0.</dd>
         <dt><code>feeds</code> <span>default: true</span></dt>
         <dd>Offers the <a href="ba-status.html#feeds">RSS feed and the calendar</a>, if there is a ba-incident. From version 0.17.0.</dd>
+        <dt><code>products</code> <span>default: all, except the internal ones</span></dt>
+        <dd>Names of the products to show, in this order. Required if there are other <a href="#pages">pages</a>. From version 1.0.0.</dd>
+        <dt><code>incidents</code> <span>default: true</span></dt>
+        <dd>Shows the messages of ba-incident, if there is one. From version 1.0.0.</dd>
+        <dt><code>brand</code></dt>
+        <dd>Your <a href="#brand">logo and your colors</a>. From version 1.0.0.</dd>
         <dt><code>texts</code></dt>
         <dd>The texts to replace, in the table below. Keep <code>{time}</code>, <code>{percent}</code> and <code>{product}</code> where they are.</dd>
       </dl>
@@ -217,6 +248,8 @@ web:
             <tr><td><code>availability</code></td><td>Availability: {percent}</td></tr>
             <tr><td><code>problem_days</code></td><td>Days with a problem</td></tr>
             <tr><td><code>no_data</code></td><td>No data</td></tr>
+            <tr><td><code>lowest</code></td><td>Lowest</td></tr>
+            <tr><td><code>highest</code></td><td>Highest</td></tr>
             <tr><td><code>incidents</code></td><td>Incidents</td></tr>
             <tr><td><code>maintenances</code></td><td>Planned maintenances</td></tr>
             <tr><td><code>history</code></td><td>Resolved incidents</td></tr>
@@ -242,6 +275,95 @@ web:
           </tbody>
         </table>
       </div>
+
+      <h2 id="brand">Your logo and your colors</h2>
+      <p>From version 1.0.0, the page can look like the rest of your site. Everything here is optional:</p>
+      <pre tabindex="0" aria-label="A logo and colors"><code>page:
+  title: Example status
+  brand:
+    logo: logo.svg
+    logo_dark: logo-dark.svg
+    icon: icon.png
+    light:
+      background: "#eef2fa"
+      text: "#10203c"
+      accent: "#0b3d91"
+      header: "#0b3d91"
+    dark:
+      background: "#0b1220"
+      accent: "#8ab4ff"</code></pre>
+      <dl class="fields">
+        <dt><code>logo</code></dt>
+        <dd>An image before the title: SVG, PNG, JPEG or WebP, 512 KiB at most. It is 48 pixels high on the page, so give a PNG twice that height for the best screens. The path starts at the directory of the configuration.</dd>
+        <dt><code>logo_dark</code> <span>default: the same logo</span></dt>
+        <dd>The one for the visitors whose device has a dark theme.</dd>
+        <dt><code>icon</code> <span>default: the one of bealerted</span></dt>
+        <dd>An SVG or PNG image for the tab of the browser. A square one is best.</dd>
+        <dt><code>light</code>, <code>dark</code></dt>
+        <dd>The colors of each theme: the device of the visitor chooses the theme. One that you leave out keeps its usual colors.</dd>
+      </dl>
+      <p>A color is written as <code>"#1a2b3c"</code>. Keep the quotes: without them, YAML reads a comment. In each theme:</p>
+      <dl class="fields">
+        <dt><code>background</code></dt>
+        <dd>Behind everything.</dd>
+        <dt><code>block</code></dt>
+        <dd>Behind the products and the messages.</dd>
+        <dt><code>text</code></dt>
+        <dd>The texts. The less important ones and the lines are computed from it, and can always be read if it can.</dd>
+        <dt><code>accent</code></dt>
+        <dd>The links and the buttons.</dd>
+        <dt><code>header</code></dt>
+        <dd>A band behind the logo and the title, which is then white or black, whichever can be read. Look at your logo on it: nothing can check that.</dd>
+      </dl>
+      <p>What you leave out follows the rest. With a dark <code>background</code> in <code>light</code>, for a site that is always dark, the texts and the states become light.</p>
+      <p><code>ba-status check</code> <strong>warns if something is hard to read</strong>, with the contrasts of the accessibility rules (WCAG 2, level AA). It is only a warning: the page still starts, and its log has it too. <a href="ba-tool-files.html#check-all"><code>ba-tool check-all</code></a> shows it in your CI.</p>
+      <p>The colors of the states cannot change, as visitors know what green and red mean. There is no free HTML nor CSS either, so the page keeps its strict security policy. An SVG can have its own styles, but its scripts never run, and it cannot load another file, such as a font: convert its texts to paths.</p>
+      <p>A new image or color needs a <a href="#reload">reload</a>. In a container, put the images next to <code>ba-status.yml</code>. With the <a href="helm.html">Helm chart</a>, put them in a <code>ConfigMap</code> of yours, with <code>extraVolumes</code> and <code>extraVolumeMounts</code>, and write their whole path.</p>
+      <p>With <a href="#pages">several pages</a>, one without <code>brand</code> has the one of <code>page</code>. Its own <code>brand</code> replaces all of it: <code>brand: {}</code> gives the usual look.</p>
+
+      <h2 id="pages">Several pages</h2>
+      <p>From version 1.0.0, one ba-status can have <a href="ba-status.html#pages">a page for each customer</a>. Each one has a name, which is in its address:</p>
+      <pre tabindex="0" aria-label="A page for each customer"><code>page:
+  title: Example status
+  products: [blog]
+pages:
+  - name: acme
+    title: Status for Acme
+    products: [shop, blog]
+    url: https://status.acme.example/
+    texts:
+      all_operational: All is well at Acme
+  - name: globex
+    title: État des services de Globex
+    products: [shop]
+    url: https://status.globex.example/
+    language: fr</code></pre>
+      <p>Here, <code>/ba-status/</code> shows the blog, <code>/ba-status/acme/</code> the shop and the blog, and <code>/ba-status/globex/</code> the shop. If nobody needs the first one, write <code>products: []</code> in <code>page</code>: it then does not exist.</p>
+      <p>The pages start with the <code>language</code>, <code>texts</code>, <code>public</code>, <code>time_zone</code>, <code>feeds</code> and <a href="#brand"><code>brand</code></a> of <code>page</code>, and can change them. A page in another language starts with the English texts. <code>history_days</code> is the same for all.</p>
+      <dl class="fields">
+        <dt><code>name</code> <span>required</span></dt>
+        <dd>Lowercase letters, digits, <code>-</code> and <code>_</code>. <code>team</code> and <code>subscriptions</code> are reserved.</dd>
+        <dt><code>title</code> <span>required</span></dt>
+        <dd>Title of the page.</dd>
+        <dt><code>products</code> <span>required</span></dt>
+        <dd>Names of the products to show, in this order. A product can be on several pages, but not an internal one.</dd>
+        <dt><code>url</code></dt>
+        <dd>Public address of this page. Required with <a href="ba-status-subscriptions.html">subscriptions</a>, whose messages have it.</dd>
+        <dt><code>incidents</code> <span>default: false</span></dt>
+        <dd>Shows the messages of ba-incident. All of them: ba-incident does not know which customer a message is for, so do not write the name of one in them.</dd>
+      </dl>
+      <h3 id="pages-proxy">An address for each customer</h3>
+      <p>A proxy can give its own name to each page. With nginx, this customer only reaches this page:</p>
+      <pre tabindex="0" aria-label="A name for a page in nginx"><code>server {
+  listen 443 ssl;
+  server_name status.acme.example;
+  # ssl_certificate and ssl_certificate_key
+  location / {
+    proxy_pass http://127.0.0.1:8884/ba-status/acme/;
+  }
+}</code></pre>
+      <p>Without it, anyone who knows or guesses the name of a page can open it: choose one that is hard to guess, such as <code>acme-7k2m9q</code>.</p>
+      <p><code>public: false</code> asks for an account of your team, who can see all the pages. It is for a page that is not ready, not for a customer.</p>
 
       <h2 id="incidents">Incidents</h2>
       <p>The section <code>incidents</code> has the address of <a href="ba-incident.html">ba-incident</a>, version 0.11.0 or later.</p>
@@ -293,6 +415,8 @@ web:
         <dd>Messages to them, by <code>result</code>: <code>sent</code>, <code>failed</code> or <code>unknown</code>. One that failed is sent again later, not one that is unknown: it may have arrived.</dd>
         <dt><code>ba_status_availability_ratio</code></dt>
         <dd>Availability of the <code>product</code> for the last days, from 0 to 1. Not for the internal products. From version 0.16.0.</dd>
+        <dt><code>ba_status_measure_up</code></dt>
+        <dd>1 if the page has the number of the <code>measure</code> of the <code>product</code>, else 0. From version 1.0.0.</dd>
         <dt><code>ba_status_cluster_peer_up</code></dt>
         <dd>1 if the instance <code>peer</code> answers, else 0.</dd>
         <dt><code>ba_status_cluster_position</code></dt>

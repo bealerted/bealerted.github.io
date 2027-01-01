@@ -99,6 +99,8 @@
         <dd>Those that disturb people for little, and what to change, from version 0.16.0. <a href="#noisy">What it shows</a>.</dd>
         <dt>Rules</dt>
         <dd>Groups and rules, with their state, query, last evaluation, last error and alerts. It also shows the rules that <a href="evaluation.html#missing-data">no longer find their data</a>, and the invalid <a href="kubernetes.html#problems">objects of Kubernetes</a>. <a href="#try">Try a rule</a> before you deploy it.</dd>
+        <dt>Objectives</dt>
+        <dd>What is left of the error budgets, from version 1.0.0. <a href="#objectives">What it shows</a>. Only if a rule file has <a href="rules.html#objectives">objectives</a>.</dd>
         <dt>Silences</dt>
         <dd>Create, change, end or create again a silence. Only with a <code>route</code>.</dd>
         <dt>Data sources</dt>
@@ -134,6 +136,24 @@
       </dl>
       <p>The days and the receivers come from the history: they are not there if it is disabled. The receivers are counted from the version that brought this page.</p>
 
+      <h2 id="related">Related alerts</h2>
+      <p>When <code>db-1</code> goes down, twelve alerts come. From version 1.0.0, choose <b>What they have in common</b> in the list <b>Group by</b> of the page Alerts: these twelve alerts are then in one group, named <code>db-1</code>. Each group says why its alerts are related:</p>
+      <dl class="fields">
+        <dt>Same server</dt>
+        <dd>At least 2 alerts that started one after another, with 15 minutes at most between two, name the same server. It can be in different labels: <code>host="db-1"</code>, <code>instance="db-1:9100"</code> and <code>database="db-1"</code> are the same one.</dd>
+        <dt>Same label</dt>
+        <dd>At least 3 alerts of the same time have a label, such as <code>datacenter="paris"</code>, that is much rarer in the last 30 days of the history: it is hardly a chance. This needs a history with at least 20 different alerts.</dd>
+        <dt>Inhibition rule</dt>
+        <dd>An <a href="alertmanager.html#mute">inhibition rule</a> says that an alert mutes the others.</dd>
+        <dt>Seen before</dt>
+        <dd>The alerts have nothing in common, but they started together at least 3 times during the last 30 days, and more often together than not. For example, the shop is slow each time that its database stops.</dd>
+      </dl>
+      <ul>
+        <li>The time is the one of the problem: bealerted removes the <code>for</code> of the rule from the start of the alert.</li>
+        <li>If one alert mutes the others, or started at least a minute before them, the group says to look at it first.</li>
+        <li>It is a hint, not a proof. Nothing is hidden: the alerts that nothing relates are below, in <b>Other alerts</b>. The notifications, their groups and the silences do not change.</li>
+      </ul>
+
       <h2 id="graph">Graph of an alert</h2>
       <p>From version 0.16.0, the details of an alert have the button <b>Graph</b>, in the pages Alerts and History. It shows the values that the rule saw before, during and after the alert, and the time when it was active.</p>
       <ul>
@@ -144,6 +164,18 @@
         <li>If the data source does not answer, its error replaces the graph.</li>
       </ul>
       <p>For one graph, Prometheus receives one query, and VictoriaMetrics, VictoriaLogs or Loki up to 60 small ones, because their range queries do not give the same values as the rule. Two graphs are read at the same time at most.</p>
+
+      <h2 id="objectives">Objectives</h2>
+      <p>From version 1.0.0, this page shows each <a href="rules.html#objectives">service level objective</a>, those with the least budget first:</p>
+      <dl class="fields">
+        <dt>Left</dt>
+        <dd>The part of the error budget that is not used, and how long a complete outage could still be. Below 0, the objective is missed.</dd>
+        <dt>Used now</dt>
+        <dd>How fast the errors of the last 5 minutes use the budget: at 1, it is all used at the end of the period.</dd>
+        <dt>Measured</dt>
+        <dd>The part of the period that has values. The rest does not count: with 2 days out of 30, the budget says little.</dd>
+      </dl>
+      <p>If a budget is not known, the page says why, for example that the queries find nothing or that the data source does not answer. It never shows an older value instead.</p>
 
       <h2 id="try">Try a rule</h2>
       <p>From version 0.18.0, you can know when a rule would have fired, before you deploy it. In the page Rules, choose <b>Try a rule</b>, or <b>Try with changes</b> in the details of a rule. Write an expression and a <code>for</code>, then choose a data source and a period: 24 hours, 3 days or 7 days.</p>

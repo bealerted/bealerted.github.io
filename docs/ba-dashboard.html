@@ -90,6 +90,23 @@
         <li>If a view was removed, its address shows all the alerts, and says it.</li>
       </ul>
 
+      <h2 id="history">What happened last night</h2>
+      <p>From version 1.0.0, the page <em>History</em> shows what started and what ended on all the servers, the last event first, during the last 24 hours, 3 days or 7 days. It is made for the morning, or for the end of a weekend.</p>
+      <ul>
+        <li>The view, the server, the filter and the level are the same as for the alerts, and stay when you go from one page to the other. They are in the address, with the period.</li>
+        <li>Open a line to see the labels, how long the alert fired on each server, and which receivers were notified.</li>
+        <li>An alert that several servers have at the same time is there once: from its first start to its last end.</li>
+        <li>The silenced alerts are there too, because they did happen.</li>
+      </ul>
+      <p>There is nothing to configure: the page reads the <a href="web-interface.html#history">history</a> of each bealerted, from its version 0.15.0. It always tells what is missing:</p>
+      <ul>
+        <li>An Alertmanager keeps no history.</li>
+        <li>A bealerted whose history is disabled has none either. Without <code>storage_path</code>, its history starts again at each restart.</li>
+        <li>If a server does not answer, its part is missing until it does.</li>
+        <li>At most about 5,000 alerts are read on each instance. If there were more, the page tells since when it has all of them.</li>
+      </ul>
+      <p>All the instances of a cluster are read, because each one only has what it saw.</p>
+
       <h2 id="signals">A signal for the new alerts</h2>
       <p>From version 0.17.0, a page left open, such as on a second screen, can tell that a serious alert has just come. Open the settings, at the top of the page, then choose a sound, a notification of the browser, or both. <em>Try it</em> gives the signal now.</p>
       <ul>
@@ -106,6 +123,22 @@
         <li>In a hidden tab, a signal can be a minute late, and a browser may stop a tab that it puts to sleep. Keep the page in its own window.</li>
       </ul>
       <p>This does not replace a <a href="channels.html">notification</a> of bealerted, which needs no open page.</p>
+
+      <h2 id="phone">On a phone</h2>
+      <p>From version 1.0.0, the page can be an application on a phone or a computer, with its own icon and without the bars of the browser. There is no application store: it is the same page, always in the version of your ba-dashboard.</p>
+      <ol>
+        <li>Open the page on the phone, with its HTTPS address.</li>
+        <li>On Android, choose <em>Add to Home screen</em> or <em>Install</em> in the menu of the browser. On an iPhone, use the button <em>Share</em> of Safari, then <em>Add to Home Screen</em>.</li>
+        <li>Open the application. You may have to log in once more there.</li>
+      </ol>
+      <ul>
+        <li><strong>Old alerts never look like the current ones.</strong> Without a network, or when ba-dashboard does not answer, the alerts turn grey, and the page says when it read them. It is the same when the phone wakes up, until the new alerts are there.</li>
+        <li><strong>No alert is kept on the phone.</strong> If you open the application without a network, it says that the alerts are unknown, and opens them as soon as it can.</li>
+        <li>On a small screen, the filters are behind a button that names those in use, and the pages are at the bottom.</li>
+        <li>The application opens the last <a href="#views">view</a> that you used.</li>
+      </ul>
+      <p>The application does not wake you up: a phone stops it when the screen is off. This is for the <a href="channels.html">receivers</a> of bealerted, such as ntfy, Telegram or an SMS. Their messages can have a link to the page.</p>
+      <p>HTTPS is necessary, with a certificate that the phone accepts. Without it, the page still works in the browser, but it has no message of its own when it is opened without a network.</p>
 
       <h2 id="silences">Silences</h2>
       <p>The button of a card, or of an alert, opens a silence that already has its labels and its servers. <em>Preview the alerts</em> shows those that match before you save.</p>
@@ -161,6 +194,7 @@
 
       <h2 id="outage">If a server no longer answers</h2>
       <p>The page says it, and keeps the last alerts of this server, marked as outdated. So an outage never looks like a quiet day. If another server has the same alert, its answer wins.</p>
+      <p>If ba-dashboard itself no longer answers, all the alerts turn grey from version 1.0.0, and the page says when it read them.</p>
 
       <h2 id="needs">With the other programs</h2>
       <p>ba-dashboard never needs another program than bealerted. Two of them add something to it:</p>

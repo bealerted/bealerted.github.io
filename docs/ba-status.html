@@ -96,6 +96,30 @@ products:
       </ul>
       <p>The days before the first start of this version have no data. Programs can read the same in <code>/api/ba-status/v1/history</code>. To show fewer days, or none, see <a href="ba-status-configuration.html#page"><code>history_days</code></a>.</p>
 
+      <h2 id="measures">Response time and other numbers</h2>
+      <p>From version 1.0.0, a product can show a few numbers to the customers, such as its response time, each with a small graph. They come from VictoriaMetrics or Prometheus:</p>
+      <pre tabindex="0" aria-label="A measure of a product"><code>datasources:
+  - name: metrics
+    type: victoriametrics
+    url: http://localhost:8428
+products:
+  - name: shop
+    title: Online shop
+    unavailable:
+      - matchers: [alertname="ShopDown"]
+    measures:
+      - title: Response time
+        query: 1000 * sum(rate(http_seconds_sum[5m])) / sum(rate(http_seconds_count[5m]))
+        unit: ms
+        decimals: 0</code></pre>
+      <ul>
+        <li><strong>Only what you write for the customers is public:</strong> the title, the unit, the number and its past. The page never has the query, the labels, the data source or an error.</li>
+        <li><strong>An old number never looks like a current one.</strong> When the data source no longer answers, the number leaves at once and the page says <em>No data</em>. The log tells why.</li>
+        <li><strong>A hole in the data is a hole in the line.</strong> Data that comes late fills it after 10 minutes.</li>
+        <li><strong>A measure never changes the state of a product.</strong> For this, write an alert.</li>
+      </ul>
+      <p>The lowest and the highest numbers of the graph are written below it, and nothing needs JavaScript. Programs can read the same in <code>/api/ba-status/v1/status</code>. See <a href="ba-status-configuration.html#measures">the settings</a>.</p>
+
       <h2 id="depends">Products that need others</h2>
       <p>If the payments need the database, a problem of the database is also one of the payments. From version 0.15.0, you say it once:</p>
       <pre tabindex="0" aria-label="A product that needs another one"><code>products:
@@ -144,8 +168,22 @@ products:
       <p>Each calendar decides when it reads the address again. Some do it only once a day, so do not count on it for a late change.</p>
       <p>To choose the address in the links, or to remove the feeds, see <a href="ba-status-configuration.html#page"><code>url</code> and <code>feeds</code></a>.</p>
 
+      <h2 id="brand">Your logo and your colors</h2>
+      <p>From version 1.0.0, the page can have your logo, an icon for the tab, and the colors of your site, for the light and dark themes. A few colors are enough: the others follow. If the result is hard to read, the check of the configuration tells it. See <a href="ba-status-configuration.html#brand">the settings</a>.</p>
+
+      <h2 id="pages">A page for each customer</h2>
+      <p>From version 1.0.0, one ba-status can have several pages. Each one has its products, its title, its texts, its language, its logo, its colors and its address, such as <code>/ba-status/acme/</code>.</p>
+      <ul>
+        <li><strong>A page never tells that the others exist.</strong> A product that is not on it does not exist for its customers.</li>
+        <li><strong>The subscriptions belong to one page.</strong> The message has the title and the address of the page where the customer asked for it.</li>
+        <li><strong>The incidents are for all, so a page does not show them</strong> unless you ask for it: ba-incident does not know which customer a message is for.</li>
+        <li><strong>Your team has one page</strong>, with all the products and the pages of each one. A correction changes all of them.</li>
+      </ul>
+      <p>See <a href="ba-status-configuration.html#pages">the settings</a>, and how to give its own name to each page.</p>
+
       <h2 id="needs">With the other programs</h2>
       <p>ba-status never needs another program than bealerted. Without ba-incident, only the incidents, the maintenances and their feeds are missing.</p>
+      <p><a href="ba-display.html#around">ba-display</a> reads the page <code>/ba-status/</code>. If it has no product, the screens cannot show any: keep all of them there, with <code>public: false</code>, and <code>public: true</code> in the other pages.</p>
       <p class="next">Next: <a href="ba-status-subscriptions.html">Subscriptions</a></p>
     </main>
   </div>
