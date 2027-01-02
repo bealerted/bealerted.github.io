@@ -240,7 +240,7 @@ web:
         <dt><code>prereleases</code> <span>default: false</span></dt>
         <dd>Also use the versions such as <code>2.0.0-rc.1</code>.</dd>
       </dl>
-      <p><code>1.2</code> is the same as <code>v1.2.0</code>. What a distribution adds, such as <code>-1.el9</code>, does not count.</p>
+      <p><code>1.2</code> is the same as <code>v1.2.0</code>. What a distribution adds, such as <code>-1.el9</code>, does not count. From version 1.0.0, a suffix with <code>+</code>, a name and a number, such as <code>1.33.1+k3s2</code> or <code>12.4.3+security-01</code>, is a new version after the same one with a lower number.</p>
 
       <h4 id="images">Tags of an image</h4>
       <p>An image has many tags for the same version. Without <code>pattern</code>, only those that are a whole version count: <code>1.2.3</code> or <code>v1.2</code>, but not <code>1.2.3-alpine</code>, <code>20261227</code> or <code>1</code>. To choose others:</p>

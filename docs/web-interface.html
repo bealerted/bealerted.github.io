@@ -221,6 +221,7 @@
       <ul>
         <li>It loads 50 alerts at a time: <b>Older</b> shows the next ones.</li>
         <li>Choose a period, a state, or a <a href="#filter">filter</a>. The server searches the whole history, not only the page that is shown. A period has the alerts that fired at some time of it.</li>
+        <li>From versions 0.18.3 and 1.0.0-rc.4, a search has 20 words at most. It is refused if its filters take more than 2 seconds to compare with the alerts that fire: use shorter ones.</li>
         <li>For a report or a script, <a href="ba-tool-server.html#history"><code>ba-tool history</code></a> exports it to CSV or JSON.</li>
         <li>An alert is kept for 90 days after its end, or for the time given by <a href="command-line.html#run"><code>--history-retention</code></a>. The history takes 1 GB at most, then the oldest alerts are removed. A million alerts take about 500 MB.</li>
         <li>It is in the directory of <a href="configuration.html#storage"><code>storage</code></a>. If you only evaluate rules, without a <code>route</code>, there is none by default: the history is in memory, limited to 16 MB, and a restart clears it. Set <code>path</code> in <code>storage</code> to keep it.</li>

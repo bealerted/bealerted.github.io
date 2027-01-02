@@ -197,6 +197,12 @@ subjects:
     namespace: monitoring</code></pre>
       <p>If you name the namespaces in the configuration, a <code>RoleBinding</code> in each of them is enough, instead of the <code>ClusterRoleBinding</code>. The pod of bealerted must have <code>serviceAccountName: bealerted</code>. A missing right is named in the logs and in the web interface.</p>
       <p>Who can write a <code>PrometheusRule</code> that bealerted reads can query the whole data source, and choose the labels of the alerts, so who is notified. Use <code>selector</code> and <code>namespaces</code> to limit it.</p>
+      <p>So that a team does not stop the alerts of the others, the rules of these objects have limits, far above what is usually needed. Above, only the rules of this namespace have an error:</p>
+      <ul>
+        <li>The labels and the annotations of a namespace use a quarter of a processor and 100 MB together, from version 0.18.2.</li>
+        <li>An answer to a query has 32 MB at most, from versions 0.18.3 and 1.0.0-rc.4. Above, the evaluation of the rule fails and its alerts do not change, if it is the query of the rule or of a label. If it is the query of an annotation, the alert leaves with the error instead of this text.</li>
+        <li>The labels of the alerts of a namespace take 100 MB at most together, from the same versions. Above, the evaluation of the rule fails, and its alerts do not change.</li>
+      </ul>
 
       <h2 id="outside">From outside the cluster</h2>
       <p>In a pod, bealerted finds the address of the API, its certificate and its token alone. Elsewhere, give them:</p>
