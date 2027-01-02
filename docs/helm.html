@@ -113,7 +113,7 @@
       <pre tabindex="0" aria-label="Install the chart"><code>kubectl create namespace alerting
 kubectl -n alerting create secret generic slack --from-file=url=slack-url.txt
 helm install bealerted oci://ghcr.io/bealerted/charts/bealerted \
-  --version 0.18.1 --namespace alerting --values values.yaml</code></pre>
+  --version 0.18.2 --namespace alerting --values values.yaml</code></pre>
       <p>The version of the chart is the one of the programs that it installs. See <a href="web-interface.html">ba-ui</a> at <code>http://localhost:8880</code> with:</p>
       <pre tabindex="0" aria-label="Open the web interface"><code>kubectl -n alerting port-forward service/bealerted 8880</code></pre>
       <p>Without <a href="security.html">accounts or passwords</a> in the configuration, all the pods of the cluster can use bealerted, unless a <code>NetworkPolicy</code> says otherwise.</p>
@@ -184,7 +184,7 @@ rm token</code></pre>
 
       <h2 id="upgrade">Upgrade</h2>
       <pre tabindex="0" aria-label="Upgrade"><code>helm upgrade bealerted oci://ghcr.io/bealerted/charts/bealerted \
-  --version 0.18.1 --namespace alerting --values values.yaml</code></pre>
+  --version 0.18.2 --namespace alerting --values values.yaml</code></pre>
       <ul>
         <li>The same command applies a change of the values. Only the programs that change restart.</li>
         <li>After a change in your own <code>ConfigMap</code> or secrets, restart the program: <code>kubectl -n alerting rollout restart statefulset bealerted</code>.</li>
@@ -200,7 +200,7 @@ rm token</code></pre>
   runAsGroup: null
   fsGroup: null</code></pre>
       <p>Check that a chart was built from the code of its release:</p>
-      <pre tabindex="0" aria-label="Check the chart"><code>gh attestation verify oci://ghcr.io/bealerted/charts/bealerted:0.18.1 --repo bealerted/bealerted</code></pre>
+      <pre tabindex="0" aria-label="Check the chart"><code>gh attestation verify oci://ghcr.io/bealerted/charts/bealerted:0.18.2 --repo bealerted/bealerted</code></pre>
       <p class="next">Next: <a href="migration.html">Migration</a></p>
     
 </main>
