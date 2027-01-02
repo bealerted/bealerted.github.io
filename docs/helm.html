@@ -181,6 +181,7 @@ rm token</code></pre>
     secret: bealerted-cluster</code></pre>
       <p>The chart gives the instances the address of each other. If Prometheus or vmalert sends alerts to them, it must send them to each one, not to the service: <code>http://bealerted-0.bealerted-pods:8880</code>, <code>http://bealerted-1.bealerted-pods:8880</code>, and so on. Give these addresses to the other programs too, in <code>urls</code>.</p>
       <p>ba-status can also have several <code>replicas</code>, with the section <a href="ba-status-configuration.html"><code>cluster</code></a> in its configuration. The other programs run once.</p>
+      <p>With <a href="security.html#accounts">accounts</a>, each instance has its own sessions. The service of the chart sends the same address to the same instance, but an ingress controller often goes directly to the instances: turn on its sticky sessions, with a cookie, or people have to log in again and again.</p>
 
       <h2 id="upgrade">Upgrade</h2>
       <pre tabindex="0" aria-label="Upgrade"><code>helm upgrade bealerted oci://ghcr.io/bealerted/charts/bealerted \
