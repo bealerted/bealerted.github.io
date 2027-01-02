@@ -213,7 +213,7 @@
       <h2 id="errors">When a template fails</h2>
       <p>The alert still fires. The label or annotation holds <code>&lt;error expanding template: ...&gt;</code>, and the error is logged.</p>
       <p>There is one exception: if a <code>query</code> fails in a label, the alerts of the rule stay as they are until the next evaluation. Changing the label would resolve the alert and create another one.</p>
-      <p>The same query is sent only once for each evaluation of a rule, and the queries of its templates have one interval to end.</p>
+      <p>The same query is sent only once for each evaluation of a rule, and the queries of its templates have one interval to end. From versions 0.18.3 and 1.0.0-rc.4, their answers have 50 MB at most together. Above, the query fails.</p>
 
       <h2 id="unsupported">Differences from vmalert</h2>
       <p>The variables <code>$alertID</code> and <code>$groupID</code> do not exist. <code>check</code> reports them.</p>

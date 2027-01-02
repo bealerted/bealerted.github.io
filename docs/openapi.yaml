@@ -476,6 +476,9 @@ paths:
         first. To read the next page, give the `next` of the answer as `cursor`, with the same
         parameters.
 
+        From versions 0.18.3 and 1.0.0-rc.4, a search is refused with the status 400 if its filters
+        take more than 2 seconds to compare with the alerts that fire.
+
         ```sh
         curl -G http://localhost:8880/api/bealerted/v1/history \
           --data-urlencode 'filter=team="db"' -d from=2026-01-01T00:00:00Z
@@ -484,8 +487,8 @@ paths:
         - $ref: '#/components/parameters/filter'
         - name: word
           in: query
-          description: Text to find in the labels and the annotations. Can be repeated, and all of them must be there
-          schema: {type: array, items: {type: string}}
+          description: Text to find in the labels and the annotations. Can be repeated, 20 times at most, and all of them must be there
+          schema: {type: array, maxItems: 20, items: {type: string}}
         - name: state
           in: query
           description: Only these alerts

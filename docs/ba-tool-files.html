@@ -68,6 +68,7 @@
       <p><code>*</code> matches a part of a name, <code>**</code> any number of directories, as in <code>'rules/**/*.yml'</code>, and <code>{a,b}</code> one of several texts.</p>
       <p>With <code>--config</code>, each expression is checked in the language of its data source. Without it, metrics are checked as MetricsQL, which accepts nearly all of PromQL.</p>
       <p><code>--alertmanager-config</code> checks the <a href="alertmanager.html#file">file of an Alertmanager</a>. With <code>--config</code> too, it tells what the configuration replaces. <code>--web-config-file</code> checks the file of the <a href="security.html">passwords and HTTPS</a>, and <code>--templates</code> gives the <a href="templates.html#files">template files</a> that the rules call.</p>
+      <p>From version 1.0.0, it also tells what <code>bealerted run</code> needs besides the configuration, such as rules or an address to listen on. This is not a problem, as you can give it on the command line.</p>
       <p>Valid files are listed on the standard output, problems on the standard error. As the exit code is <code>1</code> if there is a problem, the command can run in a CI pipeline.</p>
 
       <h2 id="check-all"><code>check-all</code></h2>
