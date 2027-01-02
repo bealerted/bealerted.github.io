@@ -104,7 +104,7 @@
           <pre tabindex="0" aria-label="Migrate from a process"><code>sudo ba-tool migrate --output bealerted.yml --command-file /proc/PID_OF_VMALERT/cmdline</code></pre></li>
       </ul>
       <h3 id="migrate-paths">Where to write the file</h3>
-      <p>The paths of a configuration start from its directory. If you write the file where the command starts, the relative paths of the rules, the templates and the section <code>web</code> do not change, so do not move the file later. If you write it elsewhere, they become absolute. From version 1.0.0-rc.3, those of the passwords and the certificates always become absolute. The service of the <a href="installation.html">package</a> must be able to read the file, and those that it names.</p>
+      <p>The paths of a configuration start from its directory. If you write the file where the command starts, the relative paths of the rules, the templates and the section <code>web</code> do not change, so do not move the file later. If you write it elsewhere, they become absolute. From version 1.0.0-rc.3, the relative paths of the passwords and the certificates of the servers (data sources, Alertmanagers, remote write) become absolute in both cases, except those that start with <code>%{…}</code>, which are kept as they are. The service of the <a href="installation.html">package</a> must be able to read the file, and those that it names.</p>
       <h3 id="migrate-type">Data source</h3>
       <p>vmalert does not tell what its data source is. ba-tool writes <code>victoriametrics</code>, or <code>prometheus</code> with <code>--datasource-type prometheus</code>. If some of your rules have <code>type: vlogs</code>, they get a second data source of type <code>victorialogs</code>.</p>
 
